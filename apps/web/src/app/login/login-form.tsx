@@ -46,6 +46,8 @@ export function LoginForm({ chosenLocale }: { chosenLocale?: string }) {
     if (!consented || busy) return
     setBusyProvider(provider)
     setFailed(false)
+    // ログインを始めたら、出ている「ログアウトされました。」の知らせを外す(iPhone の `login_started` と同じ。失敗の行と同時に出さない)。
+    window.dispatchEvent(new Event('harema:login-started'))
     // popup の遮断を避けるため、クリックの処理の中で await を挟まずに呼ぶ。
     loginWithSso(provider, chosenLocale)
       .then((outcome) => {

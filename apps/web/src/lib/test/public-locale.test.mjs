@@ -1,4 +1,4 @@
-// 英語の公開ページと、公開ページの言語の切り替え(PR4)。公開ページは静的のまま(要求を読まない・cookie を書かない)。
+// 英語の公開ページと、公開ページの言語の切り替え(PR4)。公開ページは言語と cookie を要求から読まない(CSP の nonce のため、頁は要求ごとに描く)。
 // build の後の HTML の確かめ(切り替えの行き先・Set-Cookie・日本語の混入)は、偽の env の next start に curl で行う(PR の記録)。
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
@@ -44,8 +44,8 @@ describe('公開ページの言語の切り替え(T21 の (4))', () => {
   })
 })
 
-describe('公開ページは要求を読まない(静的のまま)', () => {
-  it('_public・(site)・en の下で next/headers と cookies() を使わない', () => {
+describe('公開ページは言語と cookie を要求から読まない', () => {
+  it('_public・(site)・en の下で next/headers と cookies() を使わない(nonce は lib/security/nonce の requestNonce だけが読む)', () => {
     const files = [...sourceFiles(join(APP, '_public')), ...sourceFiles(join(APP, '(site)')), ...sourceFiles(join(APP, 'en'))]
     assert.ok(files.length > 20, `走査したファイルが少なすぎる: ${files.length}`)
     for (const f of files) {

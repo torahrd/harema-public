@@ -1,6 +1,8 @@
+import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 import { savedPlaceIdSchema } from '@harema/shared/validations'
 import { createUserSupabase, getVerifiedUser } from '@/lib/auth/session'
+import { SessionEndedRedirect } from '@/app/login/session-ended-redirect'
 import { readAgreementState } from '@/lib/auth/consent-notice'
 import { readLists } from '@/lib/lists/list-read'
 import { detailBack } from '@/app/map/detail-origin'
@@ -12,6 +14,9 @@ type PlaceDetailPageProps = {
   /** `?from=map`(地図のピンから開いたとき)だけ戻るを地図へ。値は `detailBack` が固定の 2 択に絞る。 */
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }
+
+// ログインの無い要求は 200 の中身の無い頁(`SessionEndedRedirect`)を返すので、検索に載せない(単位 web-session-notice)。
+export const metadata: Metadata = { robots: { index: false } }
 
 /**
  * 店舗詳細(④)のガードと 1 行取得(Server Component)。saved/page.tsx・map/page.tsx の鏡像で
@@ -35,9 +40,7 @@ export default async function PlaceDetailPage({ params, searchParams }: PlaceDet
   const query = await searchParams
 
   const user = await getVerifiedUser()
-  if (!user) {
-    redirect('/login')
-  }
+  if (!user) return <SessionEndedRedirect />
   const supabase = await createUserSupabase()
 
   const { data: profile } = await supabase

@@ -57,6 +57,7 @@ import {
 import { SavedListMap } from './saved-list-map'
 import type { PlaceDisplay, SavedListCounts, SavedListRow } from './types'
 import { BODY, META, NUM, heading } from '../text-styles'
+import { markSessionNotice } from '@/lib/session-notice'
 
 type SavedListScreenProps = {
   rows: SavedListRow[]
@@ -290,6 +291,7 @@ function SavedListView({ rows, counts, initialStatus, lists, listsOpen }: SavedL
         }
         // ログインが切れていたら、保存のシート・リストの編集と同じくログインへ送る(待っても直らない)。
         if (result.reason === 'unauthenticated') {
+          markSessionNotice()
           router.replace('/login')
           return
         }
@@ -315,6 +317,7 @@ function SavedListView({ rows, counts, initialStatus, lists, listsOpen }: SavedL
           return
         }
         if (result.reason === 'unauthenticated') {
+          markSessionNotice()
           router.replace('/login')
           return
         }
@@ -338,6 +341,7 @@ function SavedListView({ rows, counts, initialStatus, lists, listsOpen }: SavedL
         return
       }
       if (result.reason === 'unauthenticated') {
+        markSessionNotice()
         router.replace('/login')
         return
       }

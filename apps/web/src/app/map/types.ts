@@ -64,6 +64,7 @@ export type MapToastVariant =
   | ListToastVariant
   | BulkErrorToastVariant
   | BulkLimitToastVariant
+  | SessionEndedToastVariant
 
 /**
  * リストの知らせ 3 種(入れた・外した・失敗)。今のトーストの器に足した(新しい形のトーストを作らない)。
@@ -82,3 +83,9 @@ export type BulkErrorToastVariant = 'bulk-error'
  * 文 `web.lists.bulkLimit`(尾は無し)を入れる。選びは変えない。単位 lists-filter-carry の受入条件 6。
  */
 export type BulkLimitToastVariant = 'bulk-limit'
+
+/**
+ * ログイン画面で出す「ログアウトされました。」の知らせ(単位 web-session-notice・iPhone の `session-ended` と同じ文と形)。
+ * 今のトーストの失敗の器(茜の円と「!」)に、文 `web.login.sessionExpired`(尾は無し)を入れる。
+ */
+export type SessionEndedToastVariant = 'session-ended'

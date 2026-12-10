@@ -3,12 +3,13 @@ import { redirect } from 'next/navigation'
 import { NextIntlClientProvider, createTranslator } from 'next-intl'
 import { getLocale } from 'next-intl/server'
 import { legalPath, messages, type Locale } from '@harema/shared/i18n'
-import { getVerifiedUser } from '@/lib/auth/session'
+import { getSessionState } from '@/lib/auth/session'
 import { APP_VERSION } from '@/app/_public/content'
 import { BackToTop } from '@/app/_public/back-to-top'
 import { LangSwitch } from '@/app/_ui/lang-switch'
 import { localeCookieWritable, parseLoginLang } from '@/i18n/locale-cookie'
 import { LoginForm } from '@/app/login/login-form'
+import { LoginSessionGate } from '@/app/login/login-session-gate'
 
 /**
  * ログイン画面(spec §6.1)。静的クローム(head の wordmark + ABOUT、foot の版表記 + PRIVACY)を
@@ -17,16 +18,20 @@ import { LoginForm } from '@/app/login/login-form'
  * (login-replace)。ボタンの動作とログイン失敗の表示は login-form.tsx(popup → `POST /auth/session`)。
  * hareMa と戻るは / へ(所有者 2026-11-04・login-back)。
  * ログイン済みの人が新しいタブで LP の「ログイン」から来たとき、もう一度ログインさせず /map へ送る。
- * 判定は getVerifiedUser()(DB の失効まで見る)で行い、cookie の有無だけでは判定しない
+ * 判定は getSessionState()(getVerifiedUser() と同じ判定で、状態も返す・DB の失効まで見る)で行い、cookie の有無だけでは判定しない
  * (cookie だけで送ると、DB で失効した cookie が /map → /login → /map の輪を作る)。
  * 未ログイン・失効・確かめられないときは画面を出す。プロフィール未作成は /map のガードが /onboarding へ送る。
+ * 状態(`absent`・`ended`・`unknown`)は、「ログアウトされました。」を出してよいかの真偽 1 つ(`eligible`)にだけ使う(認可には使わない)。
+ * 出すのは cookie 無しか確定した無効の時だけで、確かめられない時(通信・時間切れ・DB の一時の失敗)は出さない。
+ * 合図(ガードと操作が置く sessionStorage の 1 回の合図)があるかは Client の LoginSessionGate が読む(単位 web-session-notice)。
  * 言語の切り替え(`?lang=ja|en`・localeSchema で確かめる)は、この画面の表示言語だけを替える。cookie は書かない(ログイン前の訪問者は、今の改定に同意していない)。
  * 選んだ言語は LoginForm がログインの受付(POST /auth/session)へ渡し、受付が同意の記録に成功した時だけ cookie に書く。
  * next-intl の要求の設定(i18n/request.ts)はクエリを読まないので、選んだ時だけ、この画面の中で辞書と言語を差し替える(NextIntlClientProvider と createTranslator)。
  * 見た目はデザインシステム Quiet Signal(globals.css 7.・FREEZE compare-v3 の ①)。`qs` が面の根、`qs-page` が全画面の背景。
  */
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ lang?: string | string[] }> }) {
-  if (await getVerifiedUser()) redirect('/map')
+  const { user, state } = await getSessionState()
+  if (user) redirect('/map')
   const chosen = parseLoginLang((await searchParams).lang)
   const locale: Locale = chosen ?? ((await getLocale()) as Locale)
   const messagesForLocale = messages[locale]
@@ -63,6 +68,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         </footer>
       </div>
     </main>
+    <LoginSessionGate eligible={state === 'absent' || state === 'ended'} />
     </NextIntlClientProvider>
   )
 }

@@ -48,7 +48,7 @@ describe('一括の未ログインはログインへ送る', () => {
   it('applyBulk は unauthenticated で router.replace(/login) を呼び、失敗の知らせを出さずに戻る', () => {
     const start = screen.indexOf('const applyBulk = useCallback')
     const body = screen.slice(start, screen.indexOf('[showToast, endSelecting, router]', start))
-    assert.match(body, /result\.reason === 'unauthenticated'\s*\)\s*\{\s*router\.replace\('\/login'\)\s*return/)
+    assert.match(body, /result\.reason === 'unauthenticated'\s*\)\s*\{\s*markSessionNotice\(\)\s*router\.replace\('\/login'\)\s*return/)
   })
 })
 
@@ -111,7 +111,7 @@ describe('T5 一括の状態の変更・削除', () => {
     for (const name of ['changeStatus', 'deleteChecked']) {
       assert.match(
         callback(name),
-        /result\.reason === 'unauthenticated'\s*\)\s*\{\s*router\.replace\('\/login'\)\s*return/,
+        /result\.reason === 'unauthenticated'\s*\)\s*\{\s*markSessionNotice\(\)\s*router\.replace\('\/login'\)\s*return/,
       )
     }
   })

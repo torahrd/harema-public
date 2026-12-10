@@ -53,7 +53,7 @@ describe('lists-screen T2 「リスト」の画面(/lists)の page の守りと�
   it('認証 → profiles → 同意の判定 → 閉じていれば /map → リストの読み、の順に並ぶ', () => {
     const marks = [
       'getVerifiedUser()',
-      "redirect('/login')",
+      'if (!user) return <SessionEndedRedirect />',
       'createUserSupabase()',
       ".from('profiles')",
       "redirect('/onboarding')",

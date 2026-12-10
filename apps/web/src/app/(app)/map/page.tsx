@@ -1,7 +1,9 @@
+import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { after } from 'next/server'
 import { SAVED_PLACE_STATUSES, type SavedPlaceStatus } from '@harema/shared/constants'
 import { refreshStalePlaces } from '@/lib/places/refresh-stale'
+import { refreshTargets } from '@/lib/places/refresh-stale-core'
 import { getLocale } from 'next-intl/server'
 import { noticeParagraphs } from '@harema/shared/validations'
 import { matchLocale } from '@harema/shared/i18n'
@@ -10,6 +12,7 @@ import { requestTime } from '@/app/_public/request-time'
 import { readAgreementState } from '@/lib/auth/consent-notice'
 import { localeCookieWritable } from '@/i18n/locale-cookie'
 import { createUserSupabase, getVerifiedUser } from '@/lib/auth/session'
+import { SessionEndedRedirect } from '@/app/login/session-ended-redirect'
 import { readLists } from '@/lib/lists/list-read'
 import type { AccountSnapshot } from '@/app/account/drawer'
 import { MapScreen } from '@/app/map/map-screen'
@@ -22,6 +25,9 @@ const HIDDEN_ON_MAP_STATUS: SavedPlaceStatus = 'no_thanks'
 const MAP_VISIBLE_STATUSES = SAVED_PLACE_STATUSES.filter(
   (status) => status !== HIDDEN_ON_MAP_STATUS,
 )
+
+// ログインの無い要求は 200 の中身の無い頁(`SessionEndedRedirect`)を返すので、検索に載せない(単位 web-session-notice)。
+export const metadata: Metadata = { robots: { index: false } }
 
 /**
  * 地図画面のガード(Server Component)。onboarding/page.tsx の鏡像:getVerifiedUser()(spec §11.1-4)で
@@ -38,9 +44,7 @@ const MAP_VISIBLE_STATUSES = SAVED_PLACE_STATUSES.filter(
  */
 export default async function MapPage() {
   const user = await getVerifiedUser()
-  if (!user) {
-    redirect('/login')
-  }
+  if (!user) return <SessionEndedRedirect />
   const supabase = await createUserSupabase()
 
   const { data: profile } = await supabase
@@ -79,12 +83,7 @@ export default async function MapPage() {
   // 29 日を超えた(座標が消えた)行の取り直しは、応答を送出した後に走らせる(spec §4.3)。
   // その行はピンにせず、更新結果は次回の表示に出る。cookies() は getVerifiedUser() と createUserSupabase() が上で読み終えて
   // いるので、コールバックの中で request API を触ることはない(Next.js の `after` の制約)。
-  after(() =>
-    refreshStalePlaces(
-      supabase,
-      (rows ?? []).flatMap((row) => (row.places ? [row.places] : [])),
-    ),
-  )
+  after(() => refreshStalePlaces(supabase, refreshTargets(rows ?? [], 'map')))
 
   const savedPlaces: SavedPlaceMarker[] = (rows ?? []).flatMap((row) => {
     const place = row.places

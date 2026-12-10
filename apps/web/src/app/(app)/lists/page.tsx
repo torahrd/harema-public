@@ -1,5 +1,7 @@
+import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { createUserSupabase, getVerifiedUser } from '@/lib/auth/session'
+import { SessionEndedRedirect } from '@/app/login/session-ended-redirect'
 import { readAgreementState } from '@/lib/auth/consent-notice'
 import { parseListParam } from '@/lib/lists/list-filter-url'
 import { readListsWithMembers } from '@/lib/lists/list-read'
@@ -9,6 +11,9 @@ import { ListsScreen } from '@/app/lists/lists-screen'
 type ListsPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }
+
+// ログインの無い要求は 200 の中身の無い頁(`SessionEndedRedirect`)を返すので、検索に載せない(単位 web-session-notice)。
+export const metadata: Metadata = { robots: { index: false } }
 
 /**
  * 「リスト」の画面(web だけ・Server Component)。リストを作る・名前とアイコンを変える・消す所。
@@ -21,9 +26,7 @@ type ListsPageProps = {
  */
 export default async function ListsPage({ searchParams }: ListsPageProps) {
   const user = await getVerifiedUser()
-  if (!user) {
-    redirect('/login')
-  }
+  if (!user) return <SessionEndedRedirect />
   const supabase = await createUserSupabase()
 
   const { data: profile } = await supabase

@@ -11,6 +11,7 @@ import { SsoButton } from '../_auth-ui/sso-button'
 import { asLines } from '@/i18n/lines'
 import { JpText } from '../_ui/jp-text'
 import { prepareWithdraw, reauthenticateAndWithdraw } from './withdraw-client'
+import { markSessionNotice } from '@/lib/session-notice'
 
 /**
  * E-4 退会確認ダイアログ(login-replace の FREEZE: compare-v3 の ③ の「新」)。
@@ -64,6 +65,7 @@ export function WithdrawDialog({
           return
         }
         if (outcome.kind === 'unauthenticated') {
+          markSessionNotice()
           router.replace('/login')
           return
         }

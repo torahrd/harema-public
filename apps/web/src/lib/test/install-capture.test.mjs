@@ -62,7 +62,9 @@ describe('捕まえの配線', () => {
   it('HSC-7 root の layout が body の先頭に素の inline script として置く(next/script を使わない)', () => {
     const layout = read('../../app/_shell/root-shell.tsx')
     assert.doesNotMatch(layout, /next\/script/)
-    assert.match(layout, /<body[^>]*>\s*(\{\/\*[\s\S]*?\*\/\}\s*)?<script dangerouslySetInnerHTML=\{\{ __html: INSTALL_CAPTURE_SCRIPT \}\} \/>/)
+    // nonce を付ける(strict CSP が nonce の無い inline script を止めるため)。nonce は proxy.ts が載せた x-nonce から読む。
+    assert.match(layout, /<body[^>]*>\s*(\{\/\*[\s\S]*?\*\/\}\s*)?<script nonce=\{nonce\} dangerouslySetInnerHTML=\{\{ __html: INSTALL_CAPTURE_SCRIPT \}\} \/>/)
+    assert.match(layout, /const nonce = await requestNonce\(\)/)
     assert.doesNotMatch(layout, /<script[^>]*\ssrc=/)
   })
   it('HSC-7b app の下の layout は全部 RootShell を通し、自分で <html> を書かない', () => {

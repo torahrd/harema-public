@@ -12,8 +12,9 @@ import {
   openSession,
   parseSessionKeys,
   resolveTokenUser,
-  resolveVerifiedUser,
+  resolveSessionState,
   type SessionKey,
+  type SessionStateResult,
   type SessionValidity,
   type TokenUserResult,
   type VerifiedUser,
@@ -65,10 +66,20 @@ async function checkSessionValidity(idToken: string): Promise<SessionValidity> {
  * 署名を検証し DB の判定まで真の利用者を返す。偽のとき cookie を消す(Server Component からは
  * cookie を書けないので、書けないときは消さずに未ログインを返す。次の Action か proxy で消える)。
  * 偽・判定できないときは null。呼び出し側は null のとき secret key の操作と Place Details の呼び出しに進まない。
+ * 判定は `getSessionState()` と同じ(利用者だけを返す)。
  */
 export async function getVerifiedUser(): Promise<VerifiedUser | null> {
+  return (await getSessionState()).user
+}
+
+/**
+ * `getVerifiedUser()` と同じ判定で、利用者に加えてログインの状態(`valid`・`absent`・`ended`・`unknown`)を返す。
+ * 状態は表示のため(ログイン画面の「ログアウトされました。」を出してよいか)だけで、認可に使わない。呼ぶのはログイン画面の 1 か所。
+ * cookie を消す条件・利用者を返す条件は `getVerifiedUser()` と同じ。
+ */
+export async function getSessionState(): Promise<SessionStateResult> {
   const store = await cookies()
-  return await resolveVerifiedUser(store.get(SESSION_COOKIE_NAME)?.value, {
+  return await resolveSessionState(store.get(SESSION_COOKIE_NAME)?.value, {
     keys: getSessionKeys(),
     nowSec: Math.floor(Date.now() / 1000),
     verifyIdToken: (token) => verifyFirebaseIdToken(token),

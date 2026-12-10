@@ -1,0 +1,322 @@
+// web のログイン画面の「ログアウトされました。」の知らせ(単位 web-session-notice)の形の検査。
+// 部品(.tsx)は node:test では描けないので、ソースの形を文字列で見る(login-page.test.mjs と同じ作り)。
+// 出すかどうかの判定(ガードと操作が置く sessionStorage の 1 回の合図・/login のサーバ側の状態)は W-1〜W-5・W-8・W-10 で見る。
+// 実際の動き(出る・畳む・外れる・合図の置き方)は build + start の上の E2E(E-1〜E-15)で確かめる。
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { describe, it } from 'node:test'
+import { en, ja } from '@harema/shared/i18n'
+
+const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8')
+// コメントを除いたコード部分だけを見る(注釈の語で通らないように)
+const stripComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
+
+const mapToast = stripComments(read('../../../app/map/map-toast.tsx'))
+const mapTypes = stripComments(read('../../../app/map/types.ts'))
+const notice = stripComments(read('../../../app/login/login-session-notice.tsx'))
+const loginForm = stripComments(read('../../../app/login/login-form.tsx'))
+const mobileCopy = stripComments(read('../../../../../mobile/src/login/login-copy.ts'))
+const loginPage = stripComments(read('../../../app/(app)/login/page.tsx'))
+const gate = stripComments(read('../../../app/login/login-session-gate.tsx'))
+const redirectPart = stripComments(read('../../../app/login/session-ended-redirect.tsx'))
+const sessionTs = stripComments(read('../session.ts'))
+const coreTs = stripComments(read('../core.ts'))
+const noticeCore = stripComments(read('../../session-notice.ts'))
+const GUARD_PAGES = ['map', 'saved', 'lists', 'places/[id]', 'onboarding']
+const guardPage = (name) => stripComments(read(`../../../app/(app)/${name}/page.tsx`))
+
+describe('W-6 知らせの部品(MapToast の session-ended)と文言の鍵', () => {
+  it('MapToastVariant に session-ended があり、MapToast は web.login.sessionExpired を読み、尾は空', () => {
+    assert.match(mapTypes, /export type SessionEndedToastVariant = 'session-ended'/)
+    assert.match(mapTypes, /\|\s*SessionEndedToastVariant/)
+    assert.match(mapToast, /useTranslations\('web\.login'\)/)
+    assert.match(mapToast, /variant === 'session-ended'\s*\?\s*\{ body: login\('sessionExpired'\), tail: '' \}/)
+  })
+
+  it('session-ended は失敗の器(role=alert・茜の円と「!」)に入る(error が null にならない)', () => {
+    // error の三項の連なりの中に session-ended の枝があり、器の role は error の有無で決まる。
+    assert.match(mapToast, /role=\{error \? 'alert' : 'status'\}/)
+    assert.match(mapToast, /stroke=\{error \? 'var\(--akane-text\)' : 'var\(--accent\)'\}/)
+  })
+
+  it('器の値は変えていない(角・余白・影・動き)', () => {
+    for (const fragment of [
+      "borderRadius: 'var(--radius-card)'",
+      "padding: '11px 18px'",
+      "boxShadow: 'var(--shadow-2)'",
+      'gap: 9',
+      "'opacity var(--dur-slow) var(--ease), transform var(--dur-slow) var(--ease)'",
+    ]) {
+      assert.ok(mapToast.includes(fragment), fragment)
+    }
+  })
+
+  it('辞書: ja は「ログアウトされました。」・en は「You were logged out.」(web.login)で、mobile.login には sessionExpired が無い', () => {
+    assert.equal(ja.web.login.sessionExpired, 'ログアウトされました。')
+    assert.equal(en.web.login.sessionExpired, 'You were logged out.')
+    assert.equal('sessionExpired' in (ja.mobile.login ?? {}), false)
+    assert.equal('sessionExpired' in (en.mobile.login ?? {}), false)
+  })
+
+  it('mobile の login-copy.ts は web.login.sessionExpired を読む(文を二重に持たない)', () => {
+    assert.match(mobileCopy, /SESSION_EXPIRED_NOTICE = M\.web\.login\.sessionExpired/)
+    assert.doesNotMatch(mobileCopy, /M\.mobile\.login\.sessionExpired/)
+  })
+})
+
+describe('W-7 LoginSessionNotice の位置・タイマー・言語の包み', () => {
+  it('畳み始め 4000ms・畳む尺 240ms', () => {
+    assert.match(notice, /setTimeout\(beginDismiss,\s*4000\)/)
+    assert.match(notice, /\},\s*240\)/)
+  })
+
+  it('位置は地図の頭の行の枠と同じ(上は safe-area + 8px・左右 0 と 12px の余白・重なり 16)で、fixed', () => {
+    assert.ok(notice.includes("position: 'fixed'"))
+    assert.ok(notice.includes("top: 'calc(env(safe-area-inset-top) + 8px)'"))
+    assert.match(notice, /left: 0,\s*right: 0,\s*padding: '0 12px'/)
+    assert.match(notice, /zIndex: 16/)
+  })
+
+  it('MapToast を variant="session-ended" で描き、押すと畳み始める(onDismiss)', () => {
+    assert.match(notice, /<MapToast variant="session-ended" visible=\{visible\} onDismiss=\{beginDismiss\} \/>/)
+  })
+
+  it('外枠は <div lang={locale}>(?lang= で選んだ言語の属性。locale は useLocale)', () => {
+    assert.match(notice, /const locale = useLocale\(\)/)
+    assert.match(notice, /<div\s+lang=\{locale\}/)
+  })
+
+  it('出すかどうかは props の show で受ける。URL・cookie・sessionStorage・localStorage を読まない', () => {
+    assert.match(notice, /export function LoginSessionNotice\(\{ show \}: \{ show: boolean \}\)/)
+    for (const forbidden of [/useSearchParams/, /location\b/, /document\.cookie/, /sessionStorage/, /localStorage/]) {
+      assert.doesNotMatch(notice, forbidden)
+    }
+  })
+
+  it('初めの描画は null(mounted が偽の間は何も描かない)', () => {
+    assert.match(notice, /useState\(false\)/)
+    assert.match(notice, /if \(!mounted\) return null/)
+  })
+})
+
+describe('W-9 ログインを始めたら知らせを下げる(harema:login-started)', () => {
+  it('login-form の onSso が、押せない時の return の後で合図を出す', () => {
+    const body = loginForm.slice(loginForm.indexOf('const onSso'))
+    const guard = body.indexOf('if (!consented || busy) return')
+    const dispatch = body.indexOf("window.dispatchEvent(new Event('harema:login-started'))")
+    const login = body.indexOf('loginWithSso(')
+    assert.ok(guard >= 0, '押せない時の return が無い')
+    assert.ok(dispatch > guard, '合図が return の前にある、または無い')
+    assert.ok(login > dispatch, '合図が loginWithSso の呼び出しの後にある(popup の前に出す)')
+  })
+
+  it('LoginSessionNotice が合図を受けて外す(addEventListener と、外す時の removeEventListener)', () => {
+    assert.match(notice, /addEventListener\('harema:login-started', onLoginStarted\)/)
+    assert.match(notice, /removeEventListener\('harema:login-started', onLoginStarted\)/)
+  })
+
+  it('合図で受けた時は、畳む尺を置かずにその場で外す(mounted を偽にする)', () => {
+    const handler = notice.slice(notice.indexOf('const onLoginStarted'), notice.indexOf("addEventListener('harema:login-started'"))
+    assert.match(handler, /setMounted\(false\)/)
+    assert.doesNotMatch(handler, /setTimeout/)
+  })
+})
+
+describe('W-1 /login のサーバ側が状態を渡す', () => {
+  it('getSessionState() の user で redirect(/map)。eligible は absent か ended の時だけ真(unknown を含めない)', () => {
+    assert.match(loginPage, /const\s*\{\s*user,\s*state\s*\}\s*=\s*await\s+getSessionState\(\)/)
+    assert.match(loginPage, /if\s*\(\s*user\s*\)\s*redirect\('\/map'\)/)
+    assert.match(loginPage, /<LoginSessionGate eligible=\{state === 'absent' \|\| state === 'ended'\} \/>/)
+  })
+
+  it('cookies()・next/headers を読まず、searchParams は lang だけ。LoginSessionGate は NextIntlClientProvider の中・<main> の外', () => {
+    assert.doesNotMatch(loginPage, /cookies\s*\(/)
+    assert.doesNotMatch(loginPage, /next\/headers/)
+    assert.deepEqual([...loginPage.matchAll(/searchParams\)\.(\w+)/g)].map((m) => m[1]), ['lang'])
+    const provider = loginPage.slice(loginPage.indexOf('<NextIntlClientProvider'), loginPage.indexOf('</NextIntlClientProvider>'))
+    assert.ok(provider.indexOf('</main>') >= 0 && provider.indexOf('<LoginSessionGate') > provider.indexOf('</main>'))
+  })
+})
+
+describe('W-2 LoginSessionGate(合図を読む Client 部品)', () => {
+  it('takeSessionNotice() を呼び、show は eligible と合図の両方。初めの描画は偽(signaled の初期値)', () => {
+    assert.match(gate, /takeSessionNotice\(\)/)
+    assert.match(gate, /<LoginSessionNotice show=\{eligible && signaled\} \/>/)
+    assert.match(gate, /useState\(false\)/)
+  })
+
+  it('eligible が偽でも合図は読んで消す(take は eligible の条件の外)。StrictMode の 2 回目で値を失わない ref', () => {
+    const effect = gate.slice(gate.indexOf('useEffect('))
+    assert.match(effect, /taken\.current \?\?= \{ value: takeSessionNotice\(\) \}/)
+    assert.doesNotMatch(effect.slice(0, effect.indexOf('takeSessionNotice')), /eligible/)
+  })
+
+  it('URL・cookie・localStorage を読まない', () => {
+    for (const forbidden of [/useSearchParams/, /location\b/, /document\.cookie/, /localStorage/]) {
+      assert.doesNotMatch(gate, forbidden)
+    }
+  })
+})
+
+describe('W-3 ガード 5 ページと SessionEndedRedirect', () => {
+  for (const name of GUARD_PAGES) {
+    it(`${name}/page.tsx: redirect('/login') が無く、if (!user) return <SessionEndedRedirect /> が createUserSupabase() より前`, () => {
+      const src = guardPage(name)
+      assert.doesNotMatch(src, /redirect\('\/login'\)/)
+      const ret = src.indexOf('if (!user) return <SessionEndedRedirect />')
+      const db = src.indexOf('await createUserSupabase()')
+      assert.ok(ret >= 0, '返す行が無い')
+      assert.ok(db > ret, 'createUserSupabase() が先にある')
+      assert.match(src, /import \{ SessionEndedRedirect \} from '@\/app\/login\/session-ended-redirect'/)
+    })
+  }
+
+  it('部品: sessionNoticeHeld() が真なら印も移動も出さない(return が先)。偽なら markSessionNotice() → router.replace(/login)', () => {
+    const held = redirectPart.indexOf('if (sessionNoticeHeld()) return')
+    const mark = redirectPart.indexOf('markSessionNotice()')
+    const move = redirectPart.indexOf("router.replace('/login')")
+    assert.ok(held >= 0 && mark > held && move > mark, `${held} ${mark} ${move}`)
+    assert.equal([...redirectPart.matchAll(/router\.replace\(/g)].length, 1)
+  })
+
+  it('部品は data-session-ended の目印(hidden)を描く。localStorage・document.cookie・入力から作る行き先が無い', () => {
+    assert.match(redirectPart, /<div hidden data-session-ended="" \/>/)
+    for (const forbidden of [/localStorage/, /document\.cookie/, /useSearchParams/, /location\b/]) {
+      assert.doesNotMatch(redirectPart, forbidden)
+    }
+  })
+})
+
+describe('W-3 device-check は目印(data-session-ended)で /login に着くのを待つ', () => {
+  for (const file of ['run.ts', 'session.ts', 'wp10.spec.ts']) {
+    it(`tools/device-check/src/${file}`, () => {
+      const src = stripComments(readFileSync(new URL(`../../../../../../tools/device-check/src/${file}`, import.meta.url), 'utf8'))
+      assert.match(src, /locator\('\[data-session-ended\]'\)\.count\(\)\) > 0/)
+      assert.match(src, /waitForURL\(\(url\) => url\.pathname === '\/login'/)
+    })
+  }
+})
+
+const ACTION_FILES = [
+  ['onboarding/onboarding-form.tsx', 2],
+  ['saved/saved-list-screen.tsx', 3],
+  ['map/save-sheet.tsx', 4],
+  ['lists/list-editor-sheet.tsx', 3],
+  ['account/username-dialog.tsx', 1],
+  ['account/withdraw-dialog.tsx', 1],
+]
+
+describe('W-4 操作 14 か所は router.replace(/login) の直前に markSessionNotice()', () => {
+  for (const [file, count] of ACTION_FILES) {
+    it(`${file}: router.replace(/login) ${count} 件・すべて markSessionNotice() の直後`, () => {
+      const src = stripComments(read(`../../../app/${file}`))
+      assert.equal([...src.matchAll(/router\.replace\('\/login'\)/g)].length, count)
+      assert.equal([...src.matchAll(/markSessionNotice\(\)\s*router\.replace\('\/login'\)/g)].length, count)
+      assert.equal([...src.matchAll(/markSessionNotice\(\)/g)].length, count)
+      assert.match(src, /from '@\/lib\/session-notice'/)
+    })
+  }
+
+  it('合計 14 か所', () => {
+    assert.equal(ACTION_FILES.reduce((n, [, c]) => n + c, 0), 14)
+  })
+})
+
+describe('W-5 中止・ログアウト・退会は合図を置かない', () => {
+  const onboarding = stripComments(read('../../../app/onboarding/onboarding-form.tsx'))
+  const onAbort = onboarding.slice(onboarding.indexOf('const onAbort'))
+
+  it('onAbort: holdSessionNotice() が abortOnboarding() より前。ok の枝に markSessionNotice( が無い', () => {
+    const hold = onAbort.indexOf('holdSessionNotice()')
+    const call = onAbort.indexOf('abortOnboarding()')
+    assert.ok(hold >= 0 && call > hold)
+    const okBranch = onAbort.slice(onAbort.indexOf('if (result.ok) {'), onAbort.indexOf('}', onAbort.indexOf('if (result.ok) {')))
+    assert.doesNotMatch(okBranch, /markSessionNotice\(|releaseSessionNotice\(/)
+    assert.match(okBranch, /router\.replace\('\/'\)/)
+  })
+
+  it('onAbort: ok 以外の枝と例外の枝の頭で releaseSessionNotice()。unauthenticated は外してから印→移動', () => {
+    const afterOk = onAbort.slice(onAbort.indexOf("if (result.reason === 'unauthenticated')") - 60)
+    assert.match(onAbort, /\}\s*releaseSessionNotice\(\)\s*if \(result\.reason === 'unauthenticated'\)/)
+    assert.match(afterOk, /releaseSessionNotice\(\)/)
+    assert.match(onAbort, /catch \{\s*releaseSessionNotice\(\)\s*setAbortFailed\(true\)/)
+    assert.match(onAbort, /releaseSessionNotice\(\)\s*if \(result\.reason === 'unauthenticated'\) \{\s*markSessionNotice\(\)\s*router\.replace\('\/login'\)/)
+  })
+
+  it('onRegister(登録の送信)は holdSessionNotice() を呼ばない(送信の無効は合図を置く)', () => {
+    const reg = onboarding.slice(onboarding.indexOf('const onRegister'), onboarding.indexOf('const onAbort'))
+    assert.doesNotMatch(reg, /holdSessionNotice/)
+    assert.match(reg, /markSessionNotice\(\)\s*router\.replace\('\/login'\)/)
+  })
+
+  it('drawer.tsx(ログアウト)と consent-notice-dialog.tsx に session-notice の import が無い', () => {
+    for (const file of ['account/drawer.tsx', 'map/consent-notice-dialog.tsx']) {
+      assert.doesNotMatch(stripComments(read(`../../../app/${file}`)), /session-notice/, file)
+    }
+  })
+
+  it('withdraw-dialog.tsx の done の枝に markSessionNotice( が無い(LP の合図だけ)', () => {
+    const src = stripComments(read('../../../app/account/withdraw-dialog.tsx'))
+    const done = src.slice(src.indexOf("outcome.kind === 'done'"), src.indexOf("outcome.kind === 'unauthenticated'"))
+    assert.doesNotMatch(done, /markSessionNotice\(/)
+    assert.match(done, /markLpNotice\('withdraw'\)/)
+  })
+})
+
+describe('W-8 認可の経路は変わらない', () => {
+  it('getVerifiedUser() は getSessionState() の user を返すだけ。getSessionState() は resolveSessionState に同じ依存を渡す', () => {
+    assert.match(sessionTs, /export async function getVerifiedUser\(\): Promise<VerifiedUser \| null> \{\s*return \(await getSessionState\(\)\)\.user\s*\}/)
+    assert.match(sessionTs, /export async function getSessionState\(\): Promise<SessionStateResult>/)
+    assert.match(sessionTs, /resolveSessionState\(store\.get\(SESSION_COOKIE_NAME\)\?\.value, \{/)
+  })
+
+  it('core.ts: resolveVerifiedUser は resolveSessionState の user だけ。clearCookie() を呼ぶ枝は 2 つだけ(開けない・rejected か session_invalid)', () => {
+    assert.match(coreTs, /return \(await resolveSessionState\(raw, deps\)\)\.user/)
+    const body = coreTs.slice(coreTs.indexOf('export async function resolveSessionState'), coreTs.indexOf('export async function resolveVerifiedUser'))
+    assert.equal([...body.matchAll(/deps\.clearCookie\(\)/g)].length, 2)
+    assert.match(body, /result\.reason === 'rejected' \|\| result\.reason === 'session_invalid'/)
+  })
+
+  it('状態(state)を使うのは /login だけ(ほかの server のファイルは getSessionState を呼ばない)', () => {
+    // app 以下で getSessionState を import する物は /login の page だけ
+    const users = []
+    const walk = (dir) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const full = join(dir, entry.name)
+        if (entry.isDirectory()) {
+          if (entry.name === 'test') continue
+          walk(full)
+        } else if (/\.(ts|tsx)$/.test(entry.name) && /getSessionState/.test(stripComments(readFileSync(full, 'utf8')))) {
+          users.push(full.replace(root, ''))
+        }
+      }
+    }
+    const root = fileURLToPath(new URL('../../../', import.meta.url))
+    walk(root)
+    assert.deepEqual(users.sort(), ['app/(app)/login/page.tsx', 'lib/auth/session.ts'])
+  })
+
+  it('合図の核: 保存領域に触るのは markSessionNotice・takeSessionNotice の 2 つだけ', () => {
+    const lines = noticeCore.split('\n').filter((l) => /getStorage\(\)|sessionStorage|localStorage/.test(l))
+    assert.ok(lines.every((l) => /getStorage\(\)|window\.sessionStorage/.test(l)))
+    assert.doesNotMatch(noticeCore, /localStorage|document\.cookie/)
+    const fnWithStorage = [...noticeCore.matchAll(/export function (\w+)[\s\S]*?\n\}\n/g)]
+      .filter((m) => /getStorage\(\)/.test(m[0]))
+      .map((m) => m[1])
+    assert.deepEqual(fnWithStorage, ['markSessionNotice', 'takeSessionNotice'])
+  })
+})
+
+describe('W-10 検索よけ', () => {
+  for (const name of GUARD_PAGES) {
+    it(`${name}/page.tsx に robots: { index: false } の metadata がある`, () => {
+      assert.match(guardPage(name), /export const metadata: Metadata = \{ robots: \{ index: false \} \}/)
+    })
+  }
+
+  it('/login と公開ページ(LP・規約)には付けない', () => {
+    assert.doesNotMatch(loginPage, /robots/)
+  })
+})

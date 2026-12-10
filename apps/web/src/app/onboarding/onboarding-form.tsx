@@ -12,6 +12,7 @@ import {
 import { abortOnboarding, completeOnboarding } from './actions'
 import { asLines } from '@/i18n/lines'
 import { ActionError } from '../_auth-ui/action-error'
+import { holdSessionNotice, markSessionNotice, releaseSessionNotice } from '@/lib/session-notice'
 
 /**
  * M1(ユーザー名の入力・登録・中止)の 1 段。同意はログイン画面の 2 つのチェック(harema#7 2026-11-02)。
@@ -96,6 +97,7 @@ export function OnboardingForm() {
         return
       }
       if (result.reason === 'unauthenticated') {
+        markSessionNotice()
         router.replace('/login')
         return
       }
@@ -112,13 +114,19 @@ export function OnboardingForm() {
     setAborting(true)
     setActionError(null)
     setAbortFailed(false)
+    // 中止は cookie を消して値を返す。cookie を消した応答は今の頁(/onboarding)を描き直し、描き直しの中の
+    // ガードの部品(SessionEndedRedirect)が「ログアウトされました。」の合図と /login への移動を出してしまう。
+    // 中止の間だけ「置かない」の印を立て、部品に何もさせない。ok の枝は外さない(LP へ移って文書ごと読み直す・60 秒で切れる)。
+    holdSessionNotice()
     try {
       const result = await abortOnboarding()
       if (result.ok) {
         router.replace('/')
         return
       }
+      releaseSessionNotice()
       if (result.reason === 'unauthenticated') {
+        markSessionNotice()
         router.replace('/login')
         return
       }
@@ -129,6 +137,7 @@ export function OnboardingForm() {
       }
       setAbortFailed(true)
     } catch {
+      releaseSessionNotice()
       setAbortFailed(true)
     } finally {
       setAborting(false)

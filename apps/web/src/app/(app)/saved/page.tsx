@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { after } from 'next/server'
 import {
@@ -6,7 +7,9 @@ import {
 } from '@harema/shared/constants'
 import { savedPlaceStatusSchema } from '@harema/shared/validations'
 import { refreshStalePlaces } from '@/lib/places/refresh-stale'
+import { refreshTargets } from '@/lib/places/refresh-stale-core'
 import { createUserSupabase, getVerifiedUser } from '@/lib/auth/session'
+import { SessionEndedRedirect } from '@/app/login/session-ended-redirect'
 import { readAgreementState } from '@/lib/auth/consent-notice'
 import { readListsWithMembers } from '@/lib/lists/list-read'
 import { toListPosition } from '@/app/saved/list-map-layout'
@@ -37,6 +40,9 @@ function countByStatus(rows: readonly { status: SavedPlaceStatus }[]): SavedList
   }
 }
 
+// ログインの無い要求は 200 の中身の無い頁(`SessionEndedRedirect`)を返すので、検索に載せない(単位 web-session-notice)。
+export const metadata: Metadata = { robots: { index: false } }
+
 /**
  * 保存した店の一覧(⑤・Server Component)。map/page.tsx の鏡像でガードし(getVerifiedUser() で認証・
  * spec §11.1-4 / profiles 未作成 → /onboarding)、保存行を 1 クエリで取って client へ渡す。
@@ -49,9 +55,7 @@ function countByStatus(rows: readonly { status: SavedPlaceStatus }[]): SavedList
  */
 export default async function SavedPage({ searchParams }: SavedPageProps) {
   const user = await getVerifiedUser()
-  if (!user) {
-    redirect('/login')
-  }
+  if (!user) return <SessionEndedRedirect />
   const supabase = await createUserSupabase()
 
   const { data: profile } = await supabase
@@ -89,14 +93,7 @@ export default async function SavedPage({ searchParams }: SavedPageProps) {
 
   // 29 日を超えた(座標が消えた)もういいの行を取り直す(Google の規約の 30 日・place-refresh #39)。応答を送出した後に走らせる。
   // cookies() は上で読み終えている(Next.js の `after` の制約)。
-  after(() =>
-    refreshStalePlaces(
-      supabase,
-      (rows ?? []).flatMap((row) =>
-        row.status === 'no_thanks' && row.places ? [row.places] : [],
-      ),
-    ),
-  )
+  after(() => refreshStalePlaces(supabase, refreshTargets(rows ?? [], 'saved')))
 
   const savedRows: SavedListRow[] = (rows ?? []).flatMap((row) => {
     const place = row.places

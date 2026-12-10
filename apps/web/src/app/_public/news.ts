@@ -39,6 +39,14 @@ export type NewsItem = {
 
 /** 新しい順。 */
 export const NEWS: readonly NewsItem[] = [
+  { date: '2026.12.10', targets: ['Web', 'Android'], title: '機能の改善', texts: [
+    'セキュリティを強化しました。',
+    'ログインが切れたときに、/ログイン画面で/お知らせを表示するようにしました。',
+  ],
+    en: { title: 'Improvements', texts: [
+      'Strengthened security.',
+      'A notice is now shown on the login screen when your login has expired.',
+    ] } },
   // リストの門が開く 2026-11-29 0 時(JST)から出す(DB の agreement_state の lists_open と同じ瞬間)。
   { date: '2026.11.29', targets: ['Web', 'Android'], title: '機能の追加', from: '2026-11-28T15:00:00Z', texts: [
     '保存した店を/リストに分けられるようにしました。',
@@ -51,6 +59,17 @@ export const NEWS: readonly NewsItem[] = [
       'You can have up to 3 lists, with names up to 15 characters.',
       'On the map and in the saved list, you can now choose a list to filter places.',
       'In the saved list, you can now select several places and add them to or remove them from a list, change their status or delete them at once.',
+    ] } },
+  // App Store の「このバージョンの最新情報」(2.1.0・所有者が 2026-11-28 01:49 JST に提出)の日本語の 3 行と同じ文。英語は同じ 3 行の英語。
+  { date: '2026.11.29', targets: ['iPhone'], title: 'バージョン 2.1.0 を公開', texts: [
+    '保存した店を、/リストに分けられるようにしました。',
+    '地図と保存した店の一覧を、/リストで絞れるようにしました。',
+    '保存した店の一覧で/複数の店を選び、/まとめてリストに入れたり、/状態を変えたり、/削除したりできるようにしました。',
+  ],
+    en: { title: 'Version 2.1.0 released', texts: [
+      'You can now sort your saved places into lists.',
+      'You can now filter the map and your saved places by list.',
+      'In your saved places, you can now select multiple places and add them to a list, change their status, or delete them all at once.',
     ] } },
   { date: '2026.11.25', targets: ['Web', 'Android', 'iPhone'], title: 'プライバシーポリシーなどの改定', texts: [
     '2026.11.29/ 午前 0 時(日本標準時)から/プライバシーポリシーを改定します。',

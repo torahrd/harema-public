@@ -66,6 +66,16 @@ export {
   type ShareResolveResponse,
 } from './share-resolve'
 export {
+  REFRESH_STALE_SCOPES,
+  isStatusInRefreshScope,
+  refreshStaleRequestSchema,
+  refreshStaleResponseSchema,
+  refreshStaleScopeSchema,
+  type RefreshStaleRequest,
+  type RefreshStaleResponse,
+  type RefreshStaleScope,
+} from './refresh-stale'
+export {
   webClientEnvSchema,
   webAnalyticsEnvSchema,
   clientEnvSchema,

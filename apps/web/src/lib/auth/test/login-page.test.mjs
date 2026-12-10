@@ -10,10 +10,11 @@ const source = readFileSync(new URL('../../../app/(app)/login/page.tsx', import.
 const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
 
 describe('login/page.tsx(ログイン済みは /map へ)', () => {
-  it('async の Server Component で、getVerifiedUser() の結果で redirect(\'/map\') する', () => {
+  it('async の Server Component で、getSessionState()(getVerifiedUser() と同じ判定)の user で redirect(\'/map\') する', () => {
     assert.match(code, /export default async function LoginPage\(/)
-    assert.match(code, /getVerifiedUser\s*\}\s*from\s*'@\/lib\/auth\/session'/)
-    assert.match(code, /if\s*\(\s*await\s+getVerifiedUser\(\)\s*\)\s*redirect\('\/map'\)/)
+    assert.match(code, /getSessionState\s*\}\s*from\s*'@\/lib\/auth\/session'/)
+    assert.match(code, /const\s*\{\s*user,\s*state\s*\}\s*=\s*await\s+getSessionState\(\)/)
+    assert.match(code, /if\s*\(\s*user\s*\)\s*redirect\('\/map'\)/)
   })
 
   it('cookie の有無だけで判定しない(cookies() を読まない)', () => {

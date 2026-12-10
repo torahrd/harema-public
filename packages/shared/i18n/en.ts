@@ -87,6 +87,7 @@ export const en = {
           'each time you log in.',
         ],
       ],
+      sessionExpired: 'You were logged out.',
     },
     // 所有者が 2026-11-21 23:48 JST に承認した文(consent-version)。本文(段落)は辞書に持たず、DB の `notice_en` から `agreement_state()` が返す。
     consentNotice: {
@@ -236,7 +237,9 @@ export const en = {
       languageDialogOpen: 'Open Settings',
     },
     login: {
-      sessionExpired: 'You were logged out.',
+      // 本人のログアウト・退会が済んだ後のログイン画面の知らせ(ja の注釈のとおり web の LP の知らせと同じ文の区切り)。英語は web の LP に無いので、この画面の言い回し(「Log out」「Delete account」)に合わせた。1 つ目の末尾の空白は `withdrawBody` と同じつなぎ方。
+      logoutDone: ['You have logged out.'],
+      withdrawDone: ['Your account has been deleted. ', 'Thank you for using hareMa.'],
     },
     map: {
       // 前に `web.map.locationBanner.reloadHint[0]`(「If nothing changes, 」)が付くので小文字で始める。

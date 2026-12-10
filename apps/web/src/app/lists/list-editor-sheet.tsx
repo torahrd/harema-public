@@ -10,6 +10,7 @@ import { createList, deleteList, updateList } from './list-actions'
 import { ListDeleteDialog } from './list-delete-dialog'
 import { SheetFrame, type SheetFrameApi } from './list-sheet'
 import type { ListItem } from './types'
+import { markSessionNotice } from '@/lib/session-notice'
 
 /**
  * 名前とアイコンのシート(作る・変える・消す)。作る時は題 = 「新しいリスト」・主のボタン = 「作成する」。
@@ -77,6 +78,7 @@ export function ListEditorSheet({
           return
         }
         if (result.reason === 'unauthenticated') {
+          markSessionNotice()
           router.replace('/login')
           return
         }
@@ -92,6 +94,7 @@ export function ListEditorSheet({
           return
         }
         if (result.reason === 'unauthenticated') {
+          markSessionNotice()
           router.replace('/login')
           return
         }
@@ -124,6 +127,7 @@ export function ListEditorSheet({
         return
       }
       if (result.reason === 'unauthenticated') {
+        markSessionNotice()
         router.replace('/login')
         return
       }

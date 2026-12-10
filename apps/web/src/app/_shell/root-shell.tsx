@@ -12,6 +12,7 @@ import { THEME_COLOR } from "../theme-color";
 import { INSTALL_CAPTURE_SCRIPT } from "@/lib/install-capture";
 import { ja } from "@harema/shared/i18n";
 import { OG_IMAGE, SITE_ORIGIN } from "@/lib/site";
+import { requestNonce } from "@/lib/security/nonce";
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
@@ -82,13 +83,15 @@ export const rootViewport: Viewport = {
  * `metadata` と `viewport` は layout ファイルからの export でしか効かないので、
  * 各 layout が `rootMetadata` / `rootViewport` を export し直す。
  */
-export function RootShell({
+export async function RootShell({
   lang,
   children,
 }: Readonly<{
   lang: string;
   children: React.ReactNode;
 }>) {
+  // CSP の nonce(proxy.ts が要求のヘッダーに載せる)。読むので、この殻を使う全ての頁が要求ごとの描画になる。
+  const nonce = await requestNonce();
   // 6 つの変数は全部残す。cormorant / notoSerifJp / spaceGrotesk は LP の lp.css と globals.css の .wordmark が直に読む。
   return (
     <html
@@ -96,8 +99,8 @@ export function RootShell({
       className={`${cormorant.variable} ${spaceGrotesk.variable} ${notoSerifJp.variable} ${notoSansJp.variable} ${notoSans.variable} ${sourceCodePro.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        {/* ホーム画面に追加する案内の事件の捕まえ(lib/install-capture.ts)。素の inline script で、Server Component が HTML にそのまま出すので、パーサが body の先頭で同期に実行する(Next の Script の beforeInteractive は Next の起動の直前まで遅れる)。 */}
-        <script dangerouslySetInnerHTML={{ __html: INSTALL_CAPTURE_SCRIPT }} />
+        {/* ホーム画面に追加する案内の事件の捕まえ(lib/install-capture.ts)。素の inline script で、Server Component が HTML にそのまま出すので、パーサが body の先頭で同期に実行する(Next の Script の beforeInteractive は Next の起動の直前まで遅れる)。CSP の nonce を付ける(付けないと strict CSP が止める)。 */}
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: INSTALL_CAPTURE_SCRIPT }} />
         <div className="edge-tint edge-tint-top" />
         <div className="edge-tint edge-tint-bottom" />
         {children}

@@ -10,6 +10,7 @@ import {
 import { asLines } from '@/i18n/lines'
 import { updateUsername } from './actions'
 import { BODY, LABEL_JA, META, heading } from '../text-styles'
+import { markSessionNotice } from '@/lib/session-notice'
 
 /**
  * E-1 ユーザー名変更ダイアログ(design `hareMa アカウントフロー.dc.html`・etag
@@ -50,6 +51,7 @@ export function UsernameDialog({
         return
       }
       if (result.reason === 'unauthenticated') {
+        markSessionNotice()
         router.replace('/login')
         return
       }

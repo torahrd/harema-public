@@ -76,6 +76,8 @@ export const ja = {
         ['はじめての方も、', 'ここから登録できます。'],
         ['登録の有無は', 'ログインの後に分かるため、', '登録済みの方も、', 'ログインのたびに', '同意が要ります。'],
       ],
+      // ログインが無効と分かってログイン画面に着いた時の知らせ(所有者 2026-11-11 21:18 の決定)。web は `MapToast` の `session-ended`、iOS は同じ鍵を `login-copy.ts` が読む。
+      sessionExpired: 'ログアウトされました。',
     },
     // 改定のお知らせ(地図を開いた時・同意の記録が今のバージョンに無い人だけ。web と iOS で同じ鍵)。本文(段落)は辞書に持たず、DB の `private.legal_revisions` の `notice_ja`・`notice_en` から `agreement_state()` が返す({date} は適用の日 = `notice_effective_on`)。
     // 同意の行はログイン画面の `login.consentTerms`、記録の失敗は `common.errorTryLater`、ログアウトの失敗は `drawer.logoutError` を使う。
@@ -225,8 +227,9 @@ export const ja = {
       languageDialogOpen: '設定を開く',
     },
     login: {
-      // ログインが無効と分かってログイン画面へ送られた時の知らせ(所有者 2026-11-11 21:18 の決定)。
-      sessionExpired: 'ログアウトされました。',
+      // 本人のログアウト・退会が済んだ後のログイン画面の知らせ(iPhone)。web の LP の知らせ(`apps/web/src/app/_public/lp-notice-copy.ts`・所有者の決定 2026-11-04 01:30 の案 C)と ±0。配列は web と同じ文の区切り(mobile はつないで 1 文にし、`KeepAllText` が文の間で折る)。
+      logoutDone: ['ログアウトしました。'],
+      withdrawDone: ['退会しました。', 'ご利用ありがとうございました。'],
     },
     map: {
       // 位置情報の帯の次の一手の 2 節目。1 節目は web と同じ(`web.map.locationBanner.reloadHint[0]`)。

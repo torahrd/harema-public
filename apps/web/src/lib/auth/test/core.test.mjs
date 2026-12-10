@@ -16,6 +16,7 @@ import {
   openSession,
   parseBearerAuthorization,
   parseSessionKeys,
+  resolveSessionState,
   resolveTokenUser,
   resolveVerifiedUser,
   safeNextPath,
@@ -426,6 +427,100 @@ describe('LR-A4 getVerifiedUser の判定', () => {
     assert.equal(classifySessionValidity({ data: null, status: 500, hadError: true }), 'unavailable')
     assert.equal(classifySessionValidity({ data: null, status: 503, hadError: true }), 'unavailable')
     assert.equal(classifySessionValidity({ data: null, status: 200, hadError: false }), 'unavailable')
+  })
+})
+
+// 単位 web-session-notice(U-1〜U-4)。状態は表示(ログイン画面の「ログアウトされました。」)のためだけ。
+// cookie を消す条件と利用者を返す条件は LR-A4(上)と同じで、ここでは状態の分け方だけを守る。
+describe('resolveSessionState(ログインの状態 4 つ)', () => {
+  const keys = parseSessionKeys(`k1:${randomBytes(32).toString('base64')}`)
+  const payload = (overrides = {}) => ({
+    v: 1,
+    sub: 'lr-a-uid-0001',
+    rt: 'rt',
+    it: good(),
+    exp: NOW + 3540,
+    at: NOW - 60,
+    ts: NOW - 60,
+    ...overrides,
+  })
+  const resolve = async (raw, validity, extra = {}) => {
+    const log = { cleared: 0, dbCalls: 0 }
+    const result = await resolveSessionState(raw, {
+      keys,
+      nowSec: NOW,
+      verifyIdToken: (token) => verify(token),
+      checkSessionValidity: async () => {
+        log.dbCalls += 1
+        return validity
+      },
+      clearCookie: () => {
+        log.cleared += 1
+      },
+      ...extra,
+    })
+    return { ...result, log }
+  }
+
+  it('U-1 absent: cookie が無い・空の値 → 状態 absent・利用者 null・cookie を消さない・DB を呼ばない', async () => {
+    for (const raw of [undefined, '']) {
+      const r = await resolve(raw, 'valid')
+      assert.equal(r.state, 'absent')
+      assert.equal(r.user, null)
+      assert.equal(r.log.cleared, 0)
+      assert.equal(r.log.dbCalls, 0)
+    }
+  })
+
+  it('U-2 ended: 開けない(形が違う・鍵 id が無い・改ざん・預かって 30 日を過ぎた)・署名が通らない・sub が違う・DB が偽 → どれも ended・利用者 null・cookie を 1 回消す', async () => {
+    const forged = signToken({ key: keyB, claims: baseClaims() })
+    const cases = [
+      ['形が違う', 'v1.k1.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', 'valid'],
+      ['鍵 id が無い', 'v1.zz.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', 'valid'],
+      ['改ざん', (() => { const v = sealSession(payload(), keys); return `${v.slice(0, -4)}AAAA` })(), 'valid'],
+      ['預かって 30 日を過ぎた', sealSession(payload({ ts: NOW - SESSION_LIFETIME_SEC - 1 }), keys), 'valid'],
+      ['署名が通らない(rejected)', sealSession(payload({ it: forged }), keys), 'valid'],
+      ['sub が違う(rejected)', sealSession(payload({ sub: 'someone-else' }), keys), 'valid'],
+      ['DB が偽(session_invalid)', sealSession(payload(), keys), 'invalid'],
+    ]
+    for (const [label, raw, validity] of cases) {
+      const r = await resolve(raw, validity)
+      assert.equal(r.state, 'ended', label)
+      assert.equal(r.user, null, label)
+      assert.equal(r.log.cleared, 1, label)
+    }
+  })
+
+  it('U-3 unknown: ID トークンの期限切れ・公開鍵の一覧が取れない・一覧に無い kid・DB が判定できない → どれも unknown・利用者 null・cookie を消さない', async () => {
+    const expired = signToken({ key: keyA, claims: baseClaims({ iat: NOW - 7200, exp: NOW - 3600 }) })
+    const cases = [
+      ['期限切れ', sealSession(payload({ it: expired, exp: NOW - 3600 }), keys), 'valid', {}],
+      ['一覧が取れない', sealSession(payload(), keys), 'valid', { verifyIdToken: async () => ({ ok: false, reason: 'keys_unavailable' }) }],
+      ['一覧に無い kid', sealSession(payload(), keys), 'valid', { verifyIdToken: async () => ({ ok: false, reason: 'kid' }) }],
+      ['DB が判定できない', sealSession(payload(), keys), 'unavailable', {}],
+    ]
+    for (const [label, raw, validity, extra] of cases) {
+      const r = await resolve(raw, validity, extra)
+      assert.equal(r.state, 'unknown', label)
+      assert.equal(r.user, null, label)
+      assert.equal(r.log.cleared, 0, label)
+    }
+  })
+
+  it('U-4 valid: 有効 → 状態 valid・利用者は resolveVerifiedUser の戻りと同じ・cookie を消さない', async () => {
+    const raw = sealSession(payload(), keys)
+    const r = await resolve(raw, 'valid')
+    assert.equal(r.state, 'valid')
+    assert.deepEqual(r.user, { id: 'lr-a-uid-0001', authTime: NOW - 60, provider: null })
+    assert.equal(r.log.cleared, 0)
+    const viaWrapper = await resolveVerifiedUser(raw, {
+      keys,
+      nowSec: NOW,
+      verifyIdToken: (token) => verify(token),
+      checkSessionValidity: async () => 'valid',
+      clearCookie: () => {},
+    })
+    assert.deepEqual(viaWrapper, r.user)
   })
 })
 

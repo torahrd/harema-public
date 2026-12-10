@@ -1,8 +1,23 @@
 import type { NextRequest } from 'next/server'
 import { updateSession } from '@/lib/auth/proxy-session'
+import { clientEnv, isDevBuild } from '@/env/client'
+import { buildContentSecurityPolicy, loopbackHttpOrigin } from '@/lib/security/headers'
 
 export async function proxy(request: NextRequest) {
-  return await updateSession(request)
+  // 要求ごとの CSP の nonce(Next.js の文書「Content Security Policy」の形)。要求のヘッダーに載せると、描画が
+  // nonce を自分の script に付け、RootShell・SiteAnalytics が `x-nonce` から読む。外から来た同名のヘッダーは毎回上書きする。
+  const nonce = Buffer.from(crypto.randomUUID()).toString('base64')
+  const csp = buildContentSecurityPolicy({
+    nonce,
+    isDev: isDevBuild,
+    firebaseAuthDomain: clientEnv.firebaseAuthDomain,
+    firebaseAuthEmulatorOrigin: loopbackHttpOrigin(clientEnv.firebaseAuthEmulatorHost),
+  })
+  request.headers.set('x-nonce', nonce)
+  request.headers.set('Content-Security-Policy', csp)
+  const response = await updateSession(request)
+  response.headers.set('Content-Security-Policy', csp)
+  return response
 }
 
 export const config = {

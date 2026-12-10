@@ -1,6 +1,11 @@
+import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { createUserSupabase, getVerifiedUser } from '@/lib/auth/session'
+import { SessionEndedRedirect } from '@/app/login/session-ended-redirect'
 import { OnboardingForm } from '@/app/onboarding/onboarding-form'
+
+// ログインの無い要求は 200 の中身の無い頁(`SessionEndedRedirect`)を返すので、検索に載せない(単位 web-session-notice)。
+export const metadata: Metadata = { robots: { index: false } }
 
 /**
  * Onboarding 画面のガード(Server Component)。ログイン直後の新規ユーザー(同意前)は
@@ -12,9 +17,7 @@ import { OnboardingForm } from '@/app/onboarding/onboarding-form'
  */
 export default async function OnboardingPage() {
   const user = await getVerifiedUser()
-  if (!user) {
-    redirect('/login')
-  }
+  if (!user) return <SessionEndedRedirect />
   const supabase = await createUserSupabase()
 
   const { data: profile } = await supabase

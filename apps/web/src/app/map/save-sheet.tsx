@@ -36,6 +36,7 @@ import type { MapLaunchContext } from './types'
 import type { JapaneseNameView } from './use-japanese-name'
 import { useSheetViewport } from './use-sheet-viewport'
 import { BODY, LABEL_EN, LABEL_JA, META, heading } from '../text-styles'
+import { markSessionNotice } from '@/lib/session-notice'
 
 /**
  * S1 保存/編集ボトムシート(design C-1 = 新規 / C-2 = 編集を 1 コンポーネントで)。起動元に
@@ -241,6 +242,7 @@ export function SaveSheet({
         if (cancelled) return
         if (!result.ok) {
           if (result.reason === 'unauthenticated') {
+            markSessionNotice()
             router.replace('/login')
             return
           }
@@ -380,6 +382,7 @@ export function SaveSheet({
         return
       }
       if (result.reason === 'unauthenticated') {
+        markSessionNotice()
         router.replace('/login')
         return
       }
@@ -423,6 +426,7 @@ export function SaveSheet({
         return
       }
       if (result.reason === 'unauthenticated') {
+        markSessionNotice()
         router.replace('/login')
         return
       }
@@ -477,6 +481,7 @@ export function SaveSheet({
         return
       }
       if (result.reason === 'unauthenticated') {
+        markSessionNotice()
         router.replace('/login')
         return
       }

@@ -121,7 +121,8 @@ describe('ソースの確かめ', () => {
     const start = src.indexOf('after(')
     const end = src.indexOf('const savedRows')
     assert.ok(start >= 0 && end > start)
-    assert.match(src.slice(start, end), /row\.status === 'no_thanks'/)
+    // 行の選び方(もういいだけ)は核の `refreshTargets`(T-C2・`lib/places/test/refresh-stale-core.test.mjs`)が持つ。ここは 'saved' を渡すことを守る。
+    assert.match(src.slice(start, end), /refreshTargets\(rows \?\? \[\], 'saved'\)/)
   })
   it('一覧の地図の <Map> は 1 つで、key を持たず、作り直しの props が定数', () => {
     const src = read('saved-list-map.tsx')

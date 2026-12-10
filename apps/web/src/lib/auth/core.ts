@@ -613,30 +613,53 @@ export async function resolveTokenUser(
 }
 
 /**
- * cookie から「署名を検証した利用者」を返す。DB の判定が真のときだけ利用者を返す。
- * - DB が偽: cookie を消して未ログイン。
- * - DB が判定できない・ID トークンの期限切れ・公開鍵の一覧が取れない: その要求だけ未ログイン(cookie は変えない)。
- * - cookie が開けない・署名が通らない: cookie を消して未ログイン。
+ * 要求のログインの状態(表示のためだけ。認可に使わない)。
+ * - `valid`: DB の判定まで真。利用者がいる。
+ * - `absent`: cookie が無い・空。
+ * - `ended`: 確定した無効(cookie が開けない・署名が通らない・DB が偽)。`resolveVerifiedUser` が cookie を消す枝と同じ集合。
+ * - `unknown`: 確かめられない(ID トークンの期限切れ・公開鍵の一覧が取れない・DB が判定できない)。cookie は残る。
+ */
+export type SessionState = 'valid' | 'absent' | 'ended' | 'unknown'
+
+export type SessionStateResult = { user: VerifiedUser | null; state: SessionState }
+
+/**
+ * cookie から「署名を検証した利用者」と、その状態(`SessionState`)を返す。DB の判定が真のときだけ利用者を返す。
+ * - DB が偽: cookie を消して未ログイン(`ended`)。
+ * - DB が判定できない・ID トークンの期限切れ・公開鍵の一覧が取れない: その要求だけ未ログイン(`unknown`・cookie は変えない)。
+ * - cookie が開けない・署名が通らない: cookie を消して未ログイン(`ended`)。
  * 偽・判定できないときは、呼び出し側が secret key の操作と Place Details の呼び出しに進まない。
  * 検証の順は `resolveTokenUser`(Bearer の経路と共通)。ここは cookie を開けることと、cookie を消すかの判断だけを持つ。
+ * `state` は表示のためだけに返す。認可は `user` だけで行う。
  */
+export async function resolveSessionState(
+  raw: string | undefined,
+  deps: ResolveDeps,
+): Promise<SessionStateResult> {
+  if (raw === undefined || raw === '') return { user: null, state: 'absent' }
+  const opened = openSession(raw, deps.keys, deps.nowSec)
+  if (!opened.ok) {
+    deps.clearCookie()
+    return { user: null, state: 'ended' }
+  }
+  const { session } = opened
+  const result = await resolveTokenUser(session.it, deps, { expectedSub: session.sub })
+  if (result.ok) return { user: result.user, state: 'valid' }
+  // 期限切れ(更新が一時に失敗している間)・一覧の取得の失敗・一覧に無い kid(鍵の入れ替わり直後)・DB が判定できない
+  // は確定した失効ではないので、cookie を消さない
+  if (result.reason === 'rejected' || result.reason === 'session_invalid') {
+    deps.clearCookie()
+    return { user: null, state: 'ended' }
+  }
+  return { user: null, state: 'unknown' }
+}
+
+/** 利用者だけを返す包み(認可の判定。`resolveSessionState` の `user` と同じ)。 */
 export async function resolveVerifiedUser(
   raw: string | undefined,
   deps: ResolveDeps,
 ): Promise<VerifiedUser | null> {
-  if (raw === undefined || raw === '') return null
-  const opened = openSession(raw, deps.keys, deps.nowSec)
-  if (!opened.ok) {
-    deps.clearCookie()
-    return null
-  }
-  const { session } = opened
-  const result = await resolveTokenUser(session.it, deps, { expectedSub: session.sub })
-  if (result.ok) return result.user
-  // 期限切れ(更新が一時に失敗している間)・一覧の取得の失敗・一覧に無い kid(鍵の入れ替わり直後)・DB が判定できない
-  // は確定した失効ではないので、cookie を消さない
-  if (result.reason === 'rejected' || result.reason === 'session_invalid') deps.clearCookie()
-  return null
+  return (await resolveSessionState(raw, deps)).user
 }
 
 // ── POST /auth/session の受付(LR-B6 の判定の核) ──────────────────────
