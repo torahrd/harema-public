@@ -40,9 +40,9 @@ export type NewsItem = {
 /** 新しい順。 */
 export const NEWS: readonly NewsItem[] = [
   // App Store の「このバージョンの最新情報」(2.2.0・所有者 2026-12-15 17:57 JST の決定カード「この 7 行で出す」・harema#389 のコメント 7729319053)の
-  // 日本語の 7 行と同じ文。英語は同じ 7 行の英語。配信までは「審査中」の 1 件にまとめる(runbook R7「更新情報」)。配信の後に「公開」の件へ書き換える。
-  // 8 行目は、ビルド 13 で出し直す時に足す行(harema#411・所有者 2026-12-15 20:57 JST の出し直しの決定。文言は決定カードで確かめる)。
-  { date: '2026.12.15', targets: ['iPhone'], title: 'バージョン 2.2.0 を審査中', texts: [
+  // 日本語の 7 行と同じ文。英語は同じ 7 行の英語。8 行目は、ビルド 13 で出し直した時に足した行(harema#411・所有者 2026-12-15 20:57 JST の出し直しの決定)。
+  // 2.2.0(13)は 2026-12-16 07:55 JST までに審査を通り配信された(所有者 2026-12-16 07:55 JST「ios審査完了」)ので、「審査中」の件を「公開」の件に書き換えた(runbook R7「更新情報」)。
+  { date: '2026.12.16', targets: ['iPhone'], title: 'バージョン 2.2.0 を公開', texts: [
     '保存した店から/一時リストを作成し、/リンクで他の人と/共有できるようにしました。',
     'リンクを開いた人は、/ログインせずに/リストの店を見て、/ニックネームで/投票できるようにしました。',
     '地図の配色と/「行きたい」のピンの色を変更しました。',
@@ -52,7 +52,7 @@ export const NEWS: readonly NewsItem[] = [
     '保存した店の一覧で、/お知らせの文字が/表示されないことがある/不具合を修正しました。',
     'Google マップから/店を共有した際に、/店名の前に住所が入り、/店が見つからないことがある/不具合を修正しました。',
   ],
-    en: { title: 'Version 2.2.0 in review', texts: [
+    en: { title: 'Version 2.2.0 released', texts: [
       'You can now create a temporary list from your saved places and share it with others by link.',
       'People who open the link can see the places in the list and vote with a nickname, without logging in.',
       'Changed the colors of the map and the “Want to go” pins.',
