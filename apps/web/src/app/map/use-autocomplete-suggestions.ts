@@ -3,10 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { classifySuggestions } from './classify-suggestions'
 import {
+  JAPAN_BIAS_BOUNDS,
   SEARCH_DEBOUNCE_MS,
   classifyPlaceTypes,
   meetsSearchMinLength,
 } from '@harema/shared/constants'
+import { searchWithWideFallback } from '@harema/shared/search-scope'
 
 /** 分類済みの 1 候補。表示は name / address のみ、選択確定に prediction(toPlace)を使う。 */
 export type ClassifiedSuggestion = {
@@ -57,9 +59,12 @@ type Params = {
 }
 
 /**
- * Autocomplete。無フィルタ 1 リクエストで候補を取り、クライアント側で types を共有定数と交差
+ * Autocomplete。無フィルタで候補を取り、クライアント側で types を共有定数と交差
  * させて「飲食」「場所」へ分類し(非該当は破棄)、残した候補に Google の順の rank を付ける
  * (`classifySuggestions`)。スイッチの切り替えでは取り直さない。
+ * 1 本目は地図の範囲に寄せる。1 本目の候補のどれも打った文字に当たらない時だけ、同じセッションの札で
+ * 日本全体に寄せた 2 本目を送り、当たる店を 1 本目の後ろに足す(`searchWithWideFallback`・合わせて 5 行まで)。
+ * 2 本目の失敗は黙って 1 本目を出す(トーストを出さない)。
  * 発火するのは **IME の変換が確定していて、
  * かつ `meetsSearchMinLength` を満たす入力**だけ。デバウンス(SEARCH_DEBOUNCE_MS)+
  * AutocompleteSessionToken(選択確定の fetchFields までを 1 セッション・確定後に resetSession で
@@ -128,22 +133,34 @@ export function useAutocompleteSuggestions({
         sessionTokenRef.current = new places.AutocompleteSessionToken()
       }
       // デバウンス満了の時点で解決する = 実際に検索する瞬間の地図の見え方を反映する。
-      const bias = getLocationBiasRef.current()
-      void places.AutocompleteSuggestion.fetchAutocompleteSuggestions({
-        input: trimmed,
-        sessionToken: sessionTokenRef.current,
-        ...(bias ? { locationBias: bias } : {}),
-      })
-        .then(({ suggestions: raw }) => {
+      const localBias = getLocationBiasRef.current()
+      const sessionToken = sessionTokenRef.current
+      // 1 回の Autocomplete。寄せだけを変えて、同じセッションの札で呼ぶ。失敗(投げた)は null。
+      const fetchGroups = async (bias: LocationBias | null): Promise<GroupedSuggestions | null> => {
+        try {
+          const { suggestions: raw } = await places.AutocompleteSuggestion.fetchAutocompleteSuggestions({
+            input: trimmed,
+            sessionToken,
+            ...(bias ? { locationBias: bias } : {}),
+          })
+          return classifySuggestions(raw, classifyPlaceTypes)
+        } catch {
+          return null
+        }
+      }
+      void searchWithWideFallback(trimmed, { local: localBias, wide: JAPAN_BIAS_BOUNDS }, fetchGroups, {
+        shouldSendWide: () => !cancelled && requestId === requestIdRef.current,
+      }).then(
+        (grouped) => {
           if (cancelled || requestId !== requestIdRef.current) return
-          const grouped: GroupedSuggestions = classifySuggestions(raw, classifyPlaceTypes)
+          if (grouped === null) {
+            setFetched(NO_FETCH)
+            onErrorRef.current()
+            return
+          }
           setFetched({ query: trimmed, groups: grouped })
-        })
-        .catch(() => {
-          if (cancelled || requestId !== requestIdRef.current) return
-          setFetched(NO_FETCH)
-          onErrorRef.current()
-        })
+        },
+      )
     }, SEARCH_DEBOUNCE_MS)
 
     return () => {

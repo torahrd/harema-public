@@ -77,6 +77,22 @@ describe('届いた値の分け方', () => {
   })
 })
 
+describe('W-ST-ADDR 共有の「住所 店名」(Google マップ)は店名だけを検索に入れる', () => {
+  it('text の「住所 店名」+ 短い URL → 店名・出典は短い URL', () => {
+    const r = split(
+      new URLSearchParams({ text: '東京都港区赤坂２丁目１４−８ 晴れ間食堂\nhttps://maps.app.goo.gl/AbC123' }),
+    )
+    assert.equal(r.searchQuery, '晴れ間食堂')
+    assert.equal(r.sourceText, 'https://maps.app.goo.gl/AbC123')
+    assert.equal(r.mapsNameMissing, false)
+  })
+  it('住所だけ + 短い URL → 検索は空・mapsNameMissing は真', () => {
+    const r = split(new URLSearchParams({ text: '東京都港区赤坂２丁目１４−８\nhttps://maps.app.goo.gl/AbC123' }))
+    assert.equal(r.searchQuery, '')
+    assert.equal(r.mapsNameMissing, true)
+  })
+})
+
 describe('受け口の配線(ソース照合)', () => {
   const receiver = read('../../app/share/share-receiver.tsx')
   const page = read('../../app/(site)/share/page.tsx')

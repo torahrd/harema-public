@@ -34,3 +34,11 @@ export const DEFAULT_MAP_CENTER = { lat: 35.6812, lng: 139.7671 } as const
 
 /** 既定ズーム(既定エリア表示時。ユーザー承認, 2026-07-20)。 */
 export const DEFAULT_MAP_ZOOM = 14
+
+/**
+ * 地図の検索の 2 本目(日本全体に寄せた Autocomplete)の矩形。
+ * 南 20(沖ノ鳥島)・西 122(与那国島)・北 46(宗谷岬の先)・東 154(南鳥島)で、日本の端の島を含む。
+ * 1 本目(地図の範囲)で打った文字に当たる店が出なかった時だけ、この矩形で問い直す(`searchWithWideFallback`)。
+ * `locationBias`(範囲の外も返す)に使い、`locationRestriction` にはしない。
+ */
+export const JAPAN_BIAS_BOUNDS = { south: 20, west: 122, north: 46, east: 154 } as const

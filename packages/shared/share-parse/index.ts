@@ -1,5 +1,5 @@
 import { SHARE_QUERY_MAX_LENGTH, SOURCE_TEXT_MAX_LENGTH } from '../constants'
-import { nameFromGoogleMapsUrl } from '../share-url'
+import { nameFromGoogleMapsUrl, stripLeadingJapaneseAddress } from '../share-url'
 import { sourceUrlSchema } from '../validations'
 
 /**
@@ -84,19 +84,40 @@ export function cleanSourceUrl(raw: string): string | null {
   return codePoints(cleaned).length <= SOURCE_TEXT_MAX_LENGTH ? cleaned : null
 }
 
-/** 文から URL を除き、最初の空でない行を店名の候補にする。サイト名の飾りは落とす。 */
-export function queryFromText(text: string): string {
+export type QueryFromTextOptions = {
+  /**
+   * 真なら、行の頭の日本の住所(と直後の階の語まで)を除く。住所だけの行は飛ばして次の行を見る。
+   * Google マップの共有は「住所 店名」の形で届くことがあるため、共有元が Google マップの時だけ真にする。既定は偽。
+   */
+  stripJapaneseAddress?: boolean
+}
+
+/** 行から飾り(サイト名・最後の括弧)を落とす。 */
+function cleanQueryLine(line: string): string {
+  return line.replace(SITE_SUFFIX, '').replace(TRAILING_PAREN, '').trim()
+}
+
+/**
+ * 文から URL を除き、最初の空でない行を店名の候補にする。サイト名の飾りは落とす。
+ * `stripJapaneseAddress` が真の時だけ、行の頭の日本の住所を除き、住所だけの行は次の行へ進む(`,` では切らない)。
+ */
+export function queryFromText(text: string, options: QueryFromTextOptions = {}): string {
   const withoutUrls = text.replace(URL_IN_TEXT, '\n')
-  const firstLine = withoutUrls
+  const lines = withoutUrls
     .split(/\r?\n/u)
     .map((line) => line.replace(/\s+/gu, ' ').trim())
-    .find((line) => line.length > 0)
-  if (firstLine === undefined) return ''
-  // サイト名だけの行(「Google マップ」「食べログ」など)は店名にしない
-  if (SITE_NAME_ONLY.test(firstLine)) return ''
-  let query = firstLine.replace(SITE_SUFFIX, '')
-  query = query.replace(TRAILING_PAREN, '').trim()
-  return codePoints(query).slice(0, SHARE_QUERY_MAX_LENGTH).join('').trim()
+    .filter((line) => line.length > 0)
+  for (const line of lines) {
+    // サイト名だけの行(「Google マップ」「食べログ」など)は店名にしない(次の行へも進まない)
+    if (SITE_NAME_ONLY.test(line)) return ''
+    let query = cleanQueryLine(line)
+    if (options.stripJapaneseAddress === true) {
+      query = stripLeadingJapaneseAddress(query).trim()
+      if (query === '') continue
+    }
+    return codePoints(query).slice(0, SHARE_QUERY_MAX_LENGTH).join('').trim()
+  }
+  return ''
 }
 
 export function parseSharedItems(items: readonly SharedItem[]): ParsedShare {
@@ -116,7 +137,8 @@ export function parseSharedItems(items: readonly SharedItem[]): ParsedShare {
   // 優先: (1) 文から取った店名 → (2) URL の候補のうち長い Google マップの URL から読めた店名 → (3) 空。Instagram は常に空。
   let searchQuery = ''
   if (origin !== 'instagram') {
-    searchQuery = texts.map(queryFromText).find((q) => q.length > 0) ?? ''
+    const stripJapaneseAddress = origin === 'google-maps'
+    searchQuery = texts.map((text) => queryFromText(text, { stripJapaneseAddress })).find((q) => q.length > 0) ?? ''
     if (searchQuery === '' && origin === 'google-maps') {
       searchQuery = urlCandidates.map(nameFromGoogleMapsUrl).find((q) => q.length > 0) ?? ''
     }

@@ -1,7 +1,8 @@
-// T-W5・T-W6: mobile の受け口が Google に送る要求(mask・URL・本文)と、応答の読み取り、入力のスキーマ。
+// T-W5・T-W6・T-W7: mobile の受け口が Google に送る要求(mask・URL・本文)と、応答の読み取り、入力のスキーマ。
 // 実行: `pnpm --filter web test`(register-ts-resolve.mjs を --import する。shared の拡張子なしの import を解くため)
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
+import { JAPAN_BIAS_BOUNDS } from '../../../../../../packages/shared/constants/map.ts'
 import { classifyPlaceTypes, isFoodPlaceType } from '../../../../../../packages/shared/constants/place-types.ts'
 import {
   mobileAutocompleteRequestSchema,
@@ -563,5 +564,32 @@ describe('JN-C2 応答の countryCode', () => {
       assert.ok(!('countryCode' in readDetailsResponse(purpose, json, isFoodPlaceType)), purpose)
     }
     assert.ok(!('countryCode' in readDetailsResponse('poi', { ...json, types: ['park'] }, isFoodPlaceType)))
+  })
+})
+
+describe('T-W7 寄せの差し替え(2 本目の日本全体の矩形)', () => {
+  const request = { input: 'パンとエスプレッソと嵐山庭園', sessionToken: TOKEN36, language: 'ja', locationBias: bias }
+
+  it('buildAutocompleteRequest(request, JAPAN_BIAS_BOUNDS) は矩形だけが差し替わり、ほかの鍵は引数なしと一字違わない', () => {
+    const plain = buildAutocompleteRequest(request)
+    const wide = buildAutocompleteRequest(request, JAPAN_BIAS_BOUNDS)
+    assert.deepEqual(wide.body.locationBias.rectangle, {
+      low: { latitude: 20, longitude: 122 },
+      high: { latitude: 46, longitude: 154 },
+    })
+    assert.deepEqual(plain.body.locationBias.rectangle, {
+      low: { latitude: 35.6, longitude: 139.7 },
+      high: { latitude: 35.7, longitude: 139.8 },
+    })
+    // 寄せ以外の鍵は引数なしと一字違わない
+    assert.deepEqual({ ...wide.body, locationBias: null }, { ...plain.body, locationBias: null })
+    assert.equal(wide.url, plain.url)
+    assert.equal(wide.fieldMask, plain.fieldMask)
+    assert.equal(wide.fieldMask, AUTOCOMPLETE_FIELD_MASK)
+    assert.equal(wide.body.regionCode, 'JP')
+  })
+
+  it('locationRestriction は付けない(範囲の外も返す寄せのまま)', () => {
+    assert.ok(!('locationRestriction' in buildAutocompleteRequest(request, JAPAN_BIAS_BOUNDS).body))
   })
 })

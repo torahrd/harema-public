@@ -9,11 +9,11 @@ export type NewsTarget = 'Web' | 'iPhone' | 'Android'
 export type NewsItem = {
   /** JST の公開日 `YYYY.MM.DD` */
   date: string
-  /** 札。web の変更は ['Web', 'Android']、iPhone のアプリの変更は ['iPhone']、Android の Chrome だけの変更は ['Android'](所有者 2026-11-12) */
+  /** 札。web の変更は ['Web', 'Android']、iPhone のアプリの変更は ['iPhone']、Android の Chrome だけの変更は ['Android'](所有者 2026-11-12)。web の公開(サーバ)だけで今の iPhone のアプリに効く変更は、['iPhone'] の別の件(題は「不具合の修正」、最後の文に「アプリを更新しなくても反映されます」)にする(所有者 2026-12-15 20:58) */
   targets: readonly NewsTarget[]
   /** 太字の 1 行(機能の名前) */
   title: string
-  /** 説明の文(1 文ずつ)。2 文以上は箇条書きで出る(所有者 2026-11-12「複数内容なら箇条書きにすべき」)。同じ日・同じ対象の組の変更は 1 件にまとめる(所有者 2026-11-12)。「/」は折ってよい位置の印(画面には出ない)。行を折るための「、」は入れない(所有者 2026-11-12「句読点がおかしい」) */
+  /** 説明の文(1 文ずつ)。2 文以上は箇条書きで出る(所有者 2026-11-12「複数内容なら箇条書きにすべき」)。同じ日・同じ対象の組の変更は 1 件にまとめる(所有者 2026-11-12)。ただし iPhone は、版の件(「バージョン …」)とアプリの更新が不要な件を分ける(所有者 2026-12-15 20:58)。「/」は折ってよい位置の印(画面には出ない)。行を折るための「、」は入れない(所有者 2026-11-12「句読点がおかしい」) */
   texts: readonly string[]
   /** 英語の更新情報(/en と /en/news)。題と文の数は日本語と同じ。日本語と同じ事実だけを書き、新機能と不具合の修正を書き分ける。英語の文には「/」の印を入れない(英語は語の間で折れる)。 */
   en: { title: string; texts: readonly string[] }
@@ -39,6 +39,41 @@ export type NewsItem = {
 
 /** 新しい順。 */
 export const NEWS: readonly NewsItem[] = [
+  // App Store の「このバージョンの最新情報」(2.2.0・所有者 2026-12-15 17:57 JST の決定カード「この 7 行で出す」・harema#389 のコメント 7729319053)の
+  // 日本語の 7 行と同じ文。英語は同じ 7 行の英語。配信までは「審査中」の 1 件にまとめる(runbook R7「更新情報」)。配信の後に「公開」の件へ書き換える。
+  // 8 行目は、ビルド 13 で出し直す時に足す行(harema#411・所有者 2026-12-15 20:57 JST の出し直しの決定。文言は決定カードで確かめる)。
+  { date: '2026.12.15', targets: ['iPhone'], title: 'バージョン 2.2.0 を審査中', texts: [
+    '保存した店から/一時リストを作成し、/リンクで他の人と/共有できるようにしました。',
+    'リンクを開いた人は、/ログインせずに/リストの店を見て、/ニックネームで/投票できるようにしました。',
+    '地図の配色と/「行きたい」のピンの色を変更しました。',
+    '地図を読み込めない時や/オフラインの時に、/お知らせを表示するようにしました。',
+    'ログアウトや退会の後に、/完了のお知らせを/表示するようにしました。',
+    '保存してから/日がたった店のピンが、/地図に表示されないことがある/不具合を修正しました。',
+    '保存した店の一覧で、/お知らせの文字が/表示されないことがある/不具合を修正しました。',
+    'Google マップから/店を共有した際に、/店名の前に住所が入り、/店が見つからないことがある/不具合を修正しました。',
+  ],
+    en: { title: 'Version 2.2.0 in review', texts: [
+      'You can now create a temporary list from your saved places and share it with others by link.',
+      'People who open the link can see the places in the list and vote with a nickname, without logging in.',
+      'Changed the colors of the map and the “Want to go” pins.',
+      'A notice is now shown when the map can’t be loaded or when you are offline.',
+      'A notice is now shown after you log out or delete your account.',
+      'Fixed an issue where pins for places saved a while ago sometimes did not appear on the map.',
+      'Fixed an issue where notices in the saved places list sometimes appeared without text.',
+      'Fixed a bug where sharing a place from Google Maps sometimes put its address before the place name, so the place could not be found.',
+    ] } },
+  // web の公開(サーバ)で、アプリを更新しなくても今の iPhone のアプリに効く直し(harema#411)。審査を待つ版の件と書き分ける
+  // (所有者 2026-12-15 20:58 JST「審査しなくても入るものとそうじゃないものを含め正しく書き分けるなりするべきだ」)。
+  // 共有の直しのうちサーバで効く道(短い URL)は、今のアプリで届く形を実物で確かめていないので、この件に書かず、2.2.0 の 8 行目にだけ書く。
+  { date: '2026.12.15', targets: ['iPhone'], title: '不具合の修正', texts: [
+    '地図の検索で、/表示範囲の付近に/該当する店が無い場合に、/離れた地域の店が/候補に表示されない/不具合を修正しました。',
+    'この修正は、/アプリを更新しなくても/反映されます。',
+  ],
+    en: { title: 'Bug fix', texts: [
+      'Fixed a bug where places in other areas did not appear in search suggestions when no matching place was near the area shown on the map.',
+      'This fix takes effect without updating the app.',
+    ] } },
+  // 共有の直し(web の /share)は、Android の Chrome の共有で「住所 店名」が届いた記録が無いので、この件に書かない(harema#411)。
   { date: '2026.12.15', targets: ['Web', 'Android'], title: '機能の追加・改善と不具合の修正', texts: [
     '保存した店から/一時リストを作成し、/リンクで他の人と/共有できるようにしました。',
     'リンクを開いた人は、/ログインせずに/リストの店を見て、/ニックネームで/投票できるようにしました。',
@@ -46,14 +81,17 @@ export const NEWS: readonly NewsItem[] = [
     '地図に地名や駅名などの文字が/表示されない不具合を修正しました。',
     '一時リストで、/作成者が店を入れ替える前から/開いていた画面で/投票や投票先の変更をすると、/別の店に票が入る/不具合を修正しました。',
     '英語の画面で、/一時リストの票や店の数、/作成からの日数が/ 1 の時に、/複数形で表示される/不具合を修正しました。',
+    '地図の検索で、/表示範囲の付近に/該当する店が無い場合に、/離れた地域の店が/候補に表示されない/不具合を修正しました。',
   ],
-    en: { title: 'New features, improvements and bug fixes', texts: [
+    // 英語の題は幅 402 で 1 行に収まる長さにする(題は折らずに切れる。前の 'New features, improvements and bug fixes' は 398px で枠の 333px を超えて切れていた)。
+    en: { title: 'Features, improvements and fixes', texts: [
       'You can now create a temporary list from your saved places and share it with others by link.',
       'People who open the link can see the places in the list and vote with a nickname, without logging in.',
       'Changed the colors of the map and the “Want to go” pins.',
       'Fixed a bug where text such as place names and station names was not shown on the map.',
       'Fixed a bug where a vote or vote change made on a temporary list page opened before the creator replaced places could be counted for a different place.',
       'Fixed a bug where English text for temporary lists used plural words such as “votes”, “places” and “days” for a count of one.',
+      'Fixed a bug where places in other areas did not appear in search suggestions when no matching place was near the area shown on the map.',
     ] } },
   { date: '2026.12.15', targets: ['Web', 'Android', 'iPhone'], title: 'プライバシーポリシーなどの改定', texts: [
     '2026.12.15 に/利用規約と/プライバシーポリシーを/改定しました。',

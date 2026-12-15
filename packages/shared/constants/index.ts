@@ -33,6 +33,7 @@ export {
   meetsSearchMinLength,
   DEFAULT_MAP_CENTER,
   DEFAULT_MAP_ZOOM,
+  JAPAN_BIAS_BOUNDS,
 } from './map'
 export {
   FOOD_PLACE_TYPES,

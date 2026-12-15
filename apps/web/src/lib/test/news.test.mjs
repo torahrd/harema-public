@@ -61,10 +61,10 @@ describe('更新情報', () => {
     }
   })
 
-  it('同じ日・同じ対象の組の件は 1 つにまとまっている', () => {
+  it('同じ日・同じ対象の組の件は 1 つにまとまっている(iPhone の版の件「バージョン …」と、アプリの更新なしで反映する件は分ける)', () => {
     const seen = new Set()
     for (const item of NEWS) {
-      const k = `${item.date} ${item.targets.join()}`
+      const k = `${item.date} ${item.targets.join()} ${item.title.startsWith('バージョン ') ? 'version' : 'other'}`
       assert.ok(!seen.has(k), `同じ日・同じ対象の件が 2 つある: ${k}`)
       seen.add(k)
     }

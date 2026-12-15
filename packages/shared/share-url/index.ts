@@ -1,4 +1,7 @@
 import { SHARE_QUERY_MAX_LENGTH } from '../constants'
+import { shopNameFromLabel } from './ja-address'
+
+export { shopNameFromLabel, stripLeadingJapaneseAddress } from './ja-address'
 
 /**
  * 長い Google マップの URL から店名を読む(純粋・ネットワークを使わない)。
@@ -7,6 +10,7 @@ import { SHARE_QUERY_MAX_LENGTH } from '../constants'
  *   1. `/maps/place/<名前>/…` … 最初の段 `<名前>`
  *   2. `/maps/search/?api=1&query=<文字>` … `query`
  *   3. それ以外で `q=` がある(`maps.google.com/?q=`・`/maps?q=`)… `q`
+ * 値は「店名, 住所」なら最初の `,` の前、「住所 店名」なら先頭の日本の住所を除いた残り(`shopNameFromLabel`)。
  * `www.google.com`・`google.com` は path が `/maps` で始まるときだけ。座標だけの値は店名にしない。`maps.app.goo.gl` の短い URL・他のホスト・読めない文字は空。
  */
 
@@ -46,9 +50,8 @@ export function nameFromGoogleMapsUrl(raw: string): string {
   if (!isGoogleMapsHost(url)) return ''
   const value = rawNameFromUrl(url).trim()
   if (value === '' || COORDINATE_ONLY.test(value)) return ''
-  const beforeComma = value.split(',')[0] ?? ''
-  const collapsed = beforeComma.replace(/\s+/gu, ' ').trim()
-  return Array.from(collapsed).slice(0, SHARE_QUERY_MAX_LENGTH).join('').trim()
+  const name = shopNameFromLabel(value)
+  return Array.from(name).slice(0, SHARE_QUERY_MAX_LENGTH).join('').trim()
 }
 
 /** `https://maps.app.goo.gl/<id>` の id の形(1 段・英数と `_` `-` だけ)。 */

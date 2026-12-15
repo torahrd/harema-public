@@ -1,4 +1,4 @@
-// W-SR1〜W-SR8: 共有の短い URL をたどる核(runShareResolve・readRedirectLocation)。fake の deps・fake の request だけ。ネットワークは使わない。
+// W-SR1〜W-SR9: 共有の短い URL をたどる核(runShareResolve・readRedirectLocation)。fake の deps・fake の request だけ。ネットワークは使わない。
 // 実行: `pnpm --filter web test`(CI に無い。Issue #100)
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
@@ -170,6 +170,30 @@ describe('readRedirectLocation', () => {
     const { request, log } = fakeRequest(() => {})
     assert.equal(await readRedirectLocation(request, 'AbCdEf123', { agent: AGENT, timeoutMs: 50 }), null)
     assert.ok(log.destroyed >= 1)
+  })
+})
+
+describe('W-SR9 Location の q= が「住所 店名」→ 店名だけを返す(harema#411)', () => {
+  const locationOf = (q) => `https://maps.google.com/?q=${encodeURIComponent(q)}&ftid=0x1:0x2`
+
+  it('「住所 店名」→ { ok: true, query: 店名 }・complete に店名', async () => {
+    const { deps, calls } = makeDeps({
+      location: locationOf('京都府京都市右京区嵯峨天龍寺芒ノ馬場町４５−１５ パンとエスプレッソと嵐山庭園'),
+    })
+    assert.deepEqual(await runShareResolve('https://maps.app.goo.gl/AbCdEf123', deps), {
+      ok: true,
+      query: 'パンとエスプレッソと嵐山庭園',
+    })
+    assert.deepEqual(calls.complete, [{ key: 'k1', name: 'パンとエスプレッソと嵐山庭園' }])
+  })
+
+  it('q= が住所だけ → { ok: false, reason: unavailable }・complete(key, null)', async () => {
+    const { deps, calls } = makeDeps({ location: locationOf('京都府京都市右京区嵯峨天龍寺芒ノ馬場町４５−１５') })
+    assert.deepEqual(await runShareResolve('https://maps.app.goo.gl/AbCdEf123', deps), {
+      ok: false,
+      reason: 'unavailable',
+    })
+    assert.deepEqual(calls.complete, [{ key: 'k1', name: null }])
   })
 })
 

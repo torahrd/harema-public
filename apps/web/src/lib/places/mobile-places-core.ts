@@ -71,14 +71,20 @@ export type AutocompleteHttpRequest = {
   }
 }
 
+/** 寄せの矩形(南・西・北・東)。要求の `locationBias` と同じ形。 */
+export type BiasRectangle = MobileAutocompleteRequest['locationBias']
+
 /**
  * 検証済みの要求(`mobileAutocompleteRequestSchema` の出力)から Google への要求を組む。
  * `language` が無ければ `ja`(スキーマの省略時の値と同じ。単体の呼び出しの備え)。
+ * `biasOverride` を渡すと、要求の `locationBias` の代わりにその矩形で寄せる(2 本目の日本全体の矩形。値はこの file に持たず、引数で受ける)。
+ * mask・言語・regionCode・セッションの札は変わらない。
  */
 export function buildAutocompleteRequest(
   request: Omit<MobileAutocompleteRequest, 'language'> & { language?: Locale },
+  biasOverride?: BiasRectangle,
 ): AutocompleteHttpRequest {
-  const { south, west, north, east } = request.locationBias
+  const { south, west, north, east } = biasOverride ?? request.locationBias
   return {
     url: AUTOCOMPLETE_URL,
     fieldMask: AUTOCOMPLETE_FIELD_MASK,

@@ -204,13 +204,13 @@ describe('T-B2b 改定のお知らせの枠に出す件(notice)は、最新の�
 })
 
 describe('T-B2c 機能の件(地図・一時リスト)は同じ日・同じ対象で 1 件にまとまり、from を持たない(公開の時から出る)', () => {
-  it('2026.12.15 の Web・Android の件は 1 件で、題「機能の追加・改善と不具合の修正」・文は 6 つ(5 つめは 12:48 の公開の後に直した一時リストの投票の不具合・harema#388、6 つめは英語の数の文・harema#405)・from なし', () => {
+  it('2026.12.15 の Web・Android の件は 1 件で、題「機能の追加・改善と不具合の修正」・文は 7 つ(5 つめは 12:48 の公開の後に直した一時リストの投票の不具合・harema#388、6 つめは英語の数の文・harema#405、7 つめは地図の検索の不具合・harema#411)・from なし', () => {
     const items = NEWS.filter((n) => n.date === '2026.12.15' && n.targets.join() === 'Web,Android')
     assert.equal(items.length, 1)
     assert.equal(items[0].title, '機能の追加・改善と不具合の修正')
-    assert.equal(items[0].en.title, 'New features, improvements and bug fixes')
-    assert.equal(items[0].texts.length, 6)
-    assert.equal(items[0].en.texts.length, 6)
+    assert.equal(items[0].en.title, 'Features, improvements and fixes')
+    assert.equal(items[0].texts.length, 7)
+    assert.equal(items[0].en.texts.length, 7)
     assert.equal(items[0].from, undefined)
   })
   it('並びは機能の件が先・改定の件がその次', () => {
