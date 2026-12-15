@@ -22,8 +22,8 @@ describe('一時リストの辞書: 承認済みの文言', () => {
     assert.equal(`${ja_.done.title[0]}忘年会の候補${ja_.done.title[1]}`, '一時リスト：忘年会の候補を作成しました')
   })
 
-  it('上限の知らせは所有者 22:42〜22:44 の直し(2 個・メニューの「リスト」で削除)・20 件の文', () => {
-    assert.deepEqual(ja_.create.countLimit, ['一時リストは 2 個まで作成できます。', '新しく作成するには、メニューの「リスト」で削除してください。'])
+  it('上限の知らせは所有者 2026-12-11 22:42〜22:44 の直し(2 個)・2026-12-15 16:34 の決定カード(不要な一時リストを削除)・20 件の文', () => {
+    assert.deepEqual(ja_.create.countLimit, ['一時リストは 2 個まで作成できます。', '不要な一時リストを削除してください。'])
     assert.equal(ja_.create.placesLimit, '一時リストの店は 20 件までです。')
   })
 
@@ -51,6 +51,21 @@ describe('一時リストの辞書: 承認済みの文言', () => {
     assert.equal(ja_.view.voters, '投票者: {names}')
     assert.deepEqual(Object.keys(ja_.view).sort(), ['header', 'saveAll', 'saveAllCount', 'saveAllLogin', 'vote', 'voteNote', 'voters', 'votes'])
     assert.deepEqual(Object.keys(en_.view).sort(), Object.keys(ja_.view).sort())
+  })
+
+  it('英語の票の数は、1 票でも複数でも正しく読める形(「1 votes」にならない。harema#405)', () => {
+    assert.equal(en_.view.votes, 'Votes: {n}')
+    for (const n of ['0', '1', '2']) assert.doesNotMatch(en_.view.votes.replace('{n}', n), /\b1 votes\b/)
+  })
+
+  it('英語の数を差し込む文は、どれも 1 を入れても複数形にならない(一時リストは店 1 つから作れる。harema#405)', () => {
+    const one = (text) => text.replace(/\{(n|m|days|min)\}/g, '1')
+    const texts = [en_.meta, en_.view.votes, en_.view.saveAllCount, en_.notice.importSaved, en_.notice.importAlready, ...[en_.detail.expiryNote].flat()]
+    for (const text of texts) {
+      assert.equal(typeof text, 'string')
+      assert.doesNotMatch(one(text), /\b1 (places|days|votes)\b/, text)
+      assert.doesNotMatch(one(text), /\bThe 1 you’d already saved were\b/, text)
+    }
   })
 
   it('投票の文言は承認済みの画面(V-6-w・V-6-1〜V-6-7)のとおり(一字も変えない)', () => {
@@ -142,7 +157,7 @@ describe('一時リストの辞書: 承認済みの文言', () => {
   })
 
   it('英語: 件数・日時の差し込みの鍵が日本語と同じで、中黒は日本語の「・」でなく半角の ·', () => {
-    assert.equal(en_.meta, '{n} places · until {date}')
+    assert.equal(en_.meta, 'Places: {n} · until {date}')
     assert.equal(ja_.meta, '{n} 件・{date} まで')
     assert.equal(en_.create.countLimit.length, ja_.create.countLimit.length)
     assert.equal(en_.create.info.length, ja_.create.info.length)

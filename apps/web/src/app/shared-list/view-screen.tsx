@@ -32,6 +32,11 @@ import { VotersLine } from './voters-line'
 
 export type ViewScreenPlace = {
   position: number
+  /**
+   * 店の印(`shared_list_view` が返す `google_place_id`・Maps の枠と「Google マップで開く」にも使う値)。投票の時は位置と一緒に DB へ送り、DB が
+   * 位置の店の印と照らす(画面を開いた後に作成者が店を入れ替えても、別の店に票が入らない・#388)。選んだ店も、位置でなくこの印で持つ。
+   */
+  googlePlaceId: string
   /** Maps Embed の枠の URL。鍵の無い環境では null(枠を出さない)。 */
   embedSrc: string | null
   /** 「Google マップで開く」(Maps URLs・place_id 付き)。 */
@@ -63,8 +68,12 @@ function sourceHost(url: string): string | null {
   }
 }
 
-/** 店を選ぶ形(V-6-3・V-6-5)。`current` は投票先を変える時の今の投票先(DB の `position`)・`selected` は今選んでいる店。 */
-type PickState = { mode: 'cast' | 'change'; nickname: string; current: number | null; selected: number | null }
+/**
+ * 店を選ぶ形(V-6-3・V-6-5)。`current` は投票先を変える時の今の投票先・`selected` は今選んでいる店。どちらも店の印(`googlePlaceId`)で持つ。
+ * 位置で持つと、読み直しの後に位置が入れ替わった店へ移り、選んでいない店に票が入る(#388)。印なら、読み直しの後も同じ店が選ばれたまま残り、
+ * その店が無くなった時は、どれも選ばれていない形になる(選び直す)。
+ */
+type PickState = { mode: 'cast' | 'change'; nickname: string; current: string | null; selected: string | null }
 
 /** 「選ぶ」の円の印(一覧の「選ぶ」のチェックと同じ 20px・文字の色。1 つしか選べないので丸い印)。 */
 const RADIO_STYLE = { flex: 'none', width: 20, height: 20, margin: 0, accentColor: 'var(--fg-1)', pointerEvents: 'none' } as const
@@ -91,7 +100,9 @@ export function ViewScreen({ token, name, expiresText, places }: ViewScreenProps
   const sheetClosed = (result: VoteSheetResult) => {
     setSheetOpen(false)
     if (result.kind === 'pick') {
-      const current = result.mode === 'change' ? result.current : null
+      // シートが返す今の投票先は DB の位置。その時の画面の店の印に写す(画面に無い位置は null)。
+      const currentPosition = result.mode === 'change' ? result.current : null
+      const current = places.find((place) => place.position === currentPosition)?.googlePlaceId ?? null
       setPick({ mode: result.mode, nickname: result.nickname, current, selected: current })
     } else if (result.kind === 'done') {
       show(result.toast)
@@ -104,15 +115,19 @@ export function ViewScreen({ token, name, expiresText, places }: ViewScreenProps
     setChangeConfirmOpen(false)
   }
 
+  // 選んでいる店(読み直しの後に、その店がもう画面に無ければ undefined = どれも選ばれていない)。
+  const selectedPlace = pick === null ? undefined : places.find((place) => place.googlePlaceId === pick.selected)
+
   const submitPick = async () => {
-    if (pick === null || pick.selected === null || pickBusy) return
+    if (pick === null || selectedPlace === undefined || pickBusy) return
     setPickBusy(true)
     try {
       const result = await voteSharedList({
         token,
         nickname: pick.nickname,
         action: pick.mode === 'cast' ? 'cast' : 'change',
-        position: pick.selected,
+        position: selectedPlace.position,
+        googlePlaceId: selectedPlace.googlePlaceId,
       })
       if (result.ok) {
         show(pick.mode === 'cast' ? 'shared-voted' : 'shared-vote-changed')
@@ -132,7 +147,15 @@ export function ViewScreen({ token, name, expiresText, places }: ViewScreenProps
         endPick()
         return
       }
-      // 通信などの失敗・同じ名前が先に入っていた(E13)・票や店が既に無かった(E14)。選んだまま残す。変更の時は画面を読み直す。
+      if (result.reason === 'stale') {
+        // 開いた後に、作成者が店を外した・入れ替えた(#388)。確認のモーダルは閉じ、画面を読み直す。店を選ぶ形は閉じない
+        // (同じ店が残っていればそのまま選ばれ、無ければどれも選ばれず、今出ている店から選び直せる)。
+        show('shared-vote-failed')
+        setChangeConfirmOpen(false)
+        router.refresh()
+        return
+      }
+      // 通信などの失敗・同じ名前が先に入っていた(E13)・票が既に無かった(E14)。選んだまま残す。変更の時は画面を読み直す。
       show('shared-vote-failed')
       setChangeConfirmOpen(false)
       if (pick.mode === 'change') router.refresh()
@@ -144,13 +167,13 @@ export function ViewScreen({ token, name, expiresText, places }: ViewScreenProps
     }
   }
 
-  const select = (position: number) => {
+  const select = (googlePlaceId: string) => {
     if (pickBusy) return
-    setPick((previous) => (previous === null ? previous : { ...previous, selected: position }))
+    setPick((previous) => (previous === null ? previous : { ...previous, selected: googlePlaceId }))
   }
 
   const pressPickConfirm = () => {
-    if (pick === null || pick.selected === null) return
+    if (pick === null || selectedPlace === undefined) return
     if (pick.mode === 'change') setChangeConfirmOpen(true)
     else void submitPick()
   }
@@ -214,7 +237,7 @@ export function ViewScreen({ token, name, expiresText, places }: ViewScreenProps
         {places.map((place, index) => {
           const host = place.sourceUrl === null ? null : sourceHost(place.sourceUrl)
           const linkText = place.sourceTitle ?? host
-          const selected = picking && pick.selected === place.position
+          const selected = picking && selectedPlace?.googlePlaceId === place.googlePlaceId
           // 選んでいる間は、店の段のどこを押しても選ぶことになり、出典のリンクも「Google マップで開く」も開かない(一覧の「選ぶ」の間に行を押すのと同じ)。
           // 地図の枠の中は Google の物なので、押しても選べない。
           const pickProps = picking
@@ -224,12 +247,12 @@ export function ViewScreen({ token, name, expiresText, places }: ViewScreenProps
                 tabIndex: 0,
                 onClickCapture: (event: { preventDefault: () => void }) => {
                   event.preventDefault()
-                  select(place.position)
+                  select(place.googlePlaceId)
                 },
                 onKeyDown: (event: { key: string; preventDefault: () => void }) => {
                   if (event.key === ' ' || event.key === 'Enter') {
                     event.preventDefault()
-                    select(place.position)
+                    select(place.googlePlaceId)
                   }
                 },
               }
@@ -353,7 +376,7 @@ export function ViewScreen({ token, name, expiresText, places }: ViewScreenProps
           hint={vote(pick.mode === 'cast' ? 'pickHint' : 'changeHint')}
           confirmLabel={pick.mode === 'cast' ? t('view.vote') : vote('toChange')}
           // 投票先を変える時は、今の投票先と違う店を選ぶまで押せない(今の店は選べない)。
-          canConfirm={pick.selected !== null && pick.selected !== pick.current}
+          canConfirm={selectedPlace !== undefined && selectedPlace.googlePlaceId !== pick.current}
           busy={pickBusy}
           onCancel={endPick}
           onConfirm={pressPickConfirm}

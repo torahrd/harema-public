@@ -159,7 +159,8 @@ export async function checkVoteNickname(input: unknown): Promise<CheckVoteNickna
 }
 
 /**
- * 投票・変更・取り消し。入力は `{ token, nickname, action: 'cast' | 'change' | 'cancel', position }`(`cancel` は `position` なし)。
+ * 投票・変更・取り消し。入力は `{ token, nickname, action: 'cast' | 'change' | 'cancel', position, googlePlaceId }`(`cancel` は `position` と
+ * `googlePlaceId` なし。`googlePlaceId` は画面で選んだ店の印で、DB が位置の店と照らす。合わなければ `stale`)。
  * 見る画面(`/s/[token]`)の描き直しは、画面が通った後に `router.refresh()` で行う(token は動的な区間で、ここで `revalidatePath` しない。
  * 見る画面は `force-dynamic` で、毎回 DB を読む)。
  */

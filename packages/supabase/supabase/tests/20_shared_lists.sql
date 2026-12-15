@@ -1119,7 +1119,7 @@ select is(
 insert into private.legal_revisions (doc, version, revised_on, effective_at, notice, builtin_text, notice_ja, notice_en) values
   ('terms', 2, date '2026-12-15', now() + interval '1 hour', true, false, array['n'], array['n']);
 
--- ===== D-12 anon が届く物を確かめる DO の塊(29 本目の check_request の grant の前の塊の写し。check_request の grant の後なので、期待の一覧に check_request を足してある。並びは C の照合) =====
+-- ===== D-12 anon が届く物を確かめる DO の塊(29 本目の check_request の grant の前の塊の写し。check_request の grant の後なので、期待の一覧に check_request を足してある。並びは C の照合。31 本目(harema#388)で shared_list_vote の 5 引数の形を足した) =====
 -- この検査の補助 zz_claims・zz_rows は PUBLIC に実行を付けているので、塊の前に外す(以降この検査の中で claims は使わない)。
 revoke execute on function public.zz_claims(text, interval) from public;
 revoke execute on function public.zz_rows(text) from public;
@@ -1134,7 +1134,7 @@ begin
     into v_fns
     from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and pg_catalog.has_function_privilege('anon', p.oid, 'EXECUTE');
-  if v_fns is distinct from array['check_request()', 'shared_list_view(text)', 'shared_list_vote(text,text,text,smallint)', 'shared_list_vote_status(text,text)'] then
+  if v_fns is distinct from array['check_request()', 'shared_list_view(text)', 'shared_list_vote(text,text,text,smallint)', 'shared_list_vote(text,text,text,smallint,text)', 'shared_list_vote_status(text,text)'] then
     raise exception 'anon reachable functions in public differ from expected: %', v_fns;
   end if;
   select coalesce(pg_catalog.array_agg(c.relname::text order by c.relname), '{}')

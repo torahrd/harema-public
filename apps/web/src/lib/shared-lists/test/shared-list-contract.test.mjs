@@ -198,28 +198,32 @@ describe('入力の Zod', () => {
     })
   })
 
-  it('投票の入力は token・ニックネーム・操作と、cast・change の位置 0〜19 だけ(印・cookie は入力に含めない・cancel は位置を持たない)', () => {
+  it('投票の入力は token・ニックネーム・操作と、cast・change の位置 0〜19 と店の印だけ(ブラウザの印・cookie は入力に含めない・cancel は位置も店の印も持たない)', () => {
     assert.deepEqual(
-      voteSharedListInputSchema.parse({ token: TOKEN, nickname: ' ＹＵＫＩ ', action: 'change', position: 19, voter: 'x' }),
-      { token: TOKEN, nickname: 'YUKI', action: 'change', position: 19 },
+      voteSharedListInputSchema.parse({ token: TOKEN, nickname: ' ＹＵＫＩ ', action: 'change', position: 19, googlePlaceId: 'ChIJ_x', voter: 'x' }),
+      { token: TOKEN, nickname: 'YUKI', action: 'change', position: 19, googlePlaceId: 'ChIJ_x' },
     )
-    assert.deepEqual(voteSharedListInputSchema.parse({ token: TOKEN, nickname: 'a', action: 'cast', position: 0 }), {
+    assert.deepEqual(voteSharedListInputSchema.parse({ token: TOKEN, nickname: 'a', action: 'cast', position: 0, googlePlaceId: 'ChIJ_x' }), {
       token: TOKEN,
       nickname: 'a',
       action: 'cast',
       position: 0,
+      googlePlaceId: 'ChIJ_x',
     })
-    assert.deepEqual(voteSharedListInputSchema.parse({ token: TOKEN, nickname: 'a', action: 'cancel', position: 3 }), {
+    assert.deepEqual(voteSharedListInputSchema.parse({ token: TOKEN, nickname: 'a', action: 'cancel', position: 3, googlePlaceId: 'ChIJ_x' }), {
       token: TOKEN,
       nickname: 'a',
       action: 'cancel',
     })
     for (const bad of [
-      { token: TOKEN, nickname: 'a', action: 'cast', position: 20 },
+      { token: TOKEN, nickname: 'a', action: 'cast', position: 20, googlePlaceId: 'ChIJ_x' },
+      { token: TOKEN, nickname: 'a', action: 'cast', position: 0 },
+      { token: TOKEN, nickname: 'a', action: 'change', position: 0 },
+      { token: TOKEN, nickname: 'a', action: 'cast', googlePlaceId: 'ChIJ_x' },
       { token: TOKEN, nickname: 'a', action: 'cast' },
       { token: TOKEN, nickname: 'a', action: 'change' },
-      { token: TOKEN, nickname: 'a', action: 'on', position: 0 },
-      { token: TOKEN, nickname: 'a', position: 0, on: true },
+      { token: TOKEN, nickname: 'a', action: 'on', position: 0, googlePlaceId: 'ChIJ_x' },
+      { token: TOKEN, nickname: 'a', position: 0, googlePlaceId: 'ChIJ_x', on: true },
       { token: TOKEN, nickname: '', action: 'cancel' },
       { token: TOKEN, nickname: ' ', action: 'cancel' },
       { token: TOKEN, nickname: 'あ'.repeat(16), action: 'cancel' },

@@ -452,15 +452,26 @@ export type Database = {
           voters: string[] | null
         }[]
       }
-      shared_list_vote: {
-        Args: {
-          p_action: string
-          p_nickname: string
-          p_position?: number
-          p_token: string
-        }
-        Returns: string
-      }
+      shared_list_vote:
+        | {
+            Args: {
+              p_action: string
+              p_nickname: string
+              p_position?: number
+              p_token: string
+            }
+            Returns: string
+          }
+        | {
+            Args: {
+              p_action: string
+              p_google_place_id: string
+              p_nickname: string
+              p_position: number
+              p_token: string
+            }
+            Returns: string
+          }
       shared_list_vote_counts: {
         Args: { p_shared_list_id: string }
         Returns: {

@@ -148,11 +148,13 @@ const VOTE_OUTCOMES: readonly VoteDbOutcome[] = [
   'taken',
   'missing',
   'no_place',
+  'place_changed',
 ]
 
 /**
  * 投票(ログインなし)。anon の client で `shared_list_vote_status`(「次へ」の判定)と `shared_list_vote`(投票・変更・取り消し)を呼ぶ。
- * 引数は token・ニックネーム・操作・店の位置だけ(印・利用者の ID・時刻は送らない)。形の違う戻りは `code: null` の失敗(核が `failed` にする)。
+ * 引数は token・ニックネーム・操作と、cast・change では店の位置と画面に出していた店の印(`p_google_place_id`)だけ(利用者の ID・時刻は送らない)。
+ * cast・change は 5 引数の関数、cancel は位置も印も使わないので 4 引数の関数(引数 3 つ)を呼ぶ。形の違う戻りは `code: null` の失敗(核が `failed` にする)。
  */
 export function createVoteDeps(anon: SupabaseClient<Database>): VoteDeps {
   return {
@@ -169,15 +171,21 @@ export function createVoteDeps(anon: SupabaseClient<Database>): VoteDeps {
       }
       return { ok: false, code: null }
     },
-    vote: async ({ token, nickname, action, position }) => {
-      const { data, error } = await anon
-        .rpc(
-          'shared_list_vote',
-          position === null
-            ? { p_token: token, p_nickname: nickname, p_action: action }
-            : { p_token: token, p_nickname: nickname, p_action: action, p_position: position },
-        )
-        .abortSignal(timeout())
+    vote: async ({ token, nickname, action, position, googlePlaceId }) => {
+      const { data, error } =
+        position === null || googlePlaceId === null
+          ? await anon
+              .rpc('shared_list_vote', { p_token: token, p_nickname: nickname, p_action: action })
+              .abortSignal(timeout())
+          : await anon
+              .rpc('shared_list_vote', {
+                p_token: token,
+                p_nickname: nickname,
+                p_action: action,
+                p_position: position,
+                p_google_place_id: googlePlaceId,
+              })
+              .abortSignal(timeout())
       if (error) return { ok: false, code: error.code ?? null }
       const outcome = VOTE_OUTCOMES.find((candidate) => candidate === data)
       if (outcome === undefined) return { ok: false, code: null }

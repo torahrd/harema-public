@@ -173,7 +173,7 @@ export function SharedToast({
         message = { error: true, body: t('link.copyFailed'), tail: tryLater }
         break
       case 'shared-count-limit':
-        // 2 行の文(「一時リストは 2 個まで作成できます。」「新しく作成するには、…」)。2 行目も同じ濃さの字。
+        // 2 行の文(「一時リストは 2 個まで作成できます。」「不要な一時リストを削除してください。」)。2 行目も同じ濃さの字。
         message = { error: true, body: asLines(t.raw('create.countLimit')).join(locale === 'ja' ? '' : ' '), tail: '' }
         break
       case 'shared-places-limit':

@@ -61,6 +61,7 @@ export default async function SharedListPage({ params }: PageProps) {
   const apiKey = clientEnv.googleMapsApiKey
   const places: ViewScreenPlace[] = view.places.map((place) => ({
     position: place.position,
+    googlePlaceId: place.googlePlaceId,
     embedSrc: apiKey ? buildEmbedSrc({ apiKey, googlePlaceId: place.googlePlaceId, language }) : null,
     mapsHref: googleMapsPlaceHref(place.googlePlaceId),
     sourceUrl: place.sourceUrl,

@@ -217,20 +217,22 @@ select is(
   0,
   'anon が到達できる public のリレーションは 0 件(明示 / PUBLIC / 継承のいずれの経路でも)'
 );
--- 29 本目(一時リスト)で、anon が実行できる関数が 4 つ入った(所有者の決定の記録: 2026-12-08 01:03 JST「見るだけならログインなしでもいい気がする。」・2026-12-10 01:04 JST の決定カード「ログインなしで投票できる」・harema#152 のコメント 7545763050・7557371483・ニックネームで 1 人 1 票にした 7653711633・7667962255・7672786766)。
+-- 29 本目(一時リスト)で、anon が実行できる関数が 4 つ入った(31 本目で shared_list_vote の 5 引数の形が 1 つ足り、5 つ。所有者の決定の記録: 2026-12-08 01:03 JST「見るだけならログインなしでもいい気がする。」・2026-12-10 01:04 JST の決定カード「ログインなしで投票できる」・harema#152 のコメント 7545763050・7557371483・ニックネームで 1 人 1 票にした 7653711633・7667962255・7672786766)。
 -- 名前で照らす(増えたら失敗する)。shared_list_view はログインなしの読み、shared_list_vote_status は「次へ」の判定、shared_list_vote はログインなしの投票・変更・取り消し、check_request は PostgREST の pre-request(役割の切り替え後に anon が呼ぶ)。
+-- 31 本目(harema#388)で shared_list_vote に 5 引数の多重定義を足したので、名前だけでなく引数の形も含めて照らす(anon の関数は 5 つ)。
 select is(
-  (select array_agg(p.proname::text order by p.proname collate "C") from pg_proc p
+  (select array_agg(p.proname::text || '(' || pg_get_function_identity_arguments(p.oid) || ')' order by p.proname::text || '(' || pg_get_function_identity_arguments(p.oid) collate "C") from pg_proc p
      join pg_namespace n on n.oid = p.pronamespace and n.nspname = 'public'
     where has_function_privilege('anon', p.oid, 'EXECUTE')),
-  array['check_request', 'shared_list_view', 'shared_list_vote', 'shared_list_vote_status'],
-  'anon が EXECUTE できる public の関数は check_request と shared_list_view と shared_list_vote と shared_list_vote_status の 4 件だけ(名前で照らす)'
+  array['check_request()', 'shared_list_view(p_token text)', 'shared_list_vote(p_token text, p_nickname text, p_action text, p_position smallint)',
+        'shared_list_vote(p_token text, p_nickname text, p_action text, p_position smallint, p_google_place_id text)', 'shared_list_vote_status(p_token text, p_nickname text)'],
+  'anon が EXECUTE できる public の関数は check_request・shared_list_view・shared_list_vote(4 引数と 5 引数の 2 つの形)・shared_list_vote_status の 5 件だけ(名前と引数の形で照らす)'
 );
 -- 棚卸しの網羅性:public にオブジェクトが増えたら、上の 2 つと §1〜§5 の期待集合を更新させる。
 select is((select count(*)::int from v_public_rel), 10, 'public のリレーションは 10 件(増減したら本テストの期待値を更新する。shared_lists・shared_list_places・shared_list_votes を足した)');
 select is(
   (select count(*)::int from pg_proc p join pg_namespace n on n.oid = p.pronamespace and n.nspname = 'public'),
-  26, 'public の関数は 26 件(増減したら本テストの期待値を更新する。agreement_state・agree_current を足し、一時リストの 8 つ(shared_lists_open・shared_list_view・shared_list_vote_status・import_shared_list・create_shared_list・set_shared_list_expiry・shared_list_vote・shared_list_vote_counts)を足した。private の agree_share_terms は数えない)'
+  27, 'public の関数は 27 件(増減したら本テストの期待値を更新する。agreement_state・agree_current を足し、一時リストの 8 つ(shared_lists_open・shared_list_view・shared_list_vote_status・import_shared_list・create_shared_list・set_shared_list_expiry・shared_list_vote・shared_list_vote_counts)を足し、31 本目で shared_list_vote の 5 引数の形を足した。private の agree_share_terms は数えない)'
 );
 
 -- ===== §7 pg_default_acl(将来オブジェクトの既定)—— per-schema 行と global 行の両方を見る =====

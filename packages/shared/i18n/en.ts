@@ -193,7 +193,7 @@ export const en = {
     // 「今ある」の文は今の鍵を使うので置かない(鍵の一覧は ja の同じ所の注)。
     sharedList: {
       title: 'Temporary lists',
-      meta: '{n} places · until {date}',
+      meta: 'Places: {n} · until {date}',
       create: {
         button: 'Create a temporary list',
         namePlaceholder: 'e.g. Year-end party',
@@ -214,7 +214,7 @@ export const en = {
         placesLimit: 'You can add up to 20 places to a temporary list.',
         countLimit: [
           'You can have up to 2 temporary lists.',
-          'To create a new one, delete an existing temporary list from Lists in the menu.',
+          'Delete a temporary list you no longer need.',
         ],
       },
       consent: {
@@ -250,11 +250,12 @@ export const en = {
       view: {
         header: 'Temporary list on hareMa',
         saveAll: 'Save all',
-        saveAllCount: 'Saves all {n} places to your “Want to go”.',
+        saveAllCount: 'Saves all places ({n}) to your “Want to go”.',
         saveAllLogin: 'You need to log in. This list’s notes aren’t saved.',
         vote: 'Vote',
         voteNote: 'Choose one place to vote for. You don’t need to log in.',
-        votes: '{n} votes',
+        // Count-neutral so it reads right for 1 and for more (web uses next-intl, iPhone uses a plain fill; no ICU plural on iPhone). harema#405
+        votes: 'Votes: {n}',
         voters: 'Voters: {names}',
       },
       // Voting (no login; one vote per nickname). Same keys as ja. “Vote” is view.vote; “Cancel” is common.cancel.
@@ -285,7 +286,7 @@ export const en = {
       detail: {
         expiryChange: 'Change',
         expiryNote:
-          'Counted from the date and time you created it ({created}), up to 90 days. {days} days have passed since you created it, so you can choose {min}–90 days.',
+          'Counted from the date and time you created it ({created}), up to 90 days. Days since you created it: {days}. So you can choose {min}–90 days.',
         placesHeading: 'Places, votes, and notes',
         noMemo: 'No note',
         deleteButton: 'Delete temporary list',
@@ -300,8 +301,8 @@ export const en = {
         unavailableBody: 'It may have expired, or the person who created it may have deleted it.',
         gone: 'This list is no longer available.',
         expiryRange: 'Enter a number from {min} to 90.',
-        importSaved: 'Saved {n} places to “Want to go”.',
-        importAlready: 'The {m} you’d already saved were left as they are.',
+        importSaved: 'Saved to “Want to go”: {n}.',
+        importAlready: 'Already saved, left as they are: {m}.',
         importAllSaved: 'All of these places are already saved.',
         expiryChanged: 'Expiry changed.',
         changeFailed: 'Couldn’t make the change.',

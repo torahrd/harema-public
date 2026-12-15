@@ -44,12 +44,16 @@ export const NEWS: readonly NewsItem[] = [
     'リンクを開いた人は、/ログインせずに/リストの店を見て、/ニックネームで/投票できるようにしました。',
     '地図の配色と/「行きたい」のピンの色を変更しました。',
     '地図に地名や駅名などの文字が/表示されない不具合を修正しました。',
+    '一時リストで、/作成者が店を入れ替える前から/開いていた画面で/投票や投票先の変更をすると、/別の店に票が入る/不具合を修正しました。',
+    '英語の画面で、/一時リストの票や店の数、/作成からの日数が/ 1 の時に、/複数形で表示される/不具合を修正しました。',
   ],
-    en: { title: 'New features, improvements and bug fix', texts: [
+    en: { title: 'New features, improvements and bug fixes', texts: [
       'You can now create a temporary list from your saved places and share it with others by link.',
       'People who open the link can see the places in the list and vote with a nickname, without logging in.',
       'Changed the colors of the map and the “Want to go” pins.',
       'Fixed a bug where text such as place names and station names was not shown on the map.',
+      'Fixed a bug where a vote or vote change made on a temporary list page opened before the creator replaced places could be counted for a different place.',
+      'Fixed a bug where English text for temporary lists used plural words such as “votes”, “places” and “days” for a count of one.',
     ] } },
   { date: '2026.12.15', targets: ['Web', 'Android', 'iPhone'], title: 'プライバシーポリシーなどの改定', texts: [
     '2026.12.15 に/利用規約と/プライバシーポリシーを/改定しました。',

@@ -153,13 +153,13 @@ describe('投票の流れの配線', () => {
   it('選ぶ印は丸(radio)・20px・文字の色。店の段のどこを押しても選び、リンクを開かない(`onClickCapture` で `preventDefault`)', () => {
     assert.match(view, /type="radio"/)
     assert.match(view, /width: 20, height: 20[\s\S]{0,40}accentColor: 'var\(--fg-1\)'/)
-    assert.match(view, /onClickCapture[\s\S]{0,120}event\.preventDefault\(\)[\s\S]{0,60}select\(place\.position\)/)
+    assert.match(view, /onClickCapture[\s\S]{0,120}event\.preventDefault\(\)[\s\S]{0,60}select\(place\.googlePlaceId\)/)
     assert.match(view, /background: 'var\(--bg-sunken\)', padding: '12px 0 16px', margin: '-12px 0 -16px'/)
     assert.match(view, /background: selected \? 'var\(--bg\)' : 'var\(--bg-sunken\)'/)
   })
 
   it('帯: 「投票する」は選ぶまでと送っている間は押せない。投票先の変更は今の投票先と違う店を選ぶまで押せない', () => {
-    assert.match(view, /canConfirm=\{pick\.selected !== null && pick\.selected !== pick\.current\}/)
+    assert.match(view, /canConfirm=\{selectedPlace !== undefined && selectedPlace\.googlePlaceId !== pick\.current\}/)
     assert.match(bar, /const enabled = canConfirm && !busy/)
     assert.match(bar, /padding: '12px 20px 14px'/)
     assert.match(bar, /borderTop: '1px solid var\(--border\)'/)
@@ -224,6 +224,52 @@ describe('投票の流れの配線', () => {
 
   it('下から出るシートと確認のモーダルは、ビューポートに固定した層の中に置く', () => {
     assert.match(view, /data-testid="vote-layer" style=\{\{ position: 'fixed', inset: 0, zIndex: Z_VOTE_LAYER \}\}/)
+  })
+})
+
+describe('店の印の照らし(#388): 開いたままの画面から、入れ替わった店に票が入らない', () => {
+  const view = read('app/shared-list/view-screen.tsx')
+  const page = read('app/(app)/s/[token]/page.tsx')
+  const deps = strip(read('lib/shared-lists/share-deps.ts'))
+
+  it('画面は位置と一緒に、画面に出していた店の印を送る', () => {
+    assert.match(view, /position: selectedPlace\.position,\s*googlePlaceId: selectedPlace\.googlePlaceId,/)
+  })
+
+  it('page.tsx は店ごとの印(`googlePlaceId: place.googlePlaceId`)を画面に渡す', () => {
+    assert.match(page, /googlePlaceId: place\.googlePlaceId,/)
+    assert.match(view, /googlePlaceId: string\n/)
+  })
+
+  it('選んだ店・今の投票先は、位置でなく店の印で持つ(読み直しの後も同じ店が選ばれたまま・無ければどれも選ばれない)', () => {
+    assert.match(view, /type PickState = \{ mode: 'cast' \| 'change'; nickname: string; current: string \| null; selected: string \| null \}/)
+    assert.match(view, /const selectedPlace = pick === null \? undefined : places\.find\(\(place\) => place\.googlePlaceId === pick\.selected\)/)
+    assert.match(view, /const selected = picking && selectedPlace\?\.googlePlaceId === place\.googlePlaceId/)
+    assert.match(view, /places\.find\(\(place\) => place\.position === currentPosition\)\?\.googlePlaceId \?\? null/)
+    // 位置で選ぶ古い形は残さない
+    assert.doesNotMatch(strip(view), /pick\.selected === place\.position|select\(place\.position\)|position: pick\.selected/)
+  })
+
+  it('stale: 承認済みの失敗の知らせ(`shared-vote-failed`)を出し、確認のモーダルを閉じ、`router.refresh()` で読み直す。店を選ぶ形は閉じない', () => {
+    const start = view.indexOf("result.reason === 'stale'")
+    assert.notEqual(start, -1, 'stale の分かれ道が無い')
+    const branch = view.slice(start, view.indexOf('return', start))
+    assert.match(branch, /show\('shared-vote-failed'\)/)
+    assert.match(branch, /setChangeConfirmOpen\(false\)/)
+    assert.match(branch, /router\.refresh\(\)/)
+    assert.doesNotMatch(branch, /endPick\(\)/)
+  })
+
+  it('share-deps: cast・change は `p_google_place_id` つきの引数で rpc を呼び、cancel の呼び出しには印も位置も無い', () => {
+    const start = deps.indexOf("vote: async ({ token, nickname, action, position, googlePlaceId })")
+    assert.notEqual(start, -1, 'vote の依存が見つからない')
+    const body = deps.slice(start, deps.indexOf('const outcome', start))
+    const cancelCall = body.slice(body.indexOf('? await anon'), body.indexOf(': await anon'))
+    const castCall = body.slice(body.indexOf(': await anon'))
+    assert.match(cancelCall, /\.rpc\('shared_list_vote', \{ p_token: token, p_nickname: nickname, p_action: action \}\)/)
+    assert.doesNotMatch(cancelCall, /p_google_place_id|p_position/)
+    assert.match(castCall, /\.rpc\('shared_list_vote', \{[^}]*p_position: position,[^}]*p_google_place_id: googlePlaceId,?\s*\}\)/)
+    assert.match(deps, /'place_changed',\n\]/)
   })
 })
 

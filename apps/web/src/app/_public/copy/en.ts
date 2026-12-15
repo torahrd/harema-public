@@ -44,7 +44,7 @@ export const en = {
     beforeHeading: 'Before you start',
     facts: {
       login: { name: 'Log in', text: 'You log in with an Apple or Google account. hareMa does not keep passwords, and apart from your username, does not store your email address or name in its database.' },
-      data: { name: 'Data', text: 'Places you save are not shown to other users. When you delete your account, your account and saved places are deleted.' },
+      data: { name: 'Data', text: 'Places you save are not shown to other users. However, when you create a temporary list, the places you chose, their sources, the list’s notes, and votes can be seen by anyone who opens the link (statuses and the notes on your saved places are not shown). When you delete your account, your account and saved places are deleted.' },
       operator: { name: 'Operator', text: 'The hareMa operator. Inquiries are accepted by email at {mail}. News is posted on the operator’s {x}.', mailLabel: 'harema.app.support@gmail.com', xLabel: 'X (@htoranosuke) ↗' },
       app: {
         name: 'App',
