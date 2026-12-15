@@ -1,7 +1,6 @@
 import { newsDateTime, newsText, visibleNews } from './news'
 import { NewsSentence } from './news-sentence'
-import { terms, termsEn } from './legal'
-import { privacyDocument } from './legal-switch'
+import { legalDocument } from './legal-switch'
 import { LegalBody } from './linkify'
 import { BackToTop } from './back-to-top'
 import { SiteHeader } from './site-header'
@@ -20,15 +19,15 @@ export function NewsView({ locale, now }: { locale: PublicLocale; now: number })
 </div><SiteFooter page="news" locale={locale} /><SiteAnalytics /></main>
 }
 
-export function TermsView({ locale }: { locale: PublicLocale }) {
+export function TermsView({ locale, now }: { locale: PublicLocale; now: number }) {
   const c = publicCopy(locale)
-  const doc = locale === 'en' ? termsEn : terms
+  const doc = legalDocument('terms', locale, now)
   return <main className="public"><SiteHeader locale={locale} /><div className="public-content public-document"><BackToTop {...backProps(locale)} /><span className="caption-lead">{c.terms.caption}</span><h1>{doc.title}</h1><p className="public-revised">{c.terms.revised + ' '}{doc.revisedOn}</p><LegalBody document={doc} name="terms" lang={locale} /></div><SiteFooter page="terms" locale={locale} /><SiteAnalytics /></main>
 }
 
 export function PrivacyView({ locale, now }: { locale: PublicLocale; now: number }) {
   const c = publicCopy(locale)
-  const doc = privacyDocument(locale, now)
+  const doc = legalDocument('privacy', locale, now)
   return <main className="public"><SiteHeader locale={locale} /><div className="public-content public-document"><BackToTop {...backProps(locale)} /><span className="caption-lead">{c.privacy.caption}</span><h1>{doc.title}</h1><p className="public-revised">{c.privacy.revised + ' '}{doc.revisedOn}</p><LegalBody document={doc} name="privacy" lang={locale} /></div><SiteFooter page="privacy" locale={locale} /><SiteAnalytics /></main>
 }
 

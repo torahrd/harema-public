@@ -7,6 +7,7 @@
  *
  * CSP の出どころを足す時: 下の `CSP_SOURCES` の該当 directive に 1 行足し、`test/security-headers.test.mjs` の
  * 期待を同じ変更で直す。`script-src` に `'unsafe-eval'` を本番へ入れない(開発の `isDev` だけ)。
+ * `'wasm-unsafe-eval'` は本番にも入れる(下の `buildContentSecurityPolicy` の script-src の行の注)。
  */
 
 /** 全ての応答に付ける固定のヘッダー(`next.config.ts` の `headers()` が使う)。 */
@@ -80,6 +81,9 @@ const CSP_SOURCES = {
   'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
   'img-src': ["'self'", 'data:', 'blob:', GOOGLE_APIS, GOOGLE_STATIC, GOOGLE_COM, GOOGLE_USER_CONTENT, GTM, GA],
   'font-src': ["'self'", 'https://fonts.gstatic.com'],
+  // 共有リンクの見る画面(`/s/[token]`)の Maps Embed の iframe(`https://www.google.com/maps/embed/v1/place`)。
+  // ログインの受け口の iframe(authDomain)と local の発行の口は、下の `buildContentSecurityPolicy` が足す。
+  'frame-src': ['https://www.google.com'],
   'connect-src': ["'self'", 'data:', 'blob:', GOOGLE_APIS, GOOGLE_STATIC, GOOGLE_COM, GTM, GA],
   'worker-src': ['blob:'],
   'manifest-src': ["'self'"],
@@ -114,13 +118,19 @@ export function buildContentSecurityPolicy(opts: CspOptions): string {
   const authFrame = AUTH_DOMAIN_RE.test(opts.firebaseAuthDomain) ? [`https://${opts.firebaseAuthDomain}`] : []
   const directives: Array<[string, readonly string[]]> = [
     ['default-src', ["'none'"]],
-    ['script-src', ["'self'", `'nonce-${opts.nonce}'`, "'strict-dynamic'", ...(opts.isDev ? ["'unsafe-eval'"] : [])]],
+    // `'wasm-unsafe-eval'`: Google の地図の部品(ベクターの描画)が WebAssembly を組み立てる。2026-12-10 の公開の後、本番の web の
+    // 地図から地名・駅・施設の印の字が全部消え、この組み立ての止まりを原因と見て足した。許すのは WebAssembly の組み立てだけで、JS の eval・new Function は
+    // 止めたまま。MDN HTTP Observatory は `'unsafe-eval'` だけを減点し、この語は数えない(採点の原文 csp.js)。
+    [
+      'script-src',
+      ["'self'", `'nonce-${opts.nonce}'`, "'strict-dynamic'", "'wasm-unsafe-eval'", ...(opts.isDev ? ["'unsafe-eval'"] : [])],
+    ],
     ['style-src', CSP_SOURCES['style-src']],
     ['img-src', CSP_SOURCES['img-src']],
     ['font-src', CSP_SOURCES['font-src']],
     ['connect-src', [...CSP_SOURCES['connect-src'], ...(emulator ? [emulator] : [])]],
-    // 受け口の iframe(`https://<authDomain>/__/auth/iframe`)。popup の窓そのものは CSP の対象でない。
-    ['frame-src', [...authFrame, ...(emulator ? [emulator] : [])]],
+    // Maps Embed の iframe(固定)と、受け口の iframe(`https://<authDomain>/__/auth/iframe`)。popup の窓そのものは CSP の対象でない。
+    ['frame-src', [...CSP_SOURCES['frame-src'], ...authFrame, ...(emulator ? [emulator] : [])]],
     ['worker-src', CSP_SOURCES['worker-src']],
     ['manifest-src', CSP_SOURCES['manifest-src']],
     ['base-uri', CSP_SOURCES['base-uri']],
@@ -128,9 +138,5 @@ export function buildContentSecurityPolicy(opts: CspOptions): string {
     ['frame-ancestors', CSP_SOURCES['frame-ancestors']],
     ['object-src', CSP_SOURCES['object-src']],
   ]
-  // frame-src が空(authDomain が使えない形)の時は directive ごと置かず、default-src 'none' に任せる。
-  return directives
-    .filter(([name, sources]) => name !== 'frame-src' || sources.length > 0)
-    .map(([name, sources]) => `${name} ${sources.join(' ')}`)
-    .join('; ')
+  return directives.map(([name, sources]) => `${name} ${sources.join(' ')}`).join('; ')
 }

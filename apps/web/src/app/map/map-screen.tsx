@@ -36,6 +36,7 @@ import {
 import { fetchPlaceFields, getPlaceDetails } from '@/lib/places/details-cache'
 import { installModalTiming } from '@/lib/install-prompt'
 import { takePendingShare } from '@/lib/share-pending'
+import { takePendingSharedListReturn } from '@/lib/shared-lists/pending-return'
 import { AccountDrawer, type AccountSnapshot } from '../account/drawer'
 import { ListChips } from '../lists/list-chips'
 import type { ListItem } from '../lists/types'
@@ -449,6 +450,12 @@ function MapView({
     if (pendingShareReadRef.current) return
     pendingShareReadRef.current = true
     const apply = () => {
+      // 一時リストの見る画面からログインに来た人は、ログインの後に元の見る画面(`/s/<token>`)へ戻す(読んだら消える)。
+      const sharedListReturn = takePendingSharedListReturn()
+      if (sharedListReturn !== null) {
+        router.replace(sharedListReturn)
+        return
+      }
       const pending = takePendingShare()
       if (!pending) return
       // query が空でも検索は開く(iOS と同じ)。
@@ -457,7 +464,7 @@ function MapView({
       setSource((state) => sourceOnLaunch(state, pending.sourceText))
     }
     apply()
-  }, [])
+  }, [router])
 
   const closeSearch = useCallback(() => {
     setSource(sourceOnCloseSearch)

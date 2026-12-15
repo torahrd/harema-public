@@ -224,6 +224,116 @@ export type Database = {
           },
         ]
       }
+      shared_list_places: {
+        Row: {
+          memo: string | null
+          position: number
+          saved_place_id: string
+          shared_list_id: string
+        }
+        Insert: {
+          memo?: string | null
+          position: number
+          saved_place_id: string
+          shared_list_id: string
+        }
+        Update: {
+          memo?: string | null
+          position?: number
+          saved_place_id?: string
+          shared_list_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shared_list_places_saved_place_id_fkey"
+            columns: ["saved_place_id"]
+            isOneToOne: false
+            referencedRelation: "saved_places"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shared_list_places_shared_list_id_fkey"
+            columns: ["shared_list_id"]
+            isOneToOne: false
+            referencedRelation: "shared_lists"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shared_list_votes: {
+        Row: {
+          nickname: string
+          nickname_key: string | null
+          position: number
+          shared_list_id: string
+          voted_at: string
+        }
+        Insert: {
+          nickname: string
+          nickname_key?: never
+          position: number
+          shared_list_id: string
+          voted_at?: string
+        }
+        Update: {
+          nickname?: string
+          nickname_key?: never
+          position?: number
+          shared_list_id?: string
+          voted_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shared_list_votes_shared_list_id_fkey"
+            columns: ["shared_list_id"]
+            isOneToOne: false
+            referencedRelation: "shared_lists"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shared_list_votes_shared_list_id_position_fkey"
+            columns: ["shared_list_id", "position"]
+            isOneToOne: false
+            referencedRelation: "shared_list_places"
+            referencedColumns: ["shared_list_id", "position"]
+          },
+        ]
+      }
+      shared_lists: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          name: string
+          token: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          name: string
+          token?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          name?: string
+          token?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shared_lists_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_agreements: {
         Row: {
           agreed_at: string
@@ -289,6 +399,14 @@ export type Database = {
         Returns: undefined
       }
       complete_onboarding: { Args: { p_username: string }; Returns: undefined }
+      create_shared_list: {
+        Args: { p_days: number; p_items: Json; p_name: string }
+        Returns: {
+          expires_at: string
+          id: string
+          token: string
+        }[]
+      }
       cron_health: {
         Args: never
         Returns: {
@@ -305,10 +423,60 @@ export type Database = {
         }[]
       }
       finish_withdrawal: { Args: never; Returns: undefined }
+      import_shared_list: {
+        Args: { p_token: string }
+        Returns: {
+          added: number
+          already: number
+        }[]
+      }
       ogp_fetch_window: { Args: never; Returns: string }
       record_agreement: { Args: never; Returns: string }
       revoke_this_session: { Args: never; Returns: undefined }
       session_is_valid: { Args: never; Returns: boolean }
+      set_shared_list_expiry: {
+        Args: { p_days: number; p_shared_list_id: string }
+        Returns: string
+      }
+      shared_list_view: {
+        Args: { p_token: string }
+        Returns: {
+          expires_at: string
+          google_place_id: string | null
+          list_name: string
+          memo: string | null
+          position: number | null
+          source_title: string | null
+          source_url: string | null
+          votes: number | null
+          voters: string[] | null
+        }[]
+      }
+      shared_list_vote: {
+        Args: {
+          p_action: string
+          p_nickname: string
+          p_position?: number
+          p_token: string
+        }
+        Returns: string
+      }
+      shared_list_vote_counts: {
+        Args: { p_shared_list_id: string }
+        Returns: {
+          position: number
+          votes: number
+          voters: string[]
+        }[]
+      }
+      shared_list_vote_status: {
+        Args: { p_nickname: string; p_token: string }
+        Returns: {
+          position: number | null
+          state: string
+        }[]
+      }
+      shared_lists_open: { Args: never; Returns: boolean }
       upsert_place: {
         Args: {
           p_google_place_id: string

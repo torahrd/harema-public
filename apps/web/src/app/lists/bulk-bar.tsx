@@ -18,6 +18,7 @@ export function BulkBar({
   onRemove,
   onStatus,
   onDelete,
+  onShare,
 }: {
   rows: readonly (readonly BulkBarButton[])[]
   selectedCount: number
@@ -26,8 +27,14 @@ export function BulkBar({
   onRemove: () => void
   onStatus: () => void
   onDelete: () => void
+  /**
+   * 一番上の 1 行「一時リストを作成する」(`shared_lists_open()` が真の人にだけ渡す。無い間は行ごと出さない)。ボタンの値は下の段と同じ。
+   * 一時リストが既に 2 個ある時・21 件以上を選んでいる時の知らせは、押した後に呼ぶ側が出す(シートを開かない)。
+   */
+  onShare?: () => void
 }) {
   const t = useTranslations('web.lists')
+  const shared = useTranslations('web.sharedList')
   const common = useTranslations('web.saveSheet')
   const enabled = bulkActionsEnabled(selectedCount) && !busy
   const handlers: Record<BulkBarButton, () => void> = {
@@ -54,6 +61,20 @@ export function BulkBar({
         background: 'var(--bg)',
       }}
     >
+      {onShare !== undefined && (
+        <div style={{ display: 'flex', gap: 10 }}>
+          <button
+            type="button"
+            className="btn"
+            data-testid="bulk-share"
+            disabled={!enabled}
+            onClick={onShare}
+            style={{ flex: 1, justifyContent: 'center', ...(enabled ? null : { opacity: 0.5, cursor: 'default' }) }}
+          >
+            {shared('create.button')}
+          </button>
+        </div>
+      )}
       {rows.map((row) => (
         <div key={row.join('-')} style={{ display: 'flex', gap: 10 }}>
           {row.map((button) => (

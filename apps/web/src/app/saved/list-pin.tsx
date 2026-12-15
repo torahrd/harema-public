@@ -19,9 +19,9 @@ const PIN_COLORS: Record<SavedPlaceStatus, { fill: string; stroke: string; strok
     strokeWidth: 1,
     number: 'var(--pin-again-core)',
   },
-  // もういい = 一覧の地図だけの灰色のピン(所有者 2026-11-02 の問 3 = B)。形は行きたいと同じ輪郭。
+  // もういい = 一覧の地図だけの灰色のピン(所有者 2026-11-02 の問 3 = B)。形は行きたいと同じ輪郭。中は行きたいの中(`--pin-want-fill`)と別の札(`--pin-plain-fill`)。
   no_thanks: {
-    fill: 'var(--pin-want-fill)',
+    fill: 'var(--pin-plain-fill)',
     stroke: 'var(--fg-muted)',
     strokeWidth: 1.7,
     number: 'var(--fg-muted)',

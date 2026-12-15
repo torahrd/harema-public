@@ -4,13 +4,13 @@
 -- seed の u1(11111111...)/ u2(22222222...)と、private.auth_settings の demo-login-replace を使う。
 -- claim は zz_claims(有効なログインの claim を設定する補助)で作り、patch で項目を壊す。
 begin;
-select plan(52);
+select plan(54);
 
 -- ===== LR-D1: 全ての policy と、authenticated が実行できる関数に判定がある(catalog) =====
 -- (補助関数 zz_claims を作る前に数える。補助関数は判定を持たない検査用の関数のため)
 select is(
   (select count(*)::int from pg_policies where schemaname = 'public'),
-  17, 'public の policy は 17 本(profiles と user_agreements の insert の policy は無い・改訂 6。lists 4 本と list_places 3 本を含む。リストの門の restrictive 2 本を足した)'
+  27, 'public の policy は 27 本(profiles と user_agreements の insert の policy は無い・改訂 6。lists 4 本と list_places 3 本を含む。リストの門の restrictive 2 本を足した。共有のリストの permissive 8 本(update の 2 本を含む)と門の restrictive 2 本を足した)'
 );
 select is(
   (select count(*)::int from pg_policies
@@ -25,6 +25,24 @@ select is(
       and p.proname not in ('finish_withdrawal', 'check_request')
       and position('session_ok' in p.prosrc) = 0),
   0, 'authenticated が実行できる public の関数の本体に、全て session_ok の呼び出しがある(例外は finish_withdrawal と check_request の 2 本だけ)'
+);
+-- private の関数のうち、authenticated が実行できて「ログインした本人の操作」を行う物(門の判定 share_ok・lists_ok と session_ok 自身を除く)にも、session_ok の呼び出しがある。
+-- 今は一時リストの同意の記録 agree_share_terms(create_shared_list が呼ぶ)の 1 つだけ。増えたらこの期待を更新する。
+select is(
+  (select array_agg(p.proname::text order by p.proname collate "C")
+     from pg_proc p join pg_namespace n on n.oid = p.pronamespace and n.nspname = 'private'
+    where has_function_privilege('authenticated', p.oid, 'EXECUTE')
+      and p.proname not in ('session_ok', 'share_ok', 'lists_ok')
+      and position('session_ok' in p.prosrc) > 0),
+  array['agree_share_terms'],
+  'authenticated が実行できる private の関数(session_ok・share_ok・lists_ok を除く)は agree_share_terms の 1 つで、本体に session_ok の呼び出しがある'
+);
+select is(
+  (select count(*)::int
+     from pg_proc p join pg_namespace n on n.oid = p.pronamespace and n.nspname = 'private'
+    where has_function_privilege('authenticated', p.oid, 'EXECUTE')
+      and p.proname not in ('session_ok', 'share_ok', 'lists_ok', 'agree_share_terms')),
+  0, 'authenticated が実行できる private の関数は、session_ok・share_ok・lists_ok・agree_share_terms の 4 つだけ'
 );
 -- 例外の finish_withdrawal は、印の後に本人のトークンが session_ok で偽になるため、退会の印の表の照合を持つ。
 select ok(
@@ -216,10 +234,10 @@ select is(
   1, 'D2: authenticator の pgrst.db_pre_request が public.check_request に設定されている'
 );
 select ok(
-  not has_function_privilege('anon', 'public.check_request()', 'EXECUTE')
+  has_function_privilege('anon', 'public.check_request()', 'EXECUTE')
   and has_function_privilege('authenticated', 'public.check_request()', 'EXECUTE')
   and has_function_privilege('service_role', 'public.check_request()', 'EXECUTE'),
-  'D2: anon は check_request を実行できない(authenticated と service_role は実行できる)'
+  'D2: anon・authenticated・service_role は check_request を実行できる(anon はログインなしの共有の読みと投票のために 29 本目で足した。PostgREST は役割の切り替え後に呼ぶ)'
 );
 set local role authenticated;
 

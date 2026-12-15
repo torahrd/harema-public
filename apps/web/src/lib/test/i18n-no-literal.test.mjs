@@ -15,7 +15,14 @@ const root = fileURLToPath(new URL('../../../../../', import.meta.url))
 const rows = listStrings(root)
 
 // 名指しで日本語のままにする文。出どころを添える。
-const EXCEPTIONS = []
+const EXCEPTIONS = [
+  {
+    file: 'apps/web/src/app/shared-list/vote-dialogs.tsx',
+    text: 'を',
+    source:
+      '投票先の変更の確かめの本文を、承認済みの折り方(V-6-5 の案 B)の「を」の後で 2 つの塊に分ける位置の探し方で、表示する文ではない。辞書の文(vote.changeConfirmBody)の中から探し、無ければ(英語など)分けずに出す。一時リストの作り直し 工程 7(harema#385)',
+  },
+]
 
 // 面 C(mobile)で名指しで日本語のままにする文。
 // 今は無い。iOS のログインの足の「日本語のみ」は、所有者の決定(2026-11-14・harema#150・Q3 の A)で外した。

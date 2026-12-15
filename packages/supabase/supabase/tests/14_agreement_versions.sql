@@ -30,15 +30,15 @@ select ok(
   'V1: legal_revisions はどの役割にも表の権限が無い'
 );
 select is(
-  (select array_agg(doc || ':' || version || ':' || to_char(revised_on, 'YYYY.MM.DD') || ':' || to_char(effective_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') || ':' || notice::text order by doc, version) from private.legal_revisions where not (doc = 'privacy' and version >= 4)),
+  (select array_agg(doc || ':' || version || ':' || to_char(revised_on, 'YYYY.MM.DD') || ':' || to_char(effective_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') || ':' || notice::text order by doc, version) from private.legal_revisions where not ((doc = 'privacy' and version >= 4) or (doc = 'terms' and version >= 2))),
   array['privacy:1:2026.11.05:2026-11-04T15:00:00Z:false', 'privacy:2:2026.11.20:2026-11-19T15:00:00Z:true', 'privacy:3:2026.11.22:2026-11-21T15:00:00Z:true', 'terms:1:2026.11.05:2026-11-04T15:00:00Z:false'],
-  'V1: 一覧は 規約 1・ポリシー 1・ポリシー 2(適用 2026-11-19T15:00:00Z・notice)・ポリシー 3(適用 2026-11-21T15:00:00Z・notice)(4 回目以降の行は数えない = 25 本目の後の migration が足す行に左右されない)'
+  'V1: 一覧は 規約 1・ポリシー 1・ポリシー 2(適用 2026-11-19T15:00:00Z・notice)・ポリシー 3(適用 2026-11-21T15:00:00Z・notice)(ポリシー 4 以上と規約 2 以上の行は数えない = 25 本目の後の migration が足す行に左右されない)'
 );
 -- 時刻によらない形にする: 本物のポリシー 3 の適用の日時(2026-11-22 0 時 JST)をまたいで走らせても結果が変わらないよう、
 -- 以後の節は「今の番号はポリシー 2」を前提にする。ポリシー 3 の適用の日時を遠い先へ置く(V8 で、適用の前後を試す所だけ 1 時間前へ動かす)。
 update private.legal_revisions set effective_at = now() + interval '10 years' where doc = 'privacy' and version = 3;
--- 4 回目以降の改定(25 本目の後の migration が足す行)は消してから始める(V10 は自分で行を入れる。以後の節は、今の番号が 4 回目の行に左右されない)。
-delete from private.legal_revisions where doc = 'privacy' and version >= 4;
+-- ポリシー 4 回目以降と規約 2 回目以降の改定(25 本目の後の migration が足す行)は消してから始める(V10 は自分で行を入れる。以後の節は、今の番号がその行に左右されない)。
+delete from private.legal_revisions where (doc = 'privacy' and version >= 4) or (doc = 'terms' and version >= 2);
 select throws_ok($$insert into private.legal_revisions (doc, version, revised_on, effective_at, notice) values ('other', 1, date '2026-01-01', now(), false)$$, '23514', null, 'V1: doc は terms / privacy だけ');
 select throws_ok($$insert into private.legal_revisions (doc, version, revised_on, effective_at, notice) values ('terms', 0, date '2026-01-01', now(), false)$$, '23514', null, 'V1: version は 1 以上');
 

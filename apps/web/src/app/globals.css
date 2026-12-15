@@ -135,7 +135,9 @@
      search scrim. Colours flip in the dark @media below — never a `dark:` variant.
      sys="b" hexes (#5A7A95 / #14304A / #47617A) are the unused alternative; not here. */
   --pin-want-stroke: #1D4063;                 /* 行きたい = 藍の輪郭 */
-  --pin-want-fill: rgba(247, 246, 240, 0.85);
+  --pin-want-fill: #BCCDDD;                   /* 行きたいの中 = 白藍(sea-pale。2026-12-10・harema#265) */
+  --pin-want-glyph: #171918;                  /* 行きたいのピンの中のアイコンの字(明るい外観の --fg-1 と同じ値。2026-12-13・harema#265) */
+  --pin-plain-fill: rgba(247, 246, 240, 0.85); /* もういいの中・また行きたいのアイコンの丸い地(従来の値) */
   --pin-again-fill: #C8984D;                  /* また行きたい = 金の充填 */
   --pin-again-stroke: #A67D39;
   --pin-again-core: #96702D;
@@ -273,8 +275,11 @@
     --akane-text: #D08A7A;                 /* akane lifted for legibility on sea-deep */
 
     /* Map / pins — dark variants (design: Pin.dc.html sys="a" dark, map-flow dark scrim). */
-    --pin-want-stroke: #7EA0BC;
-    --pin-want-fill: rgba(24, 38, 52, 0.72);
+    /* 暗い外観の行きたいは明るい外観と同じ色(所有者 2026-12-13 17:45 JST・harema#265「ピンは明るい外観と同じ色」)。 */
+    --pin-want-stroke: #1D4063;
+    --pin-want-fill: #BCCDDD;               /* 行きたいの中 = 白藍(sea-pale) */
+    --pin-want-glyph: #171918;              /* 行きたいのアイコンの字(暗い外観の --fg-1 #fafafa は使わない) */
+    --pin-plain-fill: rgba(24, 38, 52, 0.72); /* 従来の値 */
     --pin-again-fill: #C8984D;
     --pin-again-stroke: #8A6A32;
     --pin-again-core: #7C5E2C;

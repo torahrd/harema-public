@@ -119,6 +119,15 @@ export async function createUserSupabase(): Promise<SupabaseClient<Database>> {
 }
 
 /**
+ * cookie を読まない、要求ごとの anon の Supabase client(ログインなしの読み専用)。共有のリストの見る画面
+ * (`/s/[token]`)が `shared_list_view` を呼ぶのに使う。ログインの有無で中身を変えない・cookie を書かない・admin client を使わない。
+ * module scope に置かない(要求ごとに作る)。
+ */
+export function createAnonSupabase(): SupabaseClient<Database> {
+  return newSupabaseClient(null)
+}
+
+/**
  * 渡された ID トークンを `accessToken` にした、要求ごとの Supabase client。退会の `begin_withdrawal()`・
  * `finish_withdrawal()` が、再認証で得た ID トークン(cookie のトークンは 6 分以上前のことがある)で呼ぶために使う。
  * ID トークンの検証はしない — 呼ぶ側が先に署名・iss・aud・auth_time・sub を確かめる。module scope に置かない。

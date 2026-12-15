@@ -12,6 +12,7 @@ import { createUserSupabase, getVerifiedUser } from '@/lib/auth/session'
 import { SessionEndedRedirect } from '@/app/login/session-ended-redirect'
 import { readAgreementState } from '@/lib/auth/consent-notice'
 import { readListsWithMembers } from '@/lib/lists/list-read'
+import { readSharedListsState } from '@/lib/shared-lists/share-deps'
 import { toListPosition } from '@/app/saved/list-map-layout'
 import { SavedListScreen } from '@/app/saved/saved-list-screen'
 import type { SavedListCounts, SavedListRow } from '@/app/saved/types'
@@ -91,6 +92,10 @@ export default async function SavedPage({ searchParams }: SavedPageProps) {
     ? await readListsWithMembers(supabase)
     : { lists: [], membership: new Map<string, string[]>() }
 
+  // 一時リスト(リンクで共有するリスト)の入口。`shared_lists_open()` が真の人にだけ、今ある自分の一時リストを読む。
+  // 偽・読みの失敗は入口を出さない(閉じる側)。
+  const sharedLists = await readSharedListsState(supabase, listsOpen)
+
   // 29 日を超えた(座標が消えた)もういいの行を取り直す(Google の規約の 30 日・place-refresh #39)。応答を送出した後に走らせる。
   // cookies() は上で読み終えている(Next.js の `after` の制約)。
   after(() => refreshStalePlaces(supabase, refreshTargets(rows ?? [], 'saved')))
@@ -117,6 +122,7 @@ export default async function SavedPage({ searchParams }: SavedPageProps) {
       initialStatus={initialStatus}
       lists={lists}
       listsOpen={listsOpen}
+      sharedLists={sharedLists}
     />
   )
 }

@@ -26,8 +26,8 @@ export type NewsItem = {
   after?: { at: string; texts: readonly string[]; en: { texts: readonly string[] } }
   /**
    * この件の文を、改定のお知らせ(地図・同意の取り直し)の枠に出す改定の適用の日(`YYYY.MM.DD`。DB の `notice_effective_on` と同じ。
-   * 照合は legal-switch.test.mjs)。お知らせは適用の後にしか出ないので、枠には `after` の文が出る(`after` を必ず持つ)。
-   * 同じ値を持つ件は 1 つだけ。
+   * 照合は legal-switch.test.mjs)。お知らせは適用の後にしか出ないので、枠には適用の後の文を出す(`after` を持つ件は `after` の文・
+   * 持たない件(`after` を文に畳んだ件)はそのままの文)。同じ値を持つ件は 1 つだけ。
    */
   notice?: string
   /**
@@ -39,6 +39,34 @@ export type NewsItem = {
 
 /** 新しい順。 */
 export const NEWS: readonly NewsItem[] = [
+  { date: '2026.12.15', targets: ['Web', 'Android'], title: '機能の追加・改善と不具合の修正', texts: [
+    '保存した店から/一時リストを作成し、/リンクで他の人と/共有できるようにしました。',
+    'リンクを開いた人は、/ログインせずに/リストの店を見て、/ニックネームで/投票できるようにしました。',
+    '地図の配色と/「行きたい」のピンの色を変更しました。',
+    '地図に地名や駅名などの文字が/表示されない不具合を修正しました。',
+  ],
+    en: { title: 'New features, improvements and bug fix', texts: [
+      'You can now create a temporary list from your saved places and share it with others by link.',
+      'People who open the link can see the places in the list and vote with a nickname, without logging in.',
+      'Changed the colors of the map and the “Want to go” pins.',
+      'Fixed a bug where text such as place names and station names was not shown on the map.',
+    ] } },
+  { date: '2026.12.15', targets: ['Web', 'Android', 'iPhone'], title: 'プライバシーポリシーなどの改定', texts: [
+    '2026.12.15 に/利用規約と/プライバシーポリシーを/改定しました。',
+    '保存した店から/一時リストを作成し、/リンクで他の人と共有して/投票を受けられるようにするため、/保存する情報に/一時リストと投票の記録を/追加しました。',
+    '利用規約や/プライバシーポリシーの変更により、/利用者の権利義務や/情報の取り扱いが変わる場合は、/その利用者の同意を得た時から/適用するように改めました。',
+    '改定の内容は、/利用規約とプライバシーポリシーの/各ページの冒頭に/掲載しています。',
+  ],
+    en: { title: 'Privacy Policy and Terms update', texts: [
+      'The Terms of Use and the Privacy Policy were revised on 2026.12.15.',
+      'To let you create a temporary list from your saved places, share it with others by link, and receive votes, we added temporary lists and vote records to the information we store.',
+      'When a change to the Terms of Use or the Privacy Policy alters users’ rights and obligations or the handling of their information, it now applies from the time the user consents.',
+      'The details of the revisions are posted at the top of the Terms of Use and Privacy Policy pages.',
+    ] },
+    // 改定のお知らせ(地図)の枠に出す件。値は 5 回目の改定の適用の日(DB の notice_effective_on)。after は持たない(適用の後の文と同じ文を最初から出す)。
+    notice: '2026.12.15',
+    // 適用の日時(2026-12-15 13:00 JST)より前は出さない(DB の行・LEGAL_REVISIONS の最新の行と同じ瞬間)。
+    from: '2026-12-15T04:00:00Z' },
   { date: '2026.12.10', targets: ['Web', 'Android'], title: '機能の改善', texts: [
     'セキュリティを強化しました。',
     'ログインが切れたときに、/ログイン画面で/お知らせを表示するようにしました。',
@@ -74,29 +102,17 @@ export const NEWS: readonly NewsItem[] = [
   { date: '2026.11.25', targets: ['Web', 'Android', 'iPhone'], title: 'プライバシーポリシーなどの改定', texts: [
     '2026.11.29/ 午前 0 時(日本標準時)から/プライバシーポリシーを改定します。',
     '保存した店をリストに/分けられるようにするため、/リストと、リストに入れた店を/保存する情報に追加します。',
-    '改定の内容は/プライバシーポリシーのページの冒頭に/掲載しています。',
+    '改定後の内容は/プライバシーポリシーの/本文に反映しています。',
     '問い合わせの窓口を/X のダイレクトメッセージから/メールに変えました。',
   ],
     en: { title: 'Privacy Policy and Terms update', texts: [
       'The Privacy Policy will be revised from 0:00 a.m. on 2026.11.29 (Japan Standard Time).',
       'To let you sort saved places into lists, we are adding lists and the places in them to the information we store.',
-      'The details of the revision are posted at the top of the Privacy Policy page.',
-      'We changed the contact point for inquiries from X direct messages to email.',
-    ] },
-    // 改定のお知らせ(地図)の枠に出す件。値は 4 回目の改定の適用の日(DB の notice_effective_on)。
-    notice: '2026.11.29',
-    // 適用の日時(2026-11-29 0 時 JST)から、冒頭の掲示を外した本文に合わせて 3 つ目の文だけ直す(2026.11.16 の件と同じ形)。
-    after: { at: '2026-11-28T15:00:00Z', texts: [
-      '2026.11.29/ 午前 0 時(日本標準時)から/プライバシーポリシーを改定します。',
-      '保存した店をリストに/分けられるようにするため、/リストと、リストに入れた店を/保存する情報に追加します。',
-      '改定後の内容は/プライバシーポリシーの/本文に反映しています。',
-      '問い合わせの窓口を/X のダイレクトメッセージから/メールに変えました。',
-    ], en: { texts: [
-      'The Privacy Policy will be revised from 0:00 a.m. on 2026.11.29 (Japan Standard Time).',
-      'To let you sort saved places into lists, we are adding lists and the places in them to the information we store.',
       'The revised content is reflected in the body of the Privacy Policy.',
       'We changed the contact point for inquiries from X direct messages to email.',
-    ] } } },
+    ] },
+    // 改定のお知らせ(地図)の枠に出す件。値は 4 回目の改定の適用の日(DB の notice_effective_on)。適用の後の文だけを持つ(適用の日時は過ぎ、掲示の文は役目を終えた)。
+    notice: '2026.11.29' },
   { date: '2026.11.25', targets: ['iPhone'], title: 'バージョン 2.0.0 を公開', texts: [
     'iPhone の言語を英語にすると/アプリも英語で表示するようにしました。',
     'メニューに/言語の行を追加し/ iPhone の設定を開けるようにしました。',

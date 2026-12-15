@@ -19,15 +19,20 @@ export interface LegalRevision {
  * 番号は頁に出さない。同意した番号の記録は DB が決める(呼ぶ側は番号を渡さない)ので、web・mobile がこの一覧から番号を送ることは無い。
  *
  * 改定を足す時: 新しい migration で一覧に 1 行足し、ここにも同じ 1 行を足す(その文書の番号を 1 つ足す)。
+ * 規約とポリシーを同じ日時で改定する時は、migration も 1 本で 2 行を足し、ここも 2 行(規約・ポリシーの各 1 行)を足す(`effectiveAt` は同じ値)。
  * お知らせの文は、`builtin_text` が偽の行なら DB の行(`notice_ja`・`notice_en`)に持つ。ここ(web・mobile)には写さない。
  */
 export const LEGAL_REVISIONS: { readonly terms: readonly LegalRevision[]; readonly privacy: readonly LegalRevision[] } = {
-  terms: [{ version: 1, revisedOn: '2026.11.05', effectiveAt: '2026-11-04T15:00:00Z', notice: false }],
+  terms: [
+    { version: 1, revisedOn: '2026.11.05', effectiveAt: '2026-11-04T15:00:00Z', notice: false },
+    { version: 2, revisedOn: '2026.12.15', effectiveAt: '2026-12-15T04:00:00Z', notice: true },
+  ],
   privacy: [
     { version: 1, revisedOn: '2026.11.05', effectiveAt: '2026-11-04T15:00:00Z', notice: false },
     { version: 2, revisedOn: '2026.11.20', effectiveAt: '2026-11-19T15:00:00Z', notice: true },
     { version: 3, revisedOn: '2026.11.22', effectiveAt: '2026-11-21T15:00:00Z', notice: true },
     { version: 4, revisedOn: '2026.11.29', effectiveAt: '2026-11-28T15:00:00Z', notice: true },
+    { version: 5, revisedOn: '2026.12.15', effectiveAt: '2026-12-15T04:00:00Z', notice: true },
   ],
 }
 

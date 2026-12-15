@@ -4,7 +4,9 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactNode, type R
 import { useTranslations } from 'next-intl'
 import { sheetCoverInset } from '../map/sheet-cover'
 import { useSheetViewport } from '../map/use-sheet-viewport'
-import { BODY, heading } from '../text-styles'
+import { BODY, LABEL_JA, META, NUM, heading } from '../text-styles'
+import { formatSharedDate } from '@/lib/shared-lists/expiry-format'
+import type { SharedListSummary } from '@/lib/shared-lists/summary'
 import type { ListItem } from './types'
 
 /**
@@ -25,6 +27,10 @@ type SheetFrameProps = {
   zBase: number
   title: string
   /**
+   * 題の行に描く中身(語の途中で折らない塊を並べる見出しなど)。無ければ `title` の文字を描く。`title` は読み上げの名前に使う。
+   */
+  titleContent?: ReactNode
+  /**
    * 題の行を描かない(題の文は読み上げの名前だけに使う)。選ぶ段(リストを選ぶ・状態を選ぶ)は題を出さない
    * (所有者の決定 2026-11-26 22:40 JST・harema#152 のコメント 7193679845「この見出し自体がいらない」)。
    */
@@ -44,6 +50,7 @@ type SheetFrameProps = {
 export function SheetFrame({
   zBase,
   title,
+  titleContent,
   hideTitle = false,
   onClosed,
   holdBaseline = false,
@@ -133,7 +140,7 @@ export function SheetFrame({
               id={titleId}
               style={{ ...heading(20), color: 'var(--fg-1)', margin: '0 0 8px' }}
             >
-              {title}
+              {titleContent ?? title}
             </h2>
           )}
         </div>
@@ -208,6 +215,12 @@ type ListSheetProps = {
   onApply?: (list: ListItem) => void
   /** 末尾の「＋ 新しいリスト」。 */
   onNew: () => void
+  /**
+   * apply: 「新しいリスト」の下の一時リストの段(見出し「一時リスト」・行は名前と「{n} 件・{日時} まで」)。0 個の時は段ごと出さない。
+   * 押すと選んだ店をその一時リストに入れてシートを閉じる(承認済みの画像 G-1c)。
+   */
+  sharedLists?: readonly SharedListSummary[]
+  onApplyShared?: (list: SharedListSummary) => void
   /** 退場の後に呼ぶ(外側を押した・apply の後)。 */
   onClosed: () => void
   /** 反映中。行を押せなくする。 */
@@ -224,10 +237,13 @@ export function ListSheet({
   onConfirm,
   onApply,
   onNew,
+  sharedLists = [],
+  onApplyShared,
   onClosed,
   busy = false,
 }: ListSheetProps) {
   const t = useTranslations('web.lists')
+  const shared = useTranslations('web.sharedList')
   // apply は押した瞬間に閉じ始める。退場の間(240ms)の 2 回目の押下で二重に送らない。
   const appliedRef = useRef(false)
   return (
@@ -304,6 +320,33 @@ export function ListSheet({
             </span>
             <span aria-hidden>{ARROW}</span>
           </button>
+          {mode === 'apply' && sharedLists.length > 0 && (
+            <div data-testid="shared-section" style={{ marginTop: 16 }}>
+              <div style={{ ...LABEL_JA, padding: '0 0 6px' }}>{shared('title')}</div>
+              {sharedLists.map((list) => (
+                <button
+                  key={list.id}
+                  type="button"
+                  data-testid="shared-row"
+                  disabled={busy}
+                  onClick={() => {
+                    if (appliedRef.current) return
+                    appliedRef.current = true
+                    onApplyShared?.(list)
+                    api.close()
+                  }}
+                  style={{ ...ROW_STYLE, flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center', gap: 0, padding: '10px 0' }}
+                >
+                  <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+                    <bdi>{list.name}</bdi>
+                  </span>
+                  <span style={{ ...META, ...NUM, color: 'var(--fg-2)' }}>
+                    {shared('meta', { n: list.placeCount, date: formatSharedDate(list.expiresAt) })}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </SheetFrame>

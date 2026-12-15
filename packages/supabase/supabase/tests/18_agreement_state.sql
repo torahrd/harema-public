@@ -16,8 +16,8 @@ as $f$
   )::text, true)
 $f$;
 grant execute on function public.zz_claims(text, interval) to public;
--- 4 回目以降の改定(25 本目の後の migration が足す行)は消してから始める(4 回目の行が無い状態を前提にし、各節は自分で行を入れる)。
-delete from private.legal_revisions where doc = 'privacy' and version >= 4;
+-- ポリシー 4 回目以降と規約 2 回目以降の改定(25 本目の後の migration が足す行)は消してから始める(4 回目の行が無い状態を前提にし、各節は自分で行を入れる)。
+delete from private.legal_revisions where (doc = 'privacy' and version >= 4) or (doc = 'terms' and version >= 2);
 
 -- ===== S1: 権限と形 =====
 select ok(

@@ -6,7 +6,9 @@ import { useState } from 'react'
 import { FullViewportShell } from '@/app/full-viewport-shell'
 import { pathWithList } from '@/lib/lists/list-filter-url'
 import { resolveSelectedList, type ListWithCount } from '@/lib/lists/list-selection'
-import { NUM, heading } from '../text-styles'
+import { formatSharedDate } from '@/lib/shared-lists/expiry-format'
+import type { SharedListsState } from '@/lib/shared-lists/summary'
+import { LABEL_JA, META, NUM, heading } from '../text-styles'
 import { ListEditorSheet } from './list-editor-sheet'
 import { IconSlot, ROW_STYLE } from './list-sheet'
 import type { ListItem } from './types'
@@ -26,12 +28,15 @@ type ListsScreenProps = {
   lists: readonly ListWithCount[]
   /** 地図で絞っていたリストの id(uuid の形の時だけ。自分のリストに無ければ戻りでは引き継がない)。 */
   carriedListId: string | null
+  /** 一時リストの段(門が開いていて、今ある一時リストが 1 個以上の時だけ出す。期限が過ぎた物は読みの段階で外れている)。 */
+  sharedLists: SharedListsState
 }
 
 const ARROW = '→'
 
-export function ListsScreen({ lists, carriedListId }: ListsScreenProps) {
+export function ListsScreen({ lists, carriedListId, sharedLists }: ListsScreenProps) {
   const t = useTranslations('web.lists')
+  const shared = useTranslations('web.sharedList')
   const saved = useTranslations('web.savedList')
   // 名前とアイコンのシート。list が無い = 作る。null = 閉じている。
   const [editor, setEditor] = useState<{ list?: ListItem } | null>(null)
@@ -132,6 +137,39 @@ export function ListsScreen({ lists, carriedListId }: ListsScreenProps) {
             </span>
           </button>
         ))}
+
+        {/* 一時リストの段(承認済みの画像 G-3)。見出し(11px の太字)は今のリストの行の下に間 24 で置く。行は 2 段(名前・{n} 件・{日時} まで)。
+            押すと詳細(`/lists/shared/[id]`)。0 個の時は段ごと出さない。 */}
+        {sharedLists.open && sharedLists.lists.length > 0 && (
+          <div data-testid="shared-lists-section" style={{ marginTop: 24 }}>
+            <div style={{ ...LABEL_JA, padding: '0 0 6px' }}>{shared('title')}</div>
+            {sharedLists.lists.map((list, index) => (
+              <Link
+                key={list.id}
+                href={`/lists/shared/${list.id}`}
+                prefetch={false}
+                data-testid="shared-list-row"
+                style={{
+                  ...ROW_STYLE,
+                  justifyContent: 'space-between',
+                  textDecoration: 'none',
+                  padding: '10px 0',
+                  borderBottom: index === sharedLists.lists.length - 1 ? '1px solid var(--border-subtle)' : undefined,
+                }}
+              >
+                <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+                  <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+                    <bdi>{list.name}</bdi>
+                  </span>
+                  <span style={{ ...META, ...NUM, color: 'var(--fg-2)' }}>
+                    {shared('meta', { n: list.placeCount, date: formatSharedDate(list.expiresAt) })}
+                  </span>
+                </span>
+                <span aria-hidden>{ARROW}</span>
+              </Link>
+            ))}
+          </div>
+        )}
       </div>
 
       {editor !== null && (

@@ -4,6 +4,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, it } from 'node:test'
+import { LEGAL_REVISIONS } from '@harema/shared/constants'
 import { LP_NEWS_COUNT, NEWS, newsDateTime, newsPhrases, newsPlain } from '../../app/_public/news.ts'
 
 const SRC = fileURLToPath(new URL('../../', import.meta.url))
@@ -154,6 +155,17 @@ describe('更新情報の出す時刻(from)', async () => {
   it('リストの件は門の日時(2026-11-29 0 時 JST)から出す', () => {
     const item = NEWS.find((n) => n.date === '2026.11.29')
     assert.equal(item?.from, '2026-11-28T15:00:00Z')
+  })
+  it('規約・ポリシーの改定の件(notice を持つ最新の件)は、適用の日時(2026-12-15T04:00:00Z)の 1 ミリ秒前は出ず、その瞬間から出る', () => {
+    const latest = LEGAL_REVISIONS.privacy[LEGAL_REVISIONS.privacy.length - 1]
+    const item = NEWS.find((n) => n.notice === latest.revisedOn)
+    assert.ok(item, '最新の改定の件が無い')
+    assert.equal(latest.effectiveAt, '2026-12-15T04:00:00Z')
+    assert.equal(item.from, latest.effectiveAt)
+    const at = Date.parse(latest.effectiveAt)
+    assert.ok(!visibleNews(at - 1).includes(item))
+    assert.ok(visibleNews(at).includes(item))
+    assert.ok(visibleNews(at + 1).includes(item))
   })
   it('LP と /news は visibleNews から読む(NEWS を直に並べない)', () => {
     const home = read('../../app/_public/home-view.tsx')

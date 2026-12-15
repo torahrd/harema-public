@@ -6,6 +6,7 @@ import { readAgreementState } from '@/lib/auth/consent-notice'
 import { parseListParam } from '@/lib/lists/list-filter-url'
 import { readListsWithMembers } from '@/lib/lists/list-read'
 import { withPlaceCounts } from '@/lib/lists/list-selection'
+import { readSharedListsState } from '@/lib/shared-lists/share-deps'
 import { ListsScreen } from '@/app/lists/lists-screen'
 
 type ListsPageProps = {
@@ -50,5 +51,8 @@ export default async function ListsPage({ searchParams }: ListsPageProps) {
 
   const { lists, membership } = await readListsWithMembers(supabase)
 
-  return <ListsScreen lists={withPlaceCounts(lists, membership)} carriedListId={carriedListId} />
+  // 一時リストの段(`shared_lists_open()` が真の人にだけ・読みの失敗は出さない)。
+  const sharedLists = await readSharedListsState(supabase, true)
+
+  return <ListsScreen lists={withPlaceCounts(lists, membership)} carriedListId={carriedListId} sharedLists={sharedLists} />
 }

@@ -20,8 +20,8 @@ grant execute on function public.zz_claims(text, interval) to public;
 -- 時刻によらない形にする: 本物のポリシー 3(適用 2026-11-22 0 時 JST・notice 真)の適用の日時をまたいで走らせても結果が変わらないよう、
 -- 以後の節は「ポリシー 3 は先の改定」を前提にする。適用の日時を遠い先へ置く(C5 で、notice でない改定へ置き換えて適用の前後を試す)。
 update private.legal_revisions set effective_at = now() + interval '10 years' where doc = 'privacy' and version = 3;
--- 4 回目以降の改定(25 本目の後の migration が足す行)は消してから始める(C10 は自分で行を入れる)。
-delete from private.legal_revisions where doc = 'privacy' and version >= 4;
+-- ポリシー 4 回目以降と規約 2 回目以降の改定(25 本目の後の migration が足す行)は消してから始める(C10 は自分で行を入れる)。
+delete from private.legal_revisions where (doc = 'privacy' and version >= 4) or (doc = 'terms' and version >= 2);
 
 -- ===== C1: 権限と形 =====
 select ok(

@@ -41,8 +41,9 @@ select ('f0000000-0000-0000-0000-0000000000' || lpad(n::text, 2, '0'))::uuid, ('
 select is(
   (select array_agg(tablename || ':' || policyname || ':' || cmd || ':' || roles::text order by tablename)
      from pg_policies where schemaname = 'public' and permissive = 'RESTRICTIVE'),
-  array['list_places:list_places_gate:ALL:{authenticated}', 'lists:lists_gate:ALL:{authenticated}'],
-  'G0: restrictive な policy は lists と list_places に 1 本ずつ(全操作・authenticated 向け)'
+  array['list_places:list_places_gate:ALL:{authenticated}', 'lists:lists_gate:ALL:{authenticated}',
+        'shared_list_places:shared_list_places_gate:ALL:{authenticated}', 'shared_lists:shared_lists_gate:ALL:{authenticated}'],
+  'G0: restrictive な policy は lists と list_places と(29 本目で足した)shared_lists と shared_list_places に 1 本ずつ(全操作・authenticated 向け)'
 );
 select is(
   (select count(*)::int from pg_policies where schemaname = 'public' and tablename in ('lists', 'list_places') and permissive = 'PERMISSIVE'),

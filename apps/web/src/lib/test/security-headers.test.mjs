@@ -34,8 +34,8 @@ const prod = (extra = {}) =>
   parse(buildContentSecurityPolicy({ nonce: NONCE, isDev: false, firebaseAuthDomain: 'harema-test.firebaseapp.com', ...extra }))
 
 describe('nonce つきの CSP(本番の形)', () => {
-  it('script-src は self・nonce・strict-dynamic だけ(unsafe-inline・unsafe-eval・https: を持たない)', () => {
-    assert.deepEqual(prod().get('script-src'), ["'self'", `'nonce-${NONCE}'`, "'strict-dynamic'"])
+  it('script-src は self・nonce・strict-dynamic・wasm-unsafe-eval だけ(unsafe-inline・unsafe-eval・https: を持たない)', () => {
+    assert.deepEqual(prod().get('script-src'), ["'self'", `'nonce-${NONCE}'`, "'strict-dynamic'", "'wasm-unsafe-eval'"])
   })
   it("default-src 'none'・object-src 'none'・frame-ancestors 'none'・base-uri・form-action がある", () => {
     const csp = prod()
@@ -50,24 +50,24 @@ describe('nonce つきの CSP(本番の形)', () => {
     assert.ok(csp.get('style-src').includes("'unsafe-inline'"))
     for (const [name, sources] of csp) if (name !== 'style-src') assert.ok(!sources.includes("'unsafe-inline'"), name)
   })
-  it('どの directive にも unsafe-eval・wasm-unsafe-eval・data: の script が無い', () => {
+  it('どの directive にも unsafe-eval・data: の script が無く、wasm-unsafe-eval は script-src だけ(地図の部品の WebAssembly)', () => {
     for (const [name, sources] of prod()) {
       assert.ok(!sources.includes("'unsafe-eval'"), name)
-      assert.ok(!sources.includes("'wasm-unsafe-eval'"), name)
+      if (name !== 'script-src') assert.ok(!sources.includes("'wasm-unsafe-eval'"), name)
     }
   })
-  it('frame-src は渡した authDomain の https:// だけ(emulator の origin は渡した時だけ)', () => {
-    assert.deepEqual(prod().get('frame-src'), ['https://harema-test.firebaseapp.com'])
+  it('frame-src は共有リンクの Maps Embed の https://www.google.com と、渡した authDomain の https:// だけ(emulator の origin は渡した時だけ)', () => {
+    assert.deepEqual(prod().get('frame-src'), ['https://www.google.com', 'https://harema-test.firebaseapp.com'])
     assert.ok(!prod().get('connect-src').some((s) => s.startsWith('http://')))
     const withEmu = prod({ firebaseAuthEmulatorOrigin: 'http://127.0.0.1:9099' })
-    assert.deepEqual(withEmu.get('frame-src'), ['https://harema-test.firebaseapp.com', 'http://127.0.0.1:9099'])
+    assert.deepEqual(withEmu.get('frame-src'), ['https://www.google.com', 'https://harema-test.firebaseapp.com', 'http://127.0.0.1:9099'])
     assert.ok(withEmu.get('connect-src').includes('http://127.0.0.1:9099'))
   })
-  it('authDomain が host の形でない時は frame-src を置かない(directive を壊させない)', () => {
+  it('authDomain が host の形でない時は frame-src に authDomain を入れない(Maps Embed の https://www.google.com だけが残る・directive を壊させない)', () => {
     for (const bad of ['', 'a.com; script-src *', 'a b', 'https://a.com', "a.com'"]) {
       const csp = parse(buildContentSecurityPolicy({ nonce: NONCE, isDev: false, firebaseAuthDomain: bad }))
-      assert.ok(!csp.has('frame-src'), bad)
-      assert.deepEqual(csp.get('script-src'), ["'self'", `'nonce-${NONCE}'`, "'strict-dynamic'"], bad)
+      assert.deepEqual(csp.get('frame-src'), ['https://www.google.com'], bad)
+      assert.deepEqual(csp.get('script-src'), ["'self'", `'nonce-${NONCE}'`, "'strict-dynamic'", "'wasm-unsafe-eval'"], bad)
     }
   })
   it('Maps・GA4・Firebase の出どころがある(地図・解析・ログインを止めない)', () => {
@@ -84,7 +84,7 @@ describe('nonce つきの CSP(本番の形)', () => {
   })
   it("isDev の時だけ script-src に 'unsafe-eval'(next dev の React のデバッグ用)", () => {
     const dev = parse(buildContentSecurityPolicy({ nonce: NONCE, isDev: true, firebaseAuthDomain: 'x.example' }))
-    assert.deepEqual(dev.get('script-src'), ["'self'", `'nonce-${NONCE}'`, "'strict-dynamic'", "'unsafe-eval'"])
+    assert.deepEqual(dev.get('script-src'), ["'self'", `'nonce-${NONCE}'`, "'strict-dynamic'", "'wasm-unsafe-eval'", "'unsafe-eval'"])
   })
   it('文に改行・nonce の重複が無い(ヘッダーの値として 1 行)', () => {
     const text = buildContentSecurityPolicy({ nonce: NONCE, isDev: false, firebaseAuthDomain: 'x.example' })

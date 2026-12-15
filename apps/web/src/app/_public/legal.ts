@@ -6,8 +6,21 @@ export type Article = { no: number; heading: string; paragraphs: Paragraph[] }
 export type LegalDocument = { title: string; revisedOn: string; preamble: string[]; articles: Article[] }
 export const terms: LegalDocument = {
   "title": "利用規約",
-  "revisedOn": "2026.11.05",
-  "preamble": [],
+  "revisedOn": "2026.12.15",
+  "preamble": [
+    "改定のお知らせ(2026.12.15)",
+    "2026.12.15 に、本規約の第 3 条、第 6 条および第 14 条を次のとおり改定しました。本改定は、保存した店から一時リストを作成し、リンクを通じて他の人と共有して投票を受けられるようにするとともに、本規約の変更の手続きを改めるためのものです。改定後の本規約は、同意いただいた利用者に対し、同意の時点から適用します。一時リストを作成する際にも、同意をお願いします。",
+    "第 3 条 2 項における、同意前に外国にある第三者への提供を伴う処理を行わない旨の規定を、利用者の個人データに関する規定とします。",
+    "第 6 条 1 項における、他の利用者へ公開・共有する機能はない旨の規定から、5 項の一時リストを除きます。",
+    "第 6 条に、次の 5 項を加えます。",
+    "利用者は、保存した店から一時リストを作成し、そのリンクを他の人と共有できます。同時に作成できる一時リストは 2 個までです。1 つの一時リストに入れられる店は 20 店までです。一時リストは、次のとおりとします。",
+    "1. リンクを知る人は、ログインしなくても、一時リストの名前、期限、入れた店、出典が URL である場合のその URL へのリンク(ページの題名またはホスト名で表示)、一時リストのメモ、店ごとの投票数、およびその店に投票した人のニックネームを閲覧できます。状態、保存した店のメモ、およびユーザー名は表示しません。",
+    "2. リンクを知る人は、ログインしなくても、ニックネームを入力して、一時リストごとに 1 つの店に投票できます。同じニックネームを入力することで、その投票先を変更し、または取り消すことができます。1 つの一時リストに投票できるのは、ニックネームごとに数えて 100 人までです。上限に達した後も、投票済みの人は投票先を変更し、または取り消すことができます。ログインした利用者は、一時リストの店を、まとめて自分の保存した店に追加できます。このとき、出典が URL の店は、その URL と題名も引き継がれます。一時リストのメモは引き継がれません。",
+    "3. リンクを共有する相手は、利用者が選んでください。リンクを受け取った人が、さらに別の人へ共有することもあります。一時リストの名前、一時リストのメモ、および投票時のニックネームには、他の人に知られたくない情報や、第三者の権利を侵害する内容を入力しないでください。",
+    "4. 一時リストを作成した利用者は、作成後も一時リストに店を入れたり外したりでき、一時リストをいつでも削除できます。期限は、作成日時から 1〜90 日の範囲で作成した利用者が設定でき、作成後も変更できます。期限を過ぎると、リンクは開けなくなり、一時リストは削除されます。作成した利用者が退会したときも、一時リストは削除されます。",
+    "5. 投票数は、リンクを開いた人の操作を集計したものであり、運営者による評価ではありません。ニックネームによる本人確認を行わないため、投票数の正確性は保証しません。",
+    "第 14 条の変更の手続きを改め、既に本サービスを利用している利用者の権利義務または情報の取り扱いを変える変更は、その利用者の個別の同意を得て同意の時から適用し、これらを変えない変更に限り、同意を得ずに掲示した時点で効力を生じるものとします。あわせて、効力発生の 3 日以上前に掲示する定めおよび同意を得ずに変更できる場合の 2 つの号を削除します。"
+  ],
   "articles": [
     {
       "no": 1,
@@ -123,7 +136,7 @@ export const terms: LegalDocument = {
         {
           "no": 2,
           "sentences": [
-            "運営者は、前項の同意が成立する前に、ログインの処理を含め、外国にある第三者への個人データの提供を伴う処理を行いません。"
+            "運営者は、前項の同意が成立する前に、ログインの処理を含め、外国にある第三者への利用者の個人データの提供を伴う処理を行いません。"
           ],
           "items": [],
           "blocks": []
@@ -259,7 +272,7 @@ export const terms: LegalDocument = {
         {
           "no": 1,
           "sentences": [
-            "保存した店・状態・メモ・出典は、利用者本人のための記録です。他の利用者へ公開・共有する機能はありません。ユーザー名も他の利用者に表示せず、重複を許容します。"
+            "保存した店・状態・メモ・出典は、利用者本人のための記録です。5 項の一時リストを除き、他の利用者へ公開・共有する機能はありません。ユーザー名も他の利用者に表示せず、重複を許容します。"
           ],
           "items": [],
           "blocks": []
@@ -286,6 +299,50 @@ export const terms: LegalDocument = {
             "本規約でいうアカウント・登録情報の「削除」は、本サービスが使用する稼働中のデータからの削除を指します。委託先のバックアップ上の取り扱いは、プライバシーポリシー第 3 条 8 項に定めるとおりです。"
           ],
           "items": [],
+          "blocks": []
+        },
+        {
+          "no": 5,
+          "sentences": [
+            "利用者は、保存した店から一時リストを作成し、そのリンクを他の人と共有できます。同時に作成できる一時リストは 2 個までです。1 つの一時リストに入れられる店は 20 店までです。一時リストは、次のとおりとします。"
+          ],
+          "items": [
+            {
+              "no": 1,
+              "sentences": [
+                "リンクを知る人は、ログインしなくても、一時リストの名前、期限、入れた店、出典が URL である場合のその URL へのリンク(ページの題名またはホスト名で表示)、一時リストのメモ、店ごとの投票数、およびその店に投票した人のニックネームを閲覧できます。状態、保存した店のメモ、およびユーザー名は表示しません。"
+              ],
+              "blocks": []
+            },
+            {
+              "no": 2,
+              "sentences": [
+                "リンクを知る人は、ログインしなくても、ニックネームを入力して、一時リストごとに 1 つの店に投票できます。同じニックネームを入力することで、その投票先を変更し、または取り消すことができます。1 つの一時リストに投票できるのは、ニックネームごとに数えて 100 人までです。上限に達した後も、投票済みの人は投票先を変更し、または取り消すことができます。ログインした利用者は、一時リストの店を、まとめて自分の保存した店に追加できます。このとき、出典が URL の店は、その URL と題名も引き継がれます。一時リストのメモは引き継がれません。"
+              ],
+              "blocks": []
+            },
+            {
+              "no": 3,
+              "sentences": [
+                "リンクを共有する相手は、利用者が選んでください。リンクを受け取った人が、さらに別の人へ共有することもあります。一時リストの名前、一時リストのメモ、および投票時のニックネームには、他の人に知られたくない情報や、第三者の権利を侵害する内容を入力しないでください。"
+              ],
+              "blocks": []
+            },
+            {
+              "no": 4,
+              "sentences": [
+                "一時リストを作成した利用者は、作成後も一時リストに店を入れたり外したりでき、一時リストをいつでも削除できます。期限は、作成日時から 1〜90 日の範囲で作成した利用者が設定でき、作成後も変更できます。期限を過ぎると、リンクは開けなくなり、一時リストは削除されます。作成した利用者が退会したときも、一時リストは削除されます。"
+              ],
+              "blocks": []
+            },
+            {
+              "no": 5,
+              "sentences": [
+                "投票数は、リンクを開いた人の操作を集計したものであり、運営者による評価ではありません。ニックネームによる本人確認を行わないため、投票数の正確性は保証しません。"
+              ],
+              "blocks": []
+            }
+          ],
           "blocks": []
         }
       ]
@@ -482,30 +539,15 @@ export const terms: LegalDocument = {
         {
           "no": 1,
           "sentences": [
-            "運営者は、次のいずれかの場合に限り、個別の同意を得ずに本規約を変更できます。"
+            "運営者は、既に本サービスを利用している利用者の権利義務および情報の取り扱いのいずれも変えない変更(第 4 項)に限り、個別の同意を得ずに本規約を変更できます。"
           ],
-          "items": [
-            {
-              "no": 1,
-              "sentences": [
-                "変更が利用者の一般の利益に適合するとき"
-              ],
-              "blocks": []
-            },
-            {
-              "no": 2,
-              "sentences": [
-                "契約の目的に反せず、変更の必要性、内容の相当性、本条の定めその他の事情に照らして合理的なとき"
-              ],
-              "blocks": []
-            }
-          ],
+          "items": [],
           "blocks": []
         },
         {
           "no": 2,
           "sentences": [
-            "変更するときは、変更の旨と変更後の内容を本サービス上へ掲示します。既に本サービスを利用している利用者の権利義務または情報の取り扱いを変える変更は、効力発生日も示し、効力発生の 3 日以上前に掲示します。"
+            "変更するときは、変更の旨と変更後の内容を本サービス上へ掲示します。既に本サービスを利用している利用者の権利義務または情報の取り扱いを変える変更は、その利用者の個別の同意を得て、同意の時から適用します。同意を得るまでは、その利用者には変更前の内容を適用します。"
           ],
           "items": [],
           "blocks": []
@@ -529,7 +571,7 @@ export const terms: LegalDocument = {
         {
           "no": 5,
           "sentences": [
-            "第 1 項の要件を満たさない変更には、効力発生前に利用者の個別の同意を得ます。継続して利用したという理由だけで、これらの要件や必要な同意を省略することはありません。"
+            "利用者が本サービスを継続して利用したことのみをもって、第 2 項の同意があったものとはみなしません。"
           ],
           "items": [],
           "blocks": []
@@ -592,9 +634,46 @@ export const terms: LegalDocument = {
 }
 export const privacy: LegalDocument = {
   "title": "プライバシーポリシー",
-  "revisedOn": "2026.11.29",
+  "revisedOn": "2026.12.15",
   "preamble": [
-    "hareMa(以下「本サービス」)の運営者は、利用者の情報を次のとおり取り扱います。本ポリシーは利用規約の一部です。利用規約は https://harema.app/terms です。ログインでは、Apple・Google・Firebase と通信します。本ポリシーは、この通信や、公開ページの閲覧に伴う情報にも適用します。本ポリシーは、harema.app の web と、スマートフォンのアプリの両方に適用します。web とアプリで取り扱いが異なるところは、「web では」「iOS アプリでは」と書きます。"
+    "改定のお知らせ(2026.12.15)",
+    "2026.12.15 に、本ポリシーを次のとおり改定しました。本改定は、保存した店から一時リストを作成し、リンクを通じて他の人と共有して投票を受けられるようにするとともに、本ポリシーの変更の手続きを改めるためのものです。保存する情報に一時リストと投票の記録を加え、それらの表示・送信および保存・削除について追記しました。改定後の本ポリシーは、同意いただいた利用者に対し、同意の時点から適用します。一時リストを作成する際にも、同意をお願いします。一時リストのリンクを開いた人および投票した人の情報については、改定日から適用します。",
+    "前文の、本ポリシーを適用する情報について、一時リストのページを含む公開ページの閲覧に伴う情報である旨を明記するとともに、一時リストへの投票に伴う情報を加えます。",
+    "第 1 条(4)に、次の 2 つの項目を加えます。",
+    "一時リスト —— リンクで他の人と共有するために本人が作成する一時リストの、一時リストごとの識別子、アカウントの識別子、名前(15 文字まで)、リンクに用いる値、期限、および作成日時です。",
+    "一時リストに入れた店 —— どの一時リストにどの保存した店を入れたかの対応と並び順、および一時リストのメモ(任意入力で 500 文字まで)です。一時リストのメモは、保存した店のメモとは別に保存します。",
+    "第 1 条に、次の(7)を加えます。",
+    "(7) 一時リストへの投票の記録",
+    "一時リストのリンクを開いた人(ログインしていない人を含みます)が店に投票すると、次の情報を保存します。この記録は、アカウントおよび IP アドレスには結び付けません。運営者は、ニックネームから投票した人を特定しません。",
+    "ニックネーム —— 投票する人が入力した 1〜15 文字の名前です。",
+    "投票した店 —— どの一時リストのどの店への投票かを示す情報です。",
+    "投票した日時。",
+    "ニックネームと投票した店は、その一時リストのリンクを開いた人と、一時リストを作成した利用者に表示します。ニックネームは本人確認に使用しないため、同じニックネームを入力した人は、その投票先を変更し、または取り消すことができます。",
+    "第 2 条 2 号の利用目的に、本人が作成した一時リストをリンクを開いた人へ表示し、その投票を受け付けて集計するとともに、投票した人のニックネームを表示することを加えます。",
+    "第 2 条・第 5 条 8 項・第 8 条 3 項の、Google アナリティクスを組み込む公開ページから、一時リストのページを除きます。また、第 8 条 3 項に、一時リストのページでは本サービスが新たに Cookie を設定しない旨と、ログインしている人のログインのセッションの Cookie を更新することがある旨を加えます。",
+    "第 3 条 3 項の退会時に削除する情報に、一時リスト、一時リストに入れた店、およびそれらへの投票の記録を加えます。また、第 3 条 1 項の、アカウントが存在する間保存する原則の例外に、10 項の一時リスト、一時リストに入れた店、およびそれらへの投票の記録を加えます。",
+    "第 3 条に、次の 10 項を加えます。",
+    "一時リスト、一時リストに入れた店、およびそれらへの投票の記録は、次のとおり保存し、削除します。",
+    "1. 一時リストは、作成した利用者が設定した期限まで保存します。期限は、作成日時から 1〜90 日の範囲で設定でき、設定しない場合は 30 日とします。作成後も、同じ範囲内で変更できます。期限を過ぎると、リンクは開けなくなり、一時リストを削除します。",
+    "2. 作成した利用者が一時リストを削除した場合は、その時点で削除します。退会の場合は 3 項のとおりです。",
+    "3. 一時リストを削除した場合は、その一時リストに入れた店とそのメモ、および投票の記録も削除します。保存した店は削除しません。一時リストから店を外した場合は、その店への投票の記録も削除します。保存した店を削除した場合は、その店を一時リストから外し、その店への投票の記録も削除します。",
+    "4. 投票を取り消すと、その投票の記録を削除します。投票先を変更すると、記録を変更後の店に書き換えます。",
+    "第 5 条 1 項に、次の段落を加えます。",
+    "web の一時リストのページでは、店ごとに Google の埋め込み地図(Maps Embed API)を表示します。リンクを開いた人のブラウザから Google へ、地図表示のリクエスト、店の識別子、参照元としての本サービスのドメイン(harema.app)が送られます。Google は、このリクエストも前段のとおり記録します。",
+    "第 5 条 4 項の web の段落の最後に、次の文を加えます。",
+    "一時リストのページでの読み出しと投票の要求は、ログインしていない人の要求として、ID トークンを添えずに送ります。",
+    "第 5 条 4 項の iOS アプリに関する段落において、端末から Supabase へ直接要求する処理に、一時リストの作成・表示・変更・削除と、投票数および投票した人のニックネームの表示を加えます。",
+    "第 6 条に、次の 4 項を加えます。",
+    "本人が一時リストを作成してリンクを共有すると、リンクを開いた人に、一時リストの名前、期限、入れた店、出典が URL である場合のその URL へのリンク(ページの題名またはホスト名で表示)、一時リストのメモ、店ごとの投票数、およびその店に投票した人のニックネームが表示されます。運営者は、作成の前に、表示される内容を示し、本人の作成の操作によって、この表示への同意を得ます。投票する人には、投票の前に、ニックネームと投票した店が、リンクを開いた人と一時リストを作成した利用者に表示されることを示します。状態、保存した店のメモ、ユーザー名は表示しません。ログインした人が一時リストの店をまとめて自分の保存した店に追加すると、店と、出典が URL の場合はその URL と題名が、その人の記録になります。この記録は、一時リストを削除しても残ります。リンクをメッセージアプリなどに貼り付けると、そのアプリの事業者が、リンク先のページから一時リストの名前を読み取って表示することがあります。",
+    "第 7 条 4 項 3 号の最後に、次の文を加えます。",
+    "ログインしていない人の情報(一時リストのページを含む公開ページの閲覧と、一時リストへの投票に伴う情報)は、アカウントに結び付けず、運営者が特定の個人を識別しない情報として取り扱います。",
+    "第 9 条 3 項の最後に、次の文を加えます。",
+    "一時リストは、推測が困難な値を含むリンクを知る人だけが、期限内に限り、第 6 条 4 項の内容を閲覧し、投票できるようにしています。一時リストのページは、検索結果に掲載されないよう求める設定にしています。",
+    "第 10 条 2 項 2 号の最後に、次の文を加えます。",
+    "ログインしていない人の投票の記録については、運営者が本人を確認できないため、一時リストのページで投票したときと同じニックネームを入力して取り消してください(3 項 5 号)。",
+    "第 10 条 3 項における、窓口への請求なしで行える操作に、一時リストの削除および一時リストへの投票の取り消し(一時リストのページで、投票したときと同じニックネームを入力して行います)を加えます。",
+    "第 12 条 2 項における、既に本サービスを利用している利用者の情報の取り扱いを変える変更の手続きを、効力発生の 3 日以上前に掲示する方法から、その利用者の同意を得て、同意の時から適用する方法に改めます。",
+    "hareMa(以下「本サービス」)の運営者は、利用者の情報を次のとおり取り扱います。本ポリシーは利用規約の一部です。利用規約は https://harema.app/terms です。ログインでは、Apple・Google・Firebase と通信します。本ポリシーは、この通信や、公開ページ(一時リストのページを含みます)の閲覧および一時リストへの投票に伴う情報にも適用します。本ポリシーは、harema.app の web と、スマートフォンのアプリの両方に適用します。web とアプリで取り扱いが異なるところは、「web では」「iOS アプリでは」と書きます。"
   ],
   "articles": [
     {
@@ -769,6 +848,18 @@ export const privacy: LegalDocument = {
                   "sentences": [
                     "どのリストにどの保存した店を入れたかの対応と、入れた日時です。"
                   ]
+                },
+                {
+                  "label": "一時リスト",
+                  "sentences": [
+                    "リンクで他の人と共有するために本人が作成する一時リストの、一時リストごとの識別子、アカウントの識別子、名前(15 文字まで)、リンクに用いる値、期限、および作成日時です。"
+                  ]
+                },
+                {
+                  "label": "一時リストに入れた店",
+                  "sentences": [
+                    "どの一時リストにどの保存した店を入れたかの対応と並び順、および一時リストのメモ(任意入力で 500 文字まで)です。一時リストのメモは、保存した店のメモとは別に保存します。"
+                  ]
                 }
               ]
             }
@@ -862,6 +953,47 @@ export const privacy: LegalDocument = {
               ]
             }
           ]
+        },
+        {
+          "heading": "(7) 一時リストへの投票の記録",
+          "sentences": [],
+          "items": [],
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "sentences": [
+                "一時リストのリンクを開いた人(ログインしていない人を含みます)が店に投票すると、次の情報を保存します。この記録は、アカウントおよび IP アドレスには結び付けません。運営者は、ニックネームから投票した人を特定しません。"
+              ]
+            },
+            {
+              "kind": "list",
+              "items": [
+                {
+                  "label": "ニックネーム",
+                  "sentences": [
+                    "投票する人が入力した 1〜15 文字の名前です。"
+                  ]
+                },
+                {
+                  "label": "投票した店",
+                  "sentences": [
+                    "どの一時リストのどの店への投票かを示す情報です。"
+                  ]
+                },
+                {
+                  "sentences": [
+                    "投票した日時。"
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "sentences": [
+                "ニックネームと投票した店は、その一時リストのリンクを開いた人と、一時リストを作成した利用者に表示します。ニックネームは本人確認に使用しないため、同じニックネームを入力した人は、その投票先を変更し、または取り消すことができます。"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -887,7 +1019,7 @@ export const privacy: LegalDocument = {
         {
           "no": 2,
           "sentences": [
-            "本人に保存した店の記録を表示すること"
+            "本人に保存した店の記録を表示すること、および本人が作成した一時リストを、リンクを開いた人に表示し、その人の投票を受け付けて集計し、投票した人のニックネームを表示すること"
           ],
           "items": [],
           "blocks": []
@@ -950,7 +1082,7 @@ export const privacy: LegalDocument = {
         },
         {
           "sentences": [
-            "本サービスは、広告配信・行動ターゲティングのために個人情報を利用せず、そのためのツールも組み込んでいません。アクセス解析は、web の公開ページ(トップ・利用規約・本ポリシーなど、ログインせずに見られるページ)に限り、閲覧の状況を知るための部品(Google アナリティクス)を組み込みます(第 5 条 8 項)。ログインの後の画面と iOS アプリには組み込まず、利用者のアカウントや保存した店に結びつけて操作を解析しません。iOS アプリに組み込む Google の地図とログインの部品(Google Maps SDK for iOS・Google Sign-In for iOS)が、Google の定める目的で集める情報は、第 5 条 1 項と 3 項に記載します。法令上の例外を除き、必要な同意なく上記の目的を超えて利用しません。"
+            "本サービスは、広告配信・行動ターゲティングのために個人情報を利用せず、そのためのツールも組み込んでいません。アクセス解析は、一時リストのページを除く web の公開ページ(トップ・利用規約・本ポリシーなど、ログインせずに見られるページ)に限り、閲覧の状況を知るための部品(Google アナリティクス)を組み込みます(第 5 条 8 項)。ログインの後の画面と iOS アプリには組み込まず、利用者のアカウントや保存した店に結びつけて操作を解析しません。iOS アプリに組み込む Google の地図とログインの部品(Google Maps SDK for iOS・Google Sign-In for iOS)が、Google の定める目的で集める情報は、第 5 条 1 項と 3 項に記載します。法令上の例外を除き、必要な同意なく上記の目的を超えて利用しません。"
           ],
           "items": [],
           "blocks": []
@@ -964,7 +1096,7 @@ export const privacy: LegalDocument = {
         {
           "no": 1,
           "sentences": [
-            "第 1 条の情報は、原則としてアカウントが存在する間保存します。本人が変更・削除した情報と、7 項の一時記録、9 項の記録は除きます。長期間ログインしないことを理由とする自動削除は行っていません。"
+            "第 1 条の情報は、原則としてアカウントが存在する間保存します。本人が変更・削除した情報と、7 項の一時記録、9 項の記録、10 項の一時リスト、一時リストに入れた店、およびそれらへの投票の記録は除きます。長期間ログインしないことを理由とする自動削除は行っていません。"
           ],
           "items": [],
           "blocks": []
@@ -980,7 +1112,7 @@ export const privacy: LegalDocument = {
         {
           "no": 3,
           "sentences": [
-            "退会すると、運営者は、アカウントと、それに紐づくプロフィール・同意記録・保存した店・リスト・リストに入れた店・第 1 条(5)の一時記録・ログアウトの記録をデータベースから速やかに削除し、Firebase のアカウントも削除します。退会の手続は、ログインに使った Apple または Google のアカウントでの再認証を経て行い、Apple のアカウントの場合は、本サービスが Apple のトークンの取り消しも行います。削除は取り消せず、利用者の求めに応じて復元できません。外国にある第三者への提供についての法令が求める第三者提供記録は、これらとは別に、法令に定める期間保存します。運営者は、この記録の体制(要件を満たす代替の記録による場合を含みます)を整えてから、対象となる提供を開始します。"
+            "退会すると、運営者は、アカウントと、それに紐づくプロフィール・同意記録・保存した店・リスト・リストに入れた店・一時リスト・一時リストに入れた店・それらへの投票の記録・第 1 条(5)の一時記録・ログアウトの記録をデータベースから速やかに削除し、Firebase のアカウントも削除します。退会の手続は、ログインに使った Apple または Google のアカウントでの再認証を経て行い、Apple のアカウントの場合は、本サービスが Apple のトークンの取り消しも行います。削除は取り消せず、利用者の求めに応じて復元できません。外国にある第三者への提供についての法令が求める第三者提供記録は、これらとは別に、法令に定める期間保存します。運営者は、この記録の体制(要件を満たす代替の記録による場合を含みます)を整えてから、対象となる提供を開始します。"
           ],
           "items": [],
           "blocks": []
@@ -1049,6 +1181,43 @@ export const privacy: LegalDocument = {
               "no": 3,
               "sentences": [
                 "ログアウトの記録は、退会するまで残し、退会のときに削除します。"
+              ],
+              "blocks": []
+            }
+          ],
+          "blocks": []
+        },
+        {
+          "no": 10,
+          "sentences": [
+            "一時リスト、一時リストに入れた店、およびそれらへの投票の記録は、次のとおり保存し、削除します。"
+          ],
+          "items": [
+            {
+              "no": 1,
+              "sentences": [
+                "一時リストは、作成した利用者が設定した期限まで保存します。期限は、作成日時から 1〜90 日の範囲で設定でき、設定しない場合は 30 日とします。作成後も、同じ範囲内で変更できます。期限を過ぎると、リンクは開けなくなり、一時リストを削除します。"
+              ],
+              "blocks": []
+            },
+            {
+              "no": 2,
+              "sentences": [
+                "作成した利用者が一時リストを削除した場合は、その時点で削除します。退会の場合は 3 項のとおりです。"
+              ],
+              "blocks": []
+            },
+            {
+              "no": 3,
+              "sentences": [
+                "一時リストを削除した場合は、その一時リストに入れた店とそのメモ、および投票の記録も削除します。保存した店は削除しません。一時リストから店を外した場合は、その店への投票の記録も削除します。保存した店を削除した場合は、その店を一時リストから外し、その店への投票の記録も削除します。"
+              ],
+              "blocks": []
+            },
+            {
+              "no": 4,
+              "sentences": [
+                "投票を取り消すと、その投票の記録を削除します。投票先を変更すると、記録を変更後の店に書き換えます。"
               ],
               "blocks": []
             }
@@ -1155,6 +1324,12 @@ export const privacy: LegalDocument = {
             {
               "kind": "paragraph",
               "sentences": [
+                "web の一時リストのページでは、店ごとに Google の埋め込み地図(Maps Embed API)を表示します。リンクを開いた人のブラウザから Google へ、地図表示のリクエスト、店の識別子、参照元としての本サービスのドメイン(harema.app)が送られます。Google は、このリクエストも前段のとおり記録します。"
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "sentences": [
                 "iOS アプリでは、地図の表示に Google Maps SDK for iOS を使い、端末から Google へ、地図表示のリクエストが送られます。検索文字列、地図の表示範囲、選択・表示する店の識別子は、端末から Google へ直接ではなく、本サービスのサーバーを通して送ります(次項)。Google は、この SDK に添えた Apple への申告(プライバシーマニフェスト)で、この SDK が、端末の識別子、クラッシュ・性能・操作の記録、その他の情報を、機能の提供と分析のために収集すると示しています。これらは Google が受け取るもので、運営者は受け取りません。地図の画面では、位置情報の許可を iOS の許可の画面で求めます。許可を得て取得した現在地(緯度経度)を、そのまま本サービスのサーバーへ送ることはありません。ただし iOS アプリでは、検索の候補を近くの場所に寄せるために、地図の表示範囲を本サービスのサーバーに送ります(現在地へ地図を移した直後は、この範囲の中心が現在地になります)。本サービスのサーバーは、これを Google へ渡すだけで、保存しません。"
               ]
             }
@@ -1193,14 +1368,14 @@ export const privacy: LegalDocument = {
         {
           "no": 4,
           "sentences": [
-            "データの保存と認証の確認(Supabase) —— web では、本サービスのサーバーは、第 1 条の情報の保存・読み出し・削除のため、データベースを運営する Supabase へ要求を送ります。要求には、誰の要求かを確認するため、ログインの ID トークンを添えます。ID トークンに含まれる情報は、第 1 条(6)のとおりです。"
+            "データの保存と認証の確認(Supabase) —— web では、本サービスのサーバーは、第 1 条の情報の保存・読み出し・削除のため、データベースを運営する Supabase へ要求を送ります。要求には、誰の要求かを確認するため、ログインの ID トークンを添えます。ID トークンに含まれる情報は、第 1 条(6)のとおりです。一時リストのページでの読み出しと投票の要求は、ログインしていない人の要求として、ID トークンを添えずに送ります。"
           ],
           "items": [],
           "blocks": [
             {
               "kind": "paragraph",
               "sentences": [
-                "iOS アプリでは、保存した店の一覧の表示・編集・削除、ユーザー名の登録と変更、ログインの有効性の確認とログアウトの記録、退会と登録の中止の処理を、端末から Supabase へ直接求めます。要求には ID トークンを添え、データベースの行単位のアクセス制御(第 9 条 3 項)で、本人の記録だけを扱います。この要求では、端末の IP アドレスなどの通信の情報が Supabase に伝わります。新しい店の保存と出典の題名取得は、本サービスのサーバーを通します。"
+                "iOS アプリでは、保存した店の一覧の表示・編集・削除、一時リストの作成・表示・変更・削除と、投票数および投票した人のニックネームの表示、ユーザー名の登録と変更、ログインの有効性の確認とログアウトの記録、退会と登録の中止の処理を、端末から Supabase へ直接求めます。要求には ID トークンを添え、データベースの行単位のアクセス制御(第 9 条 3 項)で、本人の記録だけを扱います。この要求では、端末の IP アドレスなどの通信の情報が Supabase に伝わります。新しい店の保存と出典の題名取得は、本サービスのサーバーを通します。"
               ]
             }
           ]
@@ -1232,7 +1407,7 @@ export const privacy: LegalDocument = {
         {
           "no": 8,
           "sentences": [
-            "公開ページのアクセス解析(Google アナリティクス) —— web の公開ページには、Google のアクセス解析のサービス Google アナリティクスの部品(タグ)を組み込みます。部品は、利用者のブラウザから Google へ、表示しているページの URL とその前に見ていたページの URL、ページの題名、ブラウザ・OS・画面の情報、言語、おおよその地域、日時、ページを見ていた時間やスクロールなどの操作の情報と、Cookie に置く識別子を送ります。運営者の目的は、公開ページを見た人の数・来た経路・見ていた時間を、利用者ごとに分けない集計として知り、本サービスの案内を改善することです。運営者が見るのは Google が作る集計だけです。ログインの後の画面では、この部品を動かさず、店の識別子を含む URL を送りません。Google での取り扱いは、Google のプライバシーポリシー(https://policies.google.com/privacy)と、Google のサービスを使うサイトやアプリから得た情報の使い方の説明(https://policies.google.com/technologies/partner-sites)に従います。送信を止めたい場合は、Google が提供する Google アナリティクス オプトアウト アドオンを使うか、ブラウザの設定で Cookie を拒むことができます。"
+            "公開ページのアクセス解析(Google アナリティクス) —— web の公開ページ(一時リストのページを除きます)には、Google のアクセス解析のサービス Google アナリティクスの部品(タグ)を組み込みます。部品は、利用者のブラウザから Google へ、表示しているページの URL とその前に見ていたページの URL、ページの題名、ブラウザ・OS・画面の情報、言語、おおよその地域、日時、ページを見ていた時間やスクロールなどの操作の情報と、Cookie に置く識別子を送ります。運営者の目的は、公開ページを見た人の数・来た経路・見ていた時間を、利用者ごとに分けない集計として知り、本サービスの案内を改善することです。運営者が見るのは Google が作る集計だけです。ログインの後の画面では、この部品を動かさず、店の識別子を含む URL を送りません。Google での取り扱いは、Google のプライバシーポリシー(https://policies.google.com/privacy)と、Google のサービスを使うサイトやアプリから得た情報の使い方の説明(https://policies.google.com/technologies/partner-sites)に従います。送信を止めたい場合は、Google が提供する Google アナリティクス オプトアウト アドオンを使うか、ブラウザの設定で Cookie を拒むことができます。"
           ],
           "items": [],
           "blocks": []
@@ -1292,6 +1467,14 @@ export const privacy: LegalDocument = {
           "no": 3,
           "sentences": [
             "国内での業務委託に必要な提供は、法律上の第三者提供に当たらない場合があります。外国にある事業者への委託は、この例外だけでは扱わず、次条 4 項に基づいて扱います。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 4,
+          "sentences": [
+            "本人が一時リストを作成してリンクを共有すると、リンクを開いた人に、一時リストの名前、期限、入れた店、出典が URL である場合のその URL へのリンク(ページの題名またはホスト名で表示)、一時リストのメモ、店ごとの投票数、およびその店に投票した人のニックネームが表示されます。運営者は、作成の前に、表示される内容を示し、本人の作成の操作によって、この表示への同意を得ます。投票する人には、投票の前に、ニックネームと投票した店が、リンクを開いた人と一時リストを作成した利用者に表示されることを示します。状態、保存した店のメモ、ユーザー名は表示しません。ログインした人が一時リストの店をまとめて自分の保存した店に追加すると、店と、出典が URL の場合はその URL と題名が、その人の記録になります。この記録は、一時リストを削除しても残ります。リンクをメッセージアプリなどに貼り付けると、そのアプリの事業者が、リンク先のページから一時リストの名前を読み取って表示することがあります。"
           ],
           "items": [],
           "blocks": []
@@ -1381,7 +1564,7 @@ export const privacy: LegalDocument = {
             {
               "no": 3,
               "sentences": [
-                "提供への同意 —— サーバーが日本にあっても、外国の事業者が個人データを扱う場合があります。本サービスは、これらを外国にある第三者への提供として扱います。運営者は、この提供を行う前に、次号以下の情報(外国の名称、当該外国の制度、提供先が講ずる措置)を示したうえで、本人の同意を得ます。この同意は、利用規約への同意とは別に取得します。同意が成立する前は、ログインの処理を含め、これらの提供を伴う処理を行いません。"
+                "提供への同意 —— サーバーが日本にあっても、外国の事業者が個人データを扱う場合があります。本サービスは、これらを外国にある第三者への提供として扱います。運営者は、この提供を行う前に、次号以下の情報(外国の名称、当該外国の制度、提供先が講ずる措置)を示したうえで、本人の同意を得ます。この同意は、利用規約への同意とは別に取得します。同意が成立する前は、ログインの処理を含め、これらの提供を伴う処理を行いません。ログインしていない人の情報(一時リストのページを含む公開ページの閲覧と、一時リストへの投票に伴う情報)は、アカウントに結び付けず、運営者が特定の個人を識別しない情報として取り扱います。"
               ],
               "blocks": []
             },
@@ -1490,7 +1673,7 @@ export const privacy: LegalDocument = {
         {
           "no": 3,
           "sentences": [
-            "hareMa は広告・行動ターゲティング用の Cookie を使いません。アクセス解析用の Cookie は、web の公開ページに限り、第 5 条 8 項の Google アナリティクスの Cookie を使います。ログインの後の画面と iOS アプリでは使いません。"
+            "hareMa は広告・行動ターゲティング用の Cookie を使いません。アクセス解析用の Cookie は、web の公開ページ(一時リストのページを除きます)に限り、第 5 条 8 項の Google アナリティクスの Cookie を使います。ログインの後の画面と iOS アプリでは使いません。一時リストのページでは、本サービスは新たに Cookie を設定しません。ただし、ログインしている人がこのページを開いたときは、ほかのページと同じく、1 項のログインのセッションの Cookie を更新することがあります。"
           ],
           "items": [],
           "blocks": []
@@ -1551,7 +1734,7 @@ export const privacy: LegalDocument = {
         {
           "no": 3,
           "sentences": [
-            "データベースに行単位のアクセス制御を設け、利用者ごとのデータを他の利用者が読み書きできないようにします。"
+            "データベースに行単位のアクセス制御を設け、利用者ごとのデータを他の利用者が読み書きできないようにします。一時リストは、推測が困難な値を含むリンクを知る人だけが、期限内に限り、第 6 条 4 項の内容を閲覧し、投票できるようにしています。一時リストのページは、検索結果に掲載されないよう求める設定にしています。"
           ],
           "items": [],
           "blocks": []
@@ -1634,7 +1817,7 @@ export const privacy: LegalDocument = {
             {
               "no": 2,
               "sentences": [
-                "本人確認 —— 原則として、請求者がログインに使っているアカウントの本人であることを、運営者が指定する文字列へユーザー名を一時的に変更していただく方法で確認します。退会後やログインできない場合、代理人からの請求の場合は、請求に必要な範囲の別の確認方法を案内します。"
+                "本人確認 —— 原則として、請求者がログインに使っているアカウントの本人であることを、運営者が指定する文字列へユーザー名を一時的に変更していただく方法で確認します。退会後やログインできない場合、代理人からの請求の場合は、請求に必要な範囲の別の確認方法を案内します。ログインしていない人の投票の記録については、運営者が本人を確認できないため、一時リストのページで投票したときと同じニックネームを入力して取り消してください(3 項 5 号)。"
               ],
               "blocks": []
             },
@@ -1679,6 +1862,20 @@ export const privacy: LegalDocument = {
               "no": 3,
               "sentences": [
                 "退会(第 3 条に記載したアカウント・登録情報の削除)"
+              ],
+              "blocks": []
+            },
+            {
+              "no": 4,
+              "sentences": [
+                "一時リストの削除"
+              ],
+              "blocks": []
+            },
+            {
+              "no": 5,
+              "sentences": [
+                "一時リストへの投票の取り消し(一時リストのページで、投票したときと同じニックネームを入力して行います)"
               ],
               "blocks": []
             }
@@ -1732,7 +1929,7 @@ export const privacy: LegalDocument = {
         {
           "no": 2,
           "sentences": [
-            "変更するときは、変更の旨と変更後の内容を本サービス上へ掲示します。既に本サービスを利用している利用者の情報の取り扱いを変える変更(取得する情報の追加、送信先や委託先の追加、利用目的の変更など)は、効力発生日も示し、効力発生の 3 日以上前に掲示します。誤記の訂正、説明の明確化、新しいアプリでの取り扱いの書き足しなど、既に本サービスを利用している利用者の情報の取り扱いを変えない変更は、掲示した時点で効力を生じ、掲示に変更した日を示します。"
+            "変更するときは、変更の旨と変更後の内容を本サービス上へ掲示します。既に本サービスを利用している利用者の情報の取り扱いを変える変更(取得する情報の追加、送信先や委託先の追加、利用目的の変更など)は、その利用者の同意を得て、同意の時から適用します。同意を得るまでは、その利用者には変更前の取り扱いを継続します。誤記の訂正、説明の明確化、新しいアプリでの取り扱いの書き足しなど、既に本サービスを利用している利用者の情報の取り扱いを変えない変更は、掲示した時点で効力を生じ、掲示に変更した日を示します。"
           ],
           "items": [],
           "blocks": []
@@ -1790,9 +1987,21 @@ export const privacy: LegalDocument = {
 // English reference translations (docs/legal/en). The Japanese version prevails.
 export const termsEn: LegalDocument = {
   "title": "Terms of Use",
-  "revisedOn": "2026.11.05",
+  "revisedOn": "2026.12.15",
   "preamble": [
-    "This is an English translation for reference. The Japanese version is the official version, and if there is any inconsistency between the two, the Japanese version prevails."
+    "This is an English translation for reference. The Japanese version is the official version, and if there is any inconsistency between the two, the Japanese version prevails.",
+    "Notice of revision (2026.12.15)",
+    "On 2026.12.15, Articles 3, 6 and 14 of these Terms were revised as follows. This revision is so that users can create a temporary list from their saved places, share it with other people by link, and receive votes, and so that the procedure for changing these Terms is revised. The revised Terms apply to users who agree to them, from the time they agree. We also ask for your consent when you create a temporary list.",
+    "In Article 3, paragraph 2, the provision that the Operator does not carry out processing that involves providing personal data to a third party in a foreign country before the consent is given is made a provision on users’ personal data.",
+    "In Article 6, paragraph 1, temporary lists under paragraph 5 are excluded from the provision that there is no feature to publish or share with other users.",
+    "The following paragraph 5 is added to Article 6.",
+    "Users can create a temporary list from their saved places and share its link with other people. A user can have up to 2 temporary lists at a time. Up to 20 places can be put in one temporary list. Temporary lists are handled as follows.",
+    "1. Anyone who knows the link can see, without logging in, the temporary list’s name and expiry, the places in it, their sources (if the source is a URL, a link to that URL, shown with the page title or the host name), the temporary list’s notes, the number of votes for each place, and the nicknames of those who voted for that place. Statuses, the notes on saved places, and usernames are not shown.",
+    "2. Anyone who knows the link can, without logging in, enter a nickname and vote for one place in each temporary list. Entering the same nickname lets them change or cancel that vote. Up to 100 people, counted by nickname, can vote in one temporary list. Even after this limit is reached, those who have already voted can change or cancel their vote. A logged-in user can add the places in a temporary list to their own saved places all at once. For places whose source is a URL, the URL and its title are copied as well. The temporary list’s notes are not copied.",
+    "3. Users should choose who they share the link with. People who receive the link may share it with others. Do not put in a temporary list’s name or notes, or in a nickname used for voting, any information you would not want others to see, or any content that infringes the rights of a third party.",
+    "4. The user who created a temporary list can add places to it and remove places from it after creation, and can delete it at any time. The expiry is set by the user who created it, within 1 to 90 days from the date and time of creation, and can be changed after creation. After the expiry, the link can no longer be opened and the temporary list is deleted. A temporary list is also deleted when the user who created it deletes their account.",
+    "5. The number of votes is a count of the actions of people who opened the link, and is not an evaluation by the Operator. Because nicknames are not used to verify identity, the accuracy of the number of votes is not guaranteed.",
+    "The procedure for changing these Terms in Article 14 is revised. A change that alters the rights and obligations of, or the handling of information about, users who already use the Service applies to each such user from the time that user gives individual consent, and only a change that alters neither takes effect without consent, when the notice is posted. Accordingly, the provision that the notice is posted at least 3 days before the effective date, and the 2 items on the cases in which a change can be made without consent, are deleted."
   ],
   "articles": [
     {
@@ -1909,7 +2118,7 @@ export const termsEn: LegalDocument = {
         {
           "no": 2,
           "sentences": [
-            "Before the consent in the preceding paragraph is given, the Operator does not carry out any processing that involves providing personal data to a third party located in a foreign country, including login processing."
+            "Before the consent in the preceding paragraph is given, the Operator does not carry out any processing that involves providing users’ personal data to a third party located in a foreign country, including login processing."
           ],
           "items": [],
           "blocks": []
@@ -2045,7 +2254,7 @@ export const termsEn: LegalDocument = {
         {
           "no": 1,
           "sentences": [
-            "Saved places, statuses, notes, and sources are records for the user alone. There is no feature to publish or share them with other users. Usernames are also not shown to other users, and duplicates are allowed."
+            "Saved places, statuses, notes, and sources are records for the user alone. Except for temporary lists under paragraph 5, there is no feature to publish or share them with other users. Usernames are also not shown to other users, and duplicates are allowed."
           ],
           "items": [],
           "blocks": []
@@ -2072,6 +2281,50 @@ export const termsEn: LegalDocument = {
             "“Deletion” of an account or Registered Information in these Terms means deletion from the live data used by the Service. The handling of data in contractors’ backups is as set out in Article 3, paragraph 8 of the Privacy Policy."
           ],
           "items": [],
+          "blocks": []
+        },
+        {
+          "no": 5,
+          "sentences": [
+            "Users can create a temporary list from their saved places and share its link with other people. A user can have up to 2 temporary lists at a time. Up to 20 places can be put in one temporary list. Temporary lists are handled as follows."
+          ],
+          "items": [
+            {
+              "no": 1,
+              "sentences": [
+                "Anyone who knows the link can see, without logging in, the temporary list’s name and expiry, the places in it, their sources (if the source is a URL, a link to that URL, shown with the page title or the host name), the temporary list’s notes, the number of votes for each place, and the nicknames of those who voted for that place. Statuses, the notes on saved places, and usernames are not shown."
+              ],
+              "blocks": []
+            },
+            {
+              "no": 2,
+              "sentences": [
+                "Anyone who knows the link can, without logging in, enter a nickname and vote for one place in each temporary list. Entering the same nickname lets them change or cancel that vote. Up to 100 people, counted by nickname, can vote in one temporary list. Even after this limit is reached, those who have already voted can change or cancel their vote. A logged-in user can add the places in a temporary list to their own saved places all at once. For places whose source is a URL, the URL and its title are copied as well. The temporary list’s notes are not copied."
+              ],
+              "blocks": []
+            },
+            {
+              "no": 3,
+              "sentences": [
+                "Users should choose who they share the link with. People who receive the link may share it with others. Do not put in a temporary list’s name or notes, or in a nickname used for voting, any information you would not want others to see, or any content that infringes the rights of a third party."
+              ],
+              "blocks": []
+            },
+            {
+              "no": 4,
+              "sentences": [
+                "The user who created a temporary list can add places to it and remove places from it after creation, and can delete it at any time. The expiry is set by the user who created it, within 1 to 90 days from the date and time of creation, and can be changed after creation. After the expiry, the link can no longer be opened and the temporary list is deleted. A temporary list is also deleted when the user who created it deletes their account."
+              ],
+              "blocks": []
+            },
+            {
+              "no": 5,
+              "sentences": [
+                "The number of votes is a count of the actions of people who opened the link, and is not an evaluation by the Operator. Because nicknames are not used to verify identity, the accuracy of the number of votes is not guaranteed."
+              ],
+              "blocks": []
+            }
+          ],
           "blocks": []
         }
       ]
@@ -2268,30 +2521,15 @@ export const termsEn: LegalDocument = {
         {
           "no": 1,
           "sentences": [
-            "The Operator may change these Terms without individual consent only in either of the following cases."
+            "The Operator may change these Terms without individual consent only for a change (paragraph 4) that alters neither the rights and obligations of, nor the handling of information about, users who already use the Service."
           ],
-          "items": [
-            {
-              "no": 1,
-              "sentences": [
-                "The change conforms to the general interests of users"
-              ],
-              "blocks": []
-            },
-            {
-              "no": 2,
-              "sentences": [
-                "The change is not contrary to the purpose of the agreement and is reasonable in light of the necessity of the change, the appropriateness of its content, the provisions of this Article, and other circumstances"
-              ],
-              "blocks": []
-            }
-          ],
+          "items": [],
           "blocks": []
         },
         {
           "no": 2,
           "sentences": [
-            "When making a change, the Operator posts a notice of the change and the content after the change on the Service. For a change that alters the rights and obligations of, or the handling of information about, users who already use the Service, the effective date is also stated, and the notice is posted at least 3 days before the effective date."
+            "When making a change, the Operator posts a notice of the change and the content after the change on the Service. A change that alters the rights and obligations of, or the handling of information about, users who already use the Service applies to each such user from the time that user gives individual consent. Until consent is given, the content before the change continues to apply to that user."
           ],
           "items": [],
           "blocks": []
@@ -2315,7 +2553,7 @@ export const termsEn: LegalDocument = {
         {
           "no": 5,
           "sentences": [
-            "For a change that does not meet the requirements in paragraph 1, the Operator will obtain users’ individual consent before it takes effect. These requirements and the necessary consent are never waived merely because a user has continued to use the Service."
+            "A user’s continued use of the Service alone is not regarded as consent under paragraph 2."
           ],
           "items": [],
           "blocks": []
@@ -2378,10 +2616,47 @@ export const termsEn: LegalDocument = {
 }
 export const privacyEn: LegalDocument = {
   "title": "Privacy Policy",
-  "revisedOn": "2026.11.29",
+  "revisedOn": "2026.12.15",
   "preamble": [
     "This is an English translation for reference. The Japanese version is the official version, and if there is any inconsistency between the two, the Japanese version prevails.",
-    "The Operator of hareMa (the “Service”) handles users’ information as follows. This Policy is part of the Terms of Use. See the Terms of Use (https://harema.app/en/terms). When users log in, the Service communicates with Apple, Google, and Firebase. This Policy also applies to this communication and to information that arises when public pages are viewed. This Policy applies to both the web version at harema.app and the smartphone app. Where handling differs between the web and the app, this Policy says “on the web” or “in the iOS app”."
+    "Notice of revision (2026.12.15)",
+    "On 2026.12.15, this Policy was revised as follows. This revision is so that users can create a temporary list from their saved places, share it with other people by link, and receive votes, and so that the procedure for changing this Policy is revised. Temporary lists and vote records have been added to the information stored, and their display and transmission, and their storage and deletion, have been described. The revised Policy applies to users who agree to it, from the time they agree. We also ask for your consent when you create a temporary list. For information about people who open a temporary list’s link and people who vote, it applies from the date of revision.",
+    "In the preamble, the information to which this Policy applies is stated to include information that arises when public pages (including temporary list pages) are viewed, and information that arises when votes are cast on temporary lists is added.",
+    "The following two items are added to Article 1 (4).",
+    "Temporary lists —— For each temporary list that a user creates to show to other people by link: an identifier for the temporary list, the account identifier, the name (up to 15 characters), the value used in the link, the expiry, and the creation date and time.",
+    "Places in temporary lists —— Which saved place has been added to which temporary list and in what order, and the temporary list’s note (optional; up to 500 characters). Temporary list notes are stored separately from the notes on saved places.",
+    "The following (7) is added to Article 1.",
+    "(7) Records of votes on temporary lists",
+    "When a person who opened a temporary list’s link (including a person who is not logged in) votes for a place, the following is stored. This record is not linked to an account or an IP address. The Operator does not identify voters from their nicknames.",
+    "Nickname —— A name of 1 to 15 characters entered by the person voting.",
+    "The place voted for —— Which place in which temporary list the vote is for.",
+    "The date and time of the vote.",
+    "Nicknames and the places voted for are shown to people who open that temporary list’s link and to the user who created the temporary list. Because nicknames are not used to verify identity, anyone who enters the same nickname can change or cancel that vote.",
+    "In the purposes of use in Article 2, item 2, showing a temporary list that the user created to people who open its link, accepting and counting their votes, and showing the nicknames of those who voted are added.",
+    "Temporary list pages are excluded from the public pages that include Google Analytics in Article 2, Article 5, paragraph 8, and Article 8, paragraph 3. In addition, to Article 8, paragraph 3 are added the statement that the Service does not set any new cookies on temporary list pages and the statement that it may renew a logged-in person’s login session cookie.",
+    "Temporary lists, places in temporary lists, and the records of votes for them are added to the information deleted upon account deletion in Article 3, paragraph 3. The temporary lists, places in temporary lists, and records of votes for them in paragraph 10 are added to the exceptions to the rule in Article 3, paragraph 1 that information is stored while the account exists.",
+    "The following paragraph 10 is added to Article 3.",
+    "Temporary lists and the records of votes for their places are stored and deleted as follows.",
+    "1. A temporary list is stored until the expiry set by the user who created it. The expiry is set within 1 to 90 days from the date and time of creation, and is 30 days if not set. It can be changed within the same range after creation. After the expiry, the link can no longer be opened and the temporary list is deleted.",
+    "2. When the user who created a temporary list deletes it, it is deleted at that time. Upon account deletion, paragraph 3 applies.",
+    "3. When a temporary list is deleted, the places in it, their notes, and the vote records are also deleted. Saved places are not deleted. When a place is removed from a temporary list, the vote records for that place are also deleted. When a saved place is deleted, that place is removed from the temporary list and the vote records for that place are also deleted.",
+    "4. When a vote is cancelled, its record is deleted. When a vote is changed, the record is updated to the new place.",
+    "The following paragraph is added to Article 5, paragraph 1.",
+    "On the web’s temporary list pages, an embedded Google map (Maps Embed API) is shown for each place. The browser of the person who opened the link sends to Google the request to show the map, the place identifier, and the Service’s domain (harema.app) as the referrer. Google also logs these requests as described in the preceding paragraph.",
+    "The following sentence is added at the end of the web paragraph of Article 5, paragraph 4.",
+    "When a temporary list is read and a vote is recorded on a temporary list page, the request is sent as a request from a person who is not logged in, without an ID token.",
+    "Creating, displaying, changing, and deleting temporary lists, and displaying their numbers of votes and the nicknames of those who voted, are added to the processing that the iOS app requests from the device directly to Supabase, in the iOS app paragraph of Article 5, paragraph 4.",
+    "The following paragraph 4 is added to Article 6.",
+    "When a user creates a temporary list and shares its link, the temporary list’s name and expiry, the places in it, their sources (if the source is a URL, a link to that URL, shown with the page title or the host name), the temporary list’s notes, the number of votes for each place, and the nicknames of those who voted for that place are shown to people who open the link. Before creation, the Operator shows what will be shown, and obtains the user’s consent to this display through the user’s action of creating it. Before voting, the Operator shows people who vote that their nickname and the place they voted for will be shown to people who open the link and to the user who created the temporary list. Statuses, the notes on saved places, and usernames are not shown. When a logged-in person adds the places in a temporary list to their own saved places all at once, the places, and for places whose source is a URL, that URL and its title, become that person’s records. These records remain even if the temporary list is deleted. When the link is pasted into a messaging app or similar, the business operating that app may read the temporary list’s name from the linked page and display it.",
+    "The following sentence is added at the end of Article 7, paragraph 4, item 3.",
+    "Information about people who are not logged in (information that comes with viewing public pages, including temporary list pages, and voting on temporary lists) is not linked to an account, and is handled as information from which the Operator does not identify a specific individual.",
+    "The following sentences are added at the end of Article 9, paragraph 3.",
+    "A temporary list can be read, and voted on, during its validity period only by people who know the hard-to-guess value in its link, and only for the content in Article 6, paragraph 4. Temporary list pages are set to ask search engines not to list them in search results.",
+    "The following sentence is added at the end of Article 10, paragraph 2, item 2.",
+    "For vote records of people who are not logged in, the Operator cannot verify the individual, so please cancel the vote on the temporary list page by entering the same nickname used when voting (paragraph 3, item 5).",
+    "Deleting a temporary list and canceling a vote on a temporary list (done on the temporary list page by entering the same nickname used when voting) are added to the operations that can be done without a request to the contact point in Article 10, paragraph 3.",
+    "The procedure in Article 12, paragraph 2 for changing the handling of information about users who already use the Service is revised from posting the notice at least 3 days before the effective date to applying the change to each such user from the time that user gives consent.",
+    "The Operator of hareMa (the “Service”) handles users’ information as follows. This Policy is part of the Terms of Use. See the Terms of Use (https://harema.app/en/terms). When users log in, the Service communicates with Apple, Google, and Firebase. This Policy also applies to this communication and to information that arises when public pages (including temporary list pages) are viewed and when votes are cast on temporary lists. This Policy applies to both the web version at harema.app and the smartphone app. Where handling differs between the web and the app, this Policy says “on the web” or “in the iOS app”."
   ],
   "articles": [
     {
@@ -2556,6 +2831,18 @@ export const privacyEn: LegalDocument = {
                   "sentences": [
                     "Which saved place has been added to which list, and the date and time it was added."
                   ]
+                },
+                {
+                  "label": "Temporary lists",
+                  "sentences": [
+                    "For each temporary list that a user creates to show to other people by link: an identifier for the temporary list, the account identifier, the name (up to 15 characters), the value used in the link, the expiry, and the creation date and time."
+                  ]
+                },
+                {
+                  "label": "Places in temporary lists",
+                  "sentences": [
+                    "Which saved place has been added to which temporary list and in what order, and the temporary list’s note (optional; up to 500 characters). Temporary list notes are stored separately from the notes on saved places."
+                  ]
                 }
               ]
             }
@@ -2649,6 +2936,47 @@ export const privacyEn: LegalDocument = {
               ]
             }
           ]
+        },
+        {
+          "heading": "(7) Records of votes on temporary lists",
+          "sentences": [],
+          "items": [],
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "sentences": [
+                "When a person who opened a temporary list’s link (including a person who is not logged in) votes for a place, the following is stored. This record is not linked to an account or an IP address. The Operator does not identify voters from their nicknames."
+              ]
+            },
+            {
+              "kind": "list",
+              "items": [
+                {
+                  "label": "Nickname",
+                  "sentences": [
+                    "A name of 1 to 15 characters entered by the person voting."
+                  ]
+                },
+                {
+                  "label": "The place voted for",
+                  "sentences": [
+                    "Which place in which temporary list the vote is for."
+                  ]
+                },
+                {
+                  "sentences": [
+                    "The date and time of the vote."
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "sentences": [
+                "Nicknames and the places voted for are shown to people who open that temporary list’s link and to the user who created the temporary list. Because nicknames are not used to verify identity, anyone who enters the same nickname can change or cancel that vote."
+              ]
+            }
+          ]
         }
       ]
     },
@@ -2674,7 +3002,7 @@ export const privacyEn: LegalDocument = {
         {
           "no": 2,
           "sentences": [
-            "Displaying the user’s own record of saved places"
+            "Displaying the user’s own record of saved places, and showing a temporary list that the user created to people who open its link, accepting and counting their votes, and showing the nicknames of those who voted"
           ],
           "items": [],
           "blocks": []
@@ -2737,7 +3065,7 @@ export const privacyEn: LegalDocument = {
         },
         {
           "sentences": [
-            "The Service does not use personal information for ad delivery or behavioral targeting, and does not include tools for that. For access analytics, a component for learning how pages are viewed (Google Analytics) is included only on the web’s public pages (pages that can be viewed without logging in, such as the top page, the Terms of Use, and this Policy) (Article 5, paragraph 8). It is not included on screens after login or in the iOS app, and operations are not analyzed in connection with users’ accounts or saved places. Information that the Google map and login components built into the iOS app (Google Maps SDK for iOS and Google Sign-In for iOS) collect for purposes set by Google is described in Article 5, paragraphs 1 and 3. Except for exceptions under laws and regulations, information is not used beyond the above purposes without the necessary consent."
+            "The Service does not use personal information for ad delivery or behavioral targeting, and does not include tools for that. For access analytics, a component for learning how pages are viewed (Google Analytics) is included only on the web’s public pages (pages that can be viewed without logging in, such as the top page, the Terms of Use, and this Policy, but excluding temporary list pages) (Article 5, paragraph 8). It is not included on screens after login or in the iOS app, and operations are not analyzed in connection with users’ accounts or saved places. Information that the Google map and login components built into the iOS app (Google Maps SDK for iOS and Google Sign-In for iOS) collect for purposes set by Google is described in Article 5, paragraphs 1 and 3. Except for exceptions under laws and regulations, information is not used beyond the above purposes without the necessary consent."
           ],
           "items": [],
           "blocks": []
@@ -2751,7 +3079,7 @@ export const privacyEn: LegalDocument = {
         {
           "no": 1,
           "sentences": [
-            "As a rule, the information in Article 1 is stored while the account exists. This excludes information that the individual has changed or deleted, the temporary record in paragraph 7, and the records in paragraph 9. No automatic deletion is carried out on the grounds of a long period without logging in."
+            "As a rule, the information in Article 1 is stored while the account exists. This excludes information that the individual has changed or deleted, the temporary record in paragraph 7, the records in paragraph 9, and the temporary lists and vote records in paragraph 10. No automatic deletion is carried out on the grounds of a long period without logging in."
           ],
           "items": [],
           "blocks": []
@@ -2767,7 +3095,7 @@ export const privacyEn: LegalDocument = {
         {
           "no": 3,
           "sentences": [
-            "When a user deletes their account, the Operator promptly deletes from the database the account and the profile, consent record, saved places, lists, places in lists, temporary record in Article 1 (5), and logout record linked to it, and also deletes the Firebase account. Account deletion is carried out after re-authentication with the Apple or Google account used to log in, and for an Apple account, the Service also revokes the Apple token. Deletion cannot be undone and cannot be restored at a user’s request. The third-party provision records that laws and regulations require for provision to third parties in foreign countries are kept separately from these, for the period set by law. The Operator will put in place the system for this record (including where it uses an alternative record that meets the requirements) before starting the provision concerned."
+            "When a user deletes their account, the Operator promptly deletes from the database the account and the profile, consent record, saved places, lists, places in lists, temporary lists, places in temporary lists and their vote records, temporary record in Article 1 (5), and logout record linked to it, and also deletes the Firebase account. Account deletion is carried out after re-authentication with the Apple or Google account used to log in, and for an Apple account, the Service also revokes the Apple token. Deletion cannot be undone and cannot be restored at a user’s request. The third-party provision records that laws and regulations require for provision to third parties in foreign countries are kept separately from these, for the period set by law. The Operator will put in place the system for this record (including where it uses an alternative record that meets the requirements) before starting the provision concerned."
           ],
           "items": [],
           "blocks": []
@@ -2836,6 +3164,43 @@ export const privacyEn: LegalDocument = {
               "no": 3,
               "sentences": [
                 "The logout record is kept until the account is deleted, and is deleted at that time."
+              ],
+              "blocks": []
+            }
+          ],
+          "blocks": []
+        },
+        {
+          "no": 10,
+          "sentences": [
+            "Temporary lists and the records of votes for their places are stored and deleted as follows."
+          ],
+          "items": [
+            {
+              "no": 1,
+              "sentences": [
+                "A temporary list is stored until the expiry set by the user who created it. The expiry is set within 1 to 90 days from the date and time of creation, and is 30 days if not set. It can be changed within the same range after creation. After the expiry, the link can no longer be opened and the temporary list is deleted."
+              ],
+              "blocks": []
+            },
+            {
+              "no": 2,
+              "sentences": [
+                "When the user who created a temporary list deletes it, it is deleted at that time. Upon account deletion, paragraph 3 applies."
+              ],
+              "blocks": []
+            },
+            {
+              "no": 3,
+              "sentences": [
+                "When a temporary list is deleted, the places in it, their notes, and the vote records are also deleted. Saved places are not deleted. When a place is removed from a temporary list, the vote records for that place are also deleted. When a saved place is deleted, that place is removed from the temporary list and the vote records for that place are also deleted."
+              ],
+              "blocks": []
+            },
+            {
+              "no": 4,
+              "sentences": [
+                "When a vote is cancelled, its record is deleted. When a vote is changed, the record is updated to the new place."
               ],
               "blocks": []
             }
@@ -2942,6 +3307,12 @@ export const privacyEn: LegalDocument = {
             {
               "kind": "paragraph",
               "sentences": [
+                "On the web’s temporary list pages, an embedded Google map (Maps Embed API) is shown for each place. The browser of the person who opened the link sends to Google the request to show the map, the place identifier, and the Service’s domain (harema.app) as the referrer. Google also logs these requests as described in the preceding paragraph."
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "sentences": [
                 "In the iOS app, the Google Maps SDK for iOS is used to display the map, and map display requests are sent from the device to Google. Search strings, the map’s display area, and the identifiers of places that are selected or displayed are sent through the Service’s server, not directly from the device to Google (next paragraph). In its declaration to Apple that accompanies this SDK (the privacy manifest), Google states that the SDK collects device identifiers, crash, performance, and interaction records, and other information for providing features and for analytics. Google receives these, and the Operator does not. On the map screen, permission for location is requested through iOS’s permission screen. The current location (latitude and longitude) obtained with permission is not sent as it is to the Service’s server. However, in the iOS app, the map’s display area is sent to the Service’s server to bias search suggestions toward nearby places (right after the map is moved to the current location, the center of this area is the current location). The Service’s server only passes this to Google and does not store it."
               ]
             }
@@ -2980,14 +3351,14 @@ export const privacyEn: LegalDocument = {
         {
           "no": 4,
           "sentences": [
-            "Data storage and authentication checks (Supabase) —— On the web, the Service’s server sends requests to Supabase, which operates the database, to store, read, and delete the information in Article 1. The login ID token is attached to the requests to confirm whose request it is. The information contained in the ID token is as set out in Article 1 (6)."
+            "Data storage and authentication checks (Supabase) —— On the web, the Service’s server sends requests to Supabase, which operates the database, to store, read, and delete the information in Article 1. The login ID token is attached to the requests to confirm whose request it is. The information contained in the ID token is as set out in Article 1 (6). When a temporary list is read and a vote is recorded on a temporary list page, the request is sent as a request from a person who is not logged in, without an ID token."
           ],
           "items": [],
           "blocks": [
             {
               "kind": "paragraph",
               "sentences": [
-                "In the iOS app, displaying, editing, and deleting the list of saved places, registering and changing the username, checking the validity of the login and recording logout, and the processing of account deletion and cancellation of registration are requested from the device directly to Supabase. The ID token is attached to the requests, and only the individual’s own records are handled, through the database’s row-level access control (Article 9, paragraph 3). In these requests, communication information such as the device’s IP address reaches Supabase. Saving a new place and fetching a source title go through the Service’s server."
+                "In the iOS app, displaying, editing, and deleting the list of saved places, creating, displaying, changing, and deleting temporary lists and displaying their numbers of votes and the nicknames of those who voted, registering and changing the username, checking the validity of the login and recording logout, and the processing of account deletion and cancellation of registration are requested from the device directly to Supabase. The ID token is attached to the requests, and only the individual’s own records are handled, through the database’s row-level access control (Article 9, paragraph 3). In these requests, communication information such as the device’s IP address reaches Supabase. Saving a new place and fetching a source title go through the Service’s server."
               ]
             }
           ]
@@ -3019,7 +3390,7 @@ export const privacyEn: LegalDocument = {
         {
           "no": 8,
           "sentences": [
-            "Access analytics for public pages (Google Analytics) —— The web’s public pages include a component (tag) of Google Analytics, Google’s access analytics service. The component sends from the user’s browser to Google the URL of the page being displayed and of the page viewed before it, the page title, browser, OS, and screen information, the language, the approximate region, the date and time, information about operations such as time spent on the page and scrolling, and an identifier placed in a cookie. The Operator’s purpose is to learn, as aggregates that are not separated by user, how many people viewed the public pages, how they arrived, and how long they viewed, in order to improve the Service’s guidance. The Operator sees only the aggregates that Google produces. This component is not run on screens after login, and URLs that contain a place identifier are not sent. Handling at Google follows Google’s Privacy Policy (https://policies.google.com/privacy) and Google’s explanation of how it uses information from sites or apps that use its services (https://policies.google.com/technologies/partner-sites). To stop this transmission, users can use the Google Analytics Opt-out Browser Add-on provided by Google, or refuse cookies in the browser settings."
+            "Access analytics for public pages (Google Analytics) —— The web’s public pages (excluding temporary list pages) include a component (tag) of Google Analytics, Google’s access analytics service. The component sends from the user’s browser to Google the URL of the page being displayed and of the page viewed before it, the page title, browser, OS, and screen information, the language, the approximate region, the date and time, information about operations such as time spent on the page and scrolling, and an identifier placed in a cookie. The Operator’s purpose is to learn, as aggregates that are not separated by user, how many people viewed the public pages, how they arrived, and how long they viewed, in order to improve the Service’s guidance. The Operator sees only the aggregates that Google produces. This component is not run on screens after login, and URLs that contain a place identifier are not sent. Handling at Google follows Google’s Privacy Policy (https://policies.google.com/privacy) and Google’s explanation of how it uses information from sites or apps that use its services (https://policies.google.com/technologies/partner-sites). To stop this transmission, users can use the Google Analytics Opt-out Browser Add-on provided by Google, or refuse cookies in the browser settings."
           ],
           "items": [],
           "blocks": []
@@ -3079,6 +3450,14 @@ export const privacyEn: LegalDocument = {
           "no": 3,
           "sentences": [
             "Provision that is necessary for outsourcing within Japan may not constitute third-party provision under the law. Entrustment to a business located in a foreign country is not handled under this exception alone, but under paragraph 4 of the next Article."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 4,
+          "sentences": [
+            "When a user creates a temporary list and shares its link, the temporary list’s name and expiry, the places in it, their sources (if the source is a URL, a link to that URL, shown with the page title or the host name), the temporary list’s notes, the number of votes for each place, and the nicknames of those who voted for that place are shown to people who open the link. Before creation, the Operator shows what will be shown, and obtains the user’s consent to this display through the user’s action of creating it. Before voting, the Operator shows people who vote that their nickname and the place they voted for will be shown to people who open the link and to the user who created the temporary list. Statuses, the notes on saved places, and usernames are not shown. When a logged-in person adds the places in a temporary list to their own saved places all at once, the places, and for places whose source is a URL, that URL and its title, become that person’s records. These records remain even if the temporary list is deleted. When the link is pasted into a messaging app or similar, the business operating that app may read the temporary list’s name from the linked page and display it."
           ],
           "items": [],
           "blocks": []
@@ -3168,7 +3547,7 @@ export const privacyEn: LegalDocument = {
             {
               "no": 3,
               "sentences": [
-                "Consent to provision —— Even if the servers are in Japan, businesses in foreign countries may handle personal data. The Service treats these as provision to third parties in foreign countries. Before making this provision, the Operator will present the information in the following items (the name of the foreign country, that country’s system, and the measures the recipient takes) and obtain the individual’s consent. This consent is obtained separately from agreement to the Terms of Use. Until the consent is given, the Operator does not carry out any processing that involves these provisions, including login processing."
+                "Consent to provision —— Even if the servers are in Japan, businesses in foreign countries may handle personal data. The Service treats these as provision to third parties in foreign countries. Before making this provision, the Operator will present the information in the following items (the name of the foreign country, that country’s system, and the measures the recipient takes) and obtain the individual’s consent. This consent is obtained separately from agreement to the Terms of Use. Until the consent is given, the Operator does not carry out any processing that involves these provisions, including login processing. Information about people who are not logged in (information that comes with viewing public pages, including temporary list pages, and voting on temporary lists) is not linked to an account, and is handled as information from which the Operator does not identify a specific individual."
               ],
               "blocks": []
             },
@@ -3277,7 +3656,7 @@ export const privacyEn: LegalDocument = {
         {
           "no": 3,
           "sentences": [
-            "hareMa does not use cookies for advertising or behavioral targeting. As a cookie for access analytics, it uses the Google Analytics cookie in Article 5, paragraph 8, only on the web’s public pages. It is not used on screens after login or in the iOS app."
+            "hareMa does not use cookies for advertising or behavioral targeting. As a cookie for access analytics, it uses the Google Analytics cookie in Article 5, paragraph 8, only on the web’s public pages (excluding temporary list pages). It is not used on screens after login or in the iOS app. On temporary list pages, the Service does not set any new cookies. However, when a logged-in person opens such a page, the Service may renew the login session cookie in paragraph 1, as on other pages."
           ],
           "items": [],
           "blocks": []
@@ -3338,7 +3717,7 @@ export const privacyEn: LegalDocument = {
         {
           "no": 3,
           "sentences": [
-            "Row-level access control is set up in the database so that other users cannot read or write each user’s data."
+            "Row-level access control is set up in the database so that other users cannot read or write each user’s data. A temporary list can be read, and voted on, during its validity period only by people who know the hard-to-guess value in its link, and only for the content in Article 6, paragraph 4. Temporary list pages are set to ask search engines not to list them in search results."
           ],
           "items": [],
           "blocks": []
@@ -3421,7 +3800,7 @@ export const privacyEn: LegalDocument = {
             {
               "no": 2,
               "sentences": [
-                "Identity verification —— As a rule, the Operator verifies that the requester is the holder of the account used to log in, by having the requester temporarily change their username to a string the Operator specifies. After account deletion, or where the requester cannot log in, or for a request from an agent, the Operator will explain another method of verification, to the extent necessary for the request."
+                "Identity verification —— As a rule, the Operator verifies that the requester is the holder of the account used to log in, by having the requester temporarily change their username to a string the Operator specifies. After account deletion, or where the requester cannot log in, or for a request from an agent, the Operator will explain another method of verification, to the extent necessary for the request. For vote records of people who are not logged in, the Operator cannot verify the individual, so please cancel the vote on the temporary list page by entering the same nickname used when voting (paragraph 3, item 5)."
               ],
               "blocks": []
             },
@@ -3466,6 +3845,20 @@ export const privacyEn: LegalDocument = {
               "no": 3,
               "sentences": [
                 "Account deletion (deletion of the account and registered information described in Article 3)"
+              ],
+              "blocks": []
+            },
+            {
+              "no": 4,
+              "sentences": [
+                "Deleting temporary lists"
+              ],
+              "blocks": []
+            },
+            {
+              "no": 5,
+              "sentences": [
+                "Canceling a vote on a temporary list (on the temporary list page, by entering the same nickname used to vote)"
               ],
               "blocks": []
             }
@@ -3519,7 +3912,7 @@ export const privacyEn: LegalDocument = {
         {
           "no": 2,
           "sentences": [
-            "When making a change, the Operator posts a notice of the change and the content after the change on the Service. For a change that alters the handling of information about users who already use the Service (such as adding information obtained, adding recipients or contractors, or changing purposes of use), the effective date is also stated, and the notice is posted at least 3 days before the effective date. A change that does not alter the handling of information about users who already use the Service, such as correcting typographical errors, clarifying explanations, or adding a description of handling in a new app, takes effect when the notice is posted, and the notice shows the date of the change."
+            "When making a change, the Operator posts a notice of the change and the content after the change on the Service. A change that alters the handling of information about users who already use the Service (such as adding information obtained, adding recipients or contractors, or changing purposes of use) applies to each such user from the time that user gives consent. Until consent is given, the handling before the change continues for that user. A change that does not alter the handling of information about users who already use the Service, such as correcting typographical errors, clarifying explanations, or adding a description of handling in a new app, takes effect when the notice is posted, and the notice shows the date of the change."
           ],
           "items": [],
           "blocks": []
@@ -3575,19 +3968,1305 @@ export const privacyEn: LegalDocument = {
   ]
 }
 // Bodies shown while the notice of revision is posted (docs/legal/posting). Switched to the bodies above at the effective time by legal-switch.ts.
+export const termsPosting: LegalDocument = {
+  "title": "利用規約",
+  "revisedOn": "2026.12.15",
+  "preamble": [
+    "改定のお知らせ(2026.12.15)",
+    "2026.12.15 に、本規約の第 3 条、第 6 条および第 14 条を次のとおり改定しました。本改定は、保存した店から一時リストを作成し、リンクを通じて他の人と共有して投票を受けられるようにするとともに、本規約の変更の手続きを改めるためのものです。改定後の本規約は、同意いただいた利用者に対し、同意の時点から適用します。一時リストを作成する際にも、同意をお願いします。",
+    "第 3 条 2 項における、同意前に外国にある第三者への提供を伴う処理を行わない旨の規定を、利用者の個人データに関する規定とします。",
+    "第 6 条 1 項における、他の利用者へ公開・共有する機能はない旨の規定から、5 項の一時リストを除きます。",
+    "第 6 条に、次の 5 項を加えます。",
+    "利用者は、保存した店から一時リストを作成し、そのリンクを他の人と共有できます。同時に作成できる一時リストは 2 個までです。1 つの一時リストに入れられる店は 20 店までです。一時リストは、次のとおりとします。",
+    "1. リンクを知る人は、ログインしなくても、一時リストの名前、期限、入れた店、出典が URL である場合のその URL へのリンク(ページの題名またはホスト名で表示)、一時リストのメモ、店ごとの投票数、およびその店に投票した人のニックネームを閲覧できます。状態、保存した店のメモ、およびユーザー名は表示しません。",
+    "2. リンクを知る人は、ログインしなくても、ニックネームを入力して、一時リストごとに 1 つの店に投票できます。同じニックネームを入力することで、その投票先を変更し、または取り消すことができます。1 つの一時リストに投票できるのは、ニックネームごとに数えて 100 人までです。上限に達した後も、投票済みの人は投票先を変更し、または取り消すことができます。ログインした利用者は、一時リストの店を、まとめて自分の保存した店に追加できます。このとき、出典が URL の店は、その URL と題名も引き継がれます。一時リストのメモは引き継がれません。",
+    "3. リンクを共有する相手は、利用者が選んでください。リンクを受け取った人が、さらに別の人へ共有することもあります。一時リストの名前、一時リストのメモ、および投票時のニックネームには、他の人に知られたくない情報や、第三者の権利を侵害する内容を入力しないでください。",
+    "4. 一時リストを作成した利用者は、作成後も一時リストに店を入れたり外したりでき、一時リストをいつでも削除できます。期限は、作成日時から 1〜90 日の範囲で作成した利用者が設定でき、作成後も変更できます。期限を過ぎると、リンクは開けなくなり、一時リストは削除されます。作成した利用者が退会したときも、一時リストは削除されます。",
+    "5. 投票数は、リンクを開いた人の操作を集計したものであり、運営者による評価ではありません。ニックネームによる本人確認を行わないため、投票数の正確性は保証しません。",
+    "第 14 条の変更の手続きを改め、既に本サービスを利用している利用者の権利義務または情報の取り扱いを変える変更は、その利用者の個別の同意を得て同意の時から適用し、これらを変えない変更に限り、同意を得ずに掲示した時点で効力を生じるものとします。あわせて、効力発生の 3 日以上前に掲示する定めおよび同意を得ずに変更できる場合の 2 つの号を削除します。"
+  ],
+  "articles": [
+    {
+      "no": 1,
+      "heading": "適用",
+      "paragraphs": [
+        {
+          "no": 1,
+          "sentences": [
+            "本規約は、hareMa(以下「本サービス」といいます)の利用条件と、利用者・運営者の権利義務を定めます。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 2,
+          "sentences": [
+            "プライバシーポリシー(https://harema.app/privacy)は、本規約の一部を構成します。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 3,
+          "sentences": [
+            "利用者が、本規約とプライバシーポリシーの内容を確認したうえで同意の操作を行った時点で、利用契約が成立します。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 4,
+          "sentences": [
+            "本サービス上の案内や注意書きによって、本規約に定める利用者の権利を制限したり、義務を追加したりする場合は、第 14 条の手続に基づいて行います。"
+          ],
+          "items": [],
+          "blocks": []
+        }
+      ]
+    },
+    {
+      "no": 2,
+      "heading": "定義",
+      "paragraphs": [
+        {
+          "sentences": [
+            "本規約では、次の意味で用語を使います。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 1,
+          "sentences": [
+            "「本サービス」：harema.app の web と、スマートフォン向けのアプリで提供するサービス「hareMa」。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 2,
+          "sentences": [
+            "「利用者」：本規約に同意して本サービスを利用する個人。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 3,
+          "sentences": [
+            "「アカウント」：Apple または Google のアカウントでの認証を経て本サービスを利用するための資格。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 4,
+          "sentences": [
+            "「登録情報」：ユーザー名、保存した店とその状態、メモ、出典など、利用者が入力・保存する情報。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 5,
+          "sentences": [
+            "「外部サービス」：地図・場所情報、認証、ホスティングなど、本サービスの提供に用いる第三者のサービス。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 6,
+          "sentences": [
+            "「運営者」：本サービスを提供する者。本サービス上では「hareMa 運営者」と表示します。氏名と住所は掲示していませんが、第 15 条 2 項の窓口へお求めいただければ、遅滞なく回答します。"
+          ],
+          "items": [],
+          "blocks": []
+        }
+      ]
+    },
+    {
+      "no": 3,
+      "heading": "アカウント",
+      "paragraphs": [
+        {
+          "no": 1,
+          "sentences": [
+            "店の保存などの機能には登録が必要です。登録は、本規約およびプライバシーポリシーへの同意、第 13 条 2 項の同意、Apple または Google のアカウントでのログイン、ユーザー名の登録によって完了します。パスワードは使いません。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 2,
+          "sentences": [
+            "運営者は、前項の同意が成立する前に、ログインの処理を含め、外国にある第三者への利用者の個人データの提供を伴う処理を行いません。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 3,
+          "sentences": [
+            "アカウントと、ログインに使う Apple または Google のアカウントは、利用者が適切に管理してください。ログインに使うアカウントを利用できなくなると、本サービスのアカウントを利用できなくなることがあります。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 4,
+          "sentences": [
+            "アカウントを第三者に利用させること、および譲渡・貸与することを禁止します。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 5,
+          "sentences": [
+            "登録の手続が完了しないまま作成から 24 時間を過ぎたアカウントは、自動的に削除します。登録の途中で中止した場合も、その時点で削除します。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 6,
+          "sentences": [
+            "ユーザー名は本サービス上でいつでも変更できます。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 7,
+          "sentences": [
+            "利用できるのは 13 歳以上の方です。13 歳未満の方は利用できません。18 歳未満の方は、親権者その他の法定代理人の同意をあらかじめ得てください。本サービスには、年齢や法定代理人の同意を確認するしくみはありません。"
+          ],
+          "items": [],
+          "blocks": []
+        }
+      ]
+    },
+    {
+      "no": 4,
+      "heading": "利用料金",
+      "paragraphs": [
+        {
+          "sentences": [
+            "本サービスは無料です。通信機器・通信回線とその費用は、利用者が用意・負担してください。将来、有料の機能を設ける場合は、事前に本規約を改定し、対象と条件を明示します。"
+          ],
+          "items": [],
+          "blocks": []
+        }
+      ]
+    },
+    {
+      "no": 5,
+      "heading": "禁止事項",
+      "paragraphs": [
+        {
+          "sentences": [
+            "次の行為を禁止します。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 1,
+          "sentences": [
+            "法令・公序良俗に反する行為、犯罪に関連する行為"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 2,
+          "sentences": [
+            "運営者や第三者の権利・利益を侵害する行為、他人になりすます行為"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 3,
+          "sentences": [
+            "不正アクセス、その試み、運営を妨げる行為、サーバーやネットワークに過度の負荷をかける行為"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 4,
+          "sentences": [
+            "自動化された手段で大量に利用する行為(運営者が明示的に許諾した場合を除きます)"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 5,
+          "sentences": [
+            "第三者の個人情報を、その人の同意なく記録する行為"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 6,
+          "sentences": [
+            "本サービスで利用する外部サービスの規約に違反する行為"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 7,
+          "sentences": [
+            "その他、前各号に準じ、本サービスの安全な提供や第三者の権利を損なう行為"
+          ],
+          "items": [],
+          "blocks": []
+        }
+      ]
+    },
+    {
+      "no": 6,
+      "heading": "登録情報の取り扱い",
+      "paragraphs": [
+        {
+          "no": 1,
+          "sentences": [
+            "保存した店・状態・メモ・出典は、利用者本人のための記録です。5 項の一時リストを除き、他の利用者へ公開・共有する機能はありません。ユーザー名も他の利用者に表示せず、重複を許容します。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 2,
+          "sentences": [
+            "利用者が作成したメモなどの権利は、その利用者その他の正当な権利者に帰属します。運営者と委託先は、サービスの提供や保守など、プライバシーポリシー(https://harema.app/privacy)に記載した目的に必要な範囲で情報を取り扱います。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 3,
+          "sentences": [
+            "登録情報を書き出す(エクスポートする)機能はありません。必要な内容は手元に控えてください。削除されたアカウントや登録情報を、利用者の求めに応じて復元することはできません。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 4,
+          "sentences": [
+            "本規約でいうアカウント・登録情報の「削除」は、本サービスが使用する稼働中のデータからの削除を指します。委託先のバックアップ上の取り扱いは、プライバシーポリシー第 3 条 8 項に定めるとおりです。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 5,
+          "sentences": [
+            "利用者は、保存した店から一時リストを作成し、そのリンクを他の人と共有できます。同時に作成できる一時リストは 2 個までです。1 つの一時リストに入れられる店は 20 店までです。一時リストは、次のとおりとします。"
+          ],
+          "items": [
+            {
+              "no": 1,
+              "sentences": [
+                "リンクを知る人は、ログインしなくても、一時リストの名前、期限、入れた店、出典が URL である場合のその URL へのリンク(ページの題名またはホスト名で表示)、一時リストのメモ、店ごとの投票数、およびその店に投票した人のニックネームを閲覧できます。状態、保存した店のメモ、およびユーザー名は表示しません。"
+              ],
+              "blocks": []
+            },
+            {
+              "no": 2,
+              "sentences": [
+                "リンクを知る人は、ログインしなくても、ニックネームを入力して、一時リストごとに 1 つの店に投票できます。同じニックネームを入力することで、その投票先を変更し、または取り消すことができます。1 つの一時リストに投票できるのは、ニックネームごとに数えて 100 人までです。上限に達した後も、投票済みの人は投票先を変更し、または取り消すことができます。ログインした利用者は、一時リストの店を、まとめて自分の保存した店に追加できます。このとき、出典が URL の店は、その URL と題名も引き継がれます。一時リストのメモは引き継がれません。"
+              ],
+              "blocks": []
+            },
+            {
+              "no": 3,
+              "sentences": [
+                "リンクを共有する相手は、利用者が選んでください。リンクを受け取った人が、さらに別の人へ共有することもあります。一時リストの名前、一時リストのメモ、および投票時のニックネームには、他の人に知られたくない情報や、第三者の権利を侵害する内容を入力しないでください。"
+              ],
+              "blocks": []
+            },
+            {
+              "no": 4,
+              "sentences": [
+                "一時リストを作成した利用者は、作成後も一時リストに店を入れたり外したりでき、一時リストをいつでも削除できます。期限は、作成日時から 1〜90 日の範囲で作成した利用者が設定でき、作成後も変更できます。期限を過ぎると、リンクは開けなくなり、一時リストは削除されます。作成した利用者が退会したときも、一時リストは削除されます。"
+              ],
+              "blocks": []
+            },
+            {
+              "no": 5,
+              "sentences": [
+                "投票数は、リンクを開いた人の操作を集計したものであり、運営者による評価ではありません。ニックネームによる本人確認を行わないため、投票数の正確性は保証しません。"
+              ],
+              "blocks": []
+            }
+          ],
+          "blocks": []
+        }
+      ]
+    },
+    {
+      "no": 7,
+      "heading": "地図と店の情報",
+      "paragraphs": [
+        {
+          "no": 1,
+          "sentences": [
+            "本サービスは、地図と場所情報に Google Maps Platform を使用しています。これらの利用には、Google の利用規約(https://policies.google.com/terms)および Google マップ / Google Earth 追加利用規約(https://maps.google.com/help/terms_maps/)のその時点の内容が適用され、利用者はこれらに拘束されます。情報の取り扱いには Google のプライバシーポリシー(https://policies.google.com/privacy)が適用されます。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 2,
+          "sentences": [
+            "店名・住所・営業時間・電話番号・ウェブサイトなどは、Google から取得して表示します。表示のために端末のメモリに一時保持する場合があります。運営者は、その正確性・最新性・完全性を保証しません。訪問前に必要な情報を店へ確認してください。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 3,
+          "sentences": [
+            "本サービスは、店の評価・順位付け・推薦を行いません。「行きたい」「また行きたい」「もういい」は利用者個人の記録であり、運営者による評価ではありません。"
+          ],
+          "items": [],
+          "blocks": []
+        }
+      ]
+    },
+    {
+      "no": 8,
+      "heading": "サービスの変更・中断・終了",
+      "paragraphs": [
+        {
+          "no": 1,
+          "sentences": [
+            "運営者は、本サービスの内容を変更することがあります。利用条件の変更は第 14 条に基づいて行います。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 2,
+          "sentences": [
+            "保守、障害、外部サービスの停止など、やむを得ない事情がある場合は、事前の告知なく全部または一部を中断することがあります。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 3,
+          "sentences": [
+            "本サービスを終了する場合は、終了日の 30 日前までに、本サービス上の掲示で告知します。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 4,
+          "sentences": [
+            "終了日にアカウントと登録情報を削除します。エクスポート機能はありませんので、告知期間中に必要な内容を手元に控えてください。法令に基づく記録の保存については、プライバシーポリシー第 3 条に定めるとおりです。"
+          ],
+          "items": [],
+          "blocks": []
+        }
+      ]
+    },
+    {
+      "no": 9,
+      "heading": "利用制限・アカウント削除",
+      "paragraphs": [
+        {
+          "no": 1,
+          "sentences": [
+            "規約違反、不正利用、サービスの安全を損なう行為がある場合は、必要な範囲で利用を制限し、アカウントを削除することがあります。緊急の対応が必要な場合は、事前に通知できないことがあります。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 2,
+          "sentences": [
+            "アカウントの削除に伴い、登録情報も削除します。削除された情報を復元することはできません。法令に基づく記録の保存については、プライバシーポリシー第 3 条に定めるとおりです。"
+          ],
+          "items": [],
+          "blocks": []
+        }
+      ]
+    },
+    {
+      "no": 10,
+      "heading": "退会",
+      "paragraphs": [
+        {
+          "no": 1,
+          "sentences": [
+            "利用者は、地図画面の右上のメニューからいつでも退会できます。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 2,
+          "sentences": [
+            "退会すると、アカウントと登録情報を削除します。削除は取り消せず、復元できません。法令に基づく記録の保存と、退会の後も残す記録については、プライバシーポリシー第 3 条に定めるとおりです。"
+          ],
+          "items": [],
+          "blocks": []
+        }
+      ]
+    },
+    {
+      "no": 11,
+      "heading": "保証と責任の範囲",
+      "paragraphs": [
+        {
+          "no": 1,
+          "sentences": [
+            "運営者は、本サービスが特定の目的や期待に適合すること、中断やエラーなく利用できることを保証しません。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 2,
+          "sentences": [
+            "運営者の故意または重大な過失による場合を除き、本サービスに関して負う損害賠償は、現実に生じた通常の損害に限ります。特別な事情による損害については、その事情を予見し、または予見できた場合も責任を負いません。本項は、運営者またはその使用する者の重大な過失を除く過失による行為にのみ適用されます。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 3,
+          "sentences": [
+            "外部サービスの停止・変更・不具合による損害について、運営者が責任を負う場合も、前項を適用します。本条を含む本規約の定めは、消費者契約法その他の法令により制限できない責任や、利用者の権利を制限するものではありません。"
+          ],
+          "items": [],
+          "blocks": []
+        }
+      ]
+    },
+    {
+      "no": 12,
+      "heading": "知的財産権",
+      "paragraphs": [
+        {
+          "sentences": [
+            "本サービスのプログラム・デザイン・文章・名称・ロゴなどの権利は、運営者または正当な権利者に帰属します。本規約によって、それらの権利が利用者に移ることはありません。利用者の登録情報については第 6 条に定めるとおりです。"
+          ],
+          "items": [],
+          "blocks": []
+        }
+      ]
+    },
+    {
+      "no": 13,
+      "heading": "個人情報",
+      "paragraphs": [
+        {
+          "no": 1,
+          "sentences": [
+            "運営者は、プライバシーポリシー(https://harema.app/privacy)に従って個人情報を取り扱います。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 2,
+          "sentences": [
+            "運営者は、個人データの取り扱いを外国にある事業者へ委託します。運営者は、その提供を行う前に、提供先の所在する外国の名称、その国の個人情報の保護に関する制度、提供先が講ずる措置(措置に関する情報を提供できない場合は、その旨と理由)を同ポリシー第 7 条 4 項に示したうえで、本規約への同意とは別に、この提供についての同意を得ます。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 3,
+          "sentences": [
+            "前項の同意がない場合、運営者は、その提供を伴う機能を提供しません。"
+          ],
+          "items": [],
+          "blocks": []
+        }
+      ]
+    },
+    {
+      "no": 14,
+      "heading": "本規約の変更",
+      "paragraphs": [
+        {
+          "no": 1,
+          "sentences": [
+            "運営者は、既に本サービスを利用している利用者の権利義務および情報の取り扱いのいずれも変えない変更(第 4 項)に限り、個別の同意を得ずに本規約を変更できます。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 2,
+          "sentences": [
+            "変更するときは、変更の旨と変更後の内容を本サービス上へ掲示します。既に本サービスを利用している利用者の権利義務または情報の取り扱いを変える変更は、その利用者の個別の同意を得て、同意の時から適用します。同意を得るまでは、その利用者には変更前の内容を適用します。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 3,
+          "sentences": [
+            "重要な変更は、前項の掲示を、本サービスのトップページと本規約のページの冒頭に、変更の旨が分かる形で行います。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 4,
+          "sentences": [
+            "誤記の訂正、説明の明確化、新しいアプリでの提供の書き足しなど、既に本サービスを利用している利用者の権利義務と情報の取り扱いを変えない変更は、掲示した時点で効力を生じ、掲示に変更した日を示します。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 5,
+          "sentences": [
+            "利用者が本サービスを継続して利用したことのみをもって、第 2 項の同意があったものとはみなしません。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 6,
+          "sentences": [
+            "個人情報の取り扱いに関する変更は、プライバシーポリシー第 12 条に基づいて行います。"
+          ],
+          "items": [],
+          "blocks": []
+        }
+      ]
+    },
+    {
+      "no": 15,
+      "heading": "連絡・通知",
+      "paragraphs": [
+        {
+          "no": 1,
+          "sentences": [
+            "運営者からの連絡は、本サービス上の掲示で行います。ただし、第 2 項の窓口で受け付けた問い合わせや請求への回答は、その窓口のメールで行うことがあります。第 8 条・第 14 条に掲示の定めがある場合は、その定めに従います。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 2,
+          "sentences": [
+            "運営者への連絡は、メール(harema.app.support@gmail.com)で受け付けます。問い合わせフォームはありません。"
+          ],
+          "items": [],
+          "blocks": []
+        }
+      ]
+    },
+    {
+      "no": 16,
+      "heading": "準拠法・裁判管轄",
+      "paragraphs": [
+        {
+          "no": 1,
+          "sentences": [
+            "本規約には日本法を適用します。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 2,
+          "sentences": [
+            "本サービスまたは本規約に関する紛争は、東京地方裁判所を第一審の専属的合意管轄裁判所とします。ただし、法令によりこの合意が認められない場合は、その法令に従います。"
+          ],
+          "items": [],
+          "blocks": []
+        }
+      ]
+    }
+  ]
+}
+export const termsPostingEn: LegalDocument = {
+  "title": "Terms of Use",
+  "revisedOn": "2026.12.15",
+  "preamble": [
+    "This is an English translation for reference. The Japanese version is the official version, and if there is any inconsistency between the two, the Japanese version prevails.",
+    "Notice of revision (2026.12.15)",
+    "On 2026.12.15, Articles 3, 6 and 14 of these Terms were revised as follows. This revision is so that users can create a temporary list from their saved places, share it with other people by link, and receive votes, and so that the procedure for changing these Terms is revised. The revised Terms apply to users who agree to them, from the time they agree. We also ask for your consent when you create a temporary list.",
+    "In Article 3, paragraph 2, the provision that the Operator does not carry out processing that involves providing personal data to a third party in a foreign country before the consent is given is made a provision on users’ personal data.",
+    "In Article 6, paragraph 1, temporary lists under paragraph 5 are excluded from the provision that there is no feature to publish or share with other users.",
+    "The following paragraph 5 is added to Article 6.",
+    "Users can create a temporary list from their saved places and share its link with other people. A user can have up to 2 temporary lists at a time. Up to 20 places can be put in one temporary list. Temporary lists are handled as follows.",
+    "1. Anyone who knows the link can see, without logging in, the temporary list’s name and expiry, the places in it, their sources (if the source is a URL, a link to that URL, shown with the page title or the host name), the temporary list’s notes, the number of votes for each place, and the nicknames of those who voted for that place. Statuses, the notes on saved places, and usernames are not shown.",
+    "2. Anyone who knows the link can, without logging in, enter a nickname and vote for one place in each temporary list. Entering the same nickname lets them change or cancel that vote. Up to 100 people, counted by nickname, can vote in one temporary list. Even after this limit is reached, those who have already voted can change or cancel their vote. A logged-in user can add the places in a temporary list to their own saved places all at once. For places whose source is a URL, the URL and its title are copied as well. The temporary list’s notes are not copied.",
+    "3. Users should choose who they share the link with. People who receive the link may share it with others. Do not put in a temporary list’s name or notes, or in a nickname used for voting, any information you would not want others to see, or any content that infringes the rights of a third party.",
+    "4. The user who created a temporary list can add places to it and remove places from it after creation, and can delete it at any time. The expiry is set by the user who created it, within 1 to 90 days from the date and time of creation, and can be changed after creation. After the expiry, the link can no longer be opened and the temporary list is deleted. A temporary list is also deleted when the user who created it deletes their account.",
+    "5. The number of votes is a count of the actions of people who opened the link, and is not an evaluation by the Operator. Because nicknames are not used to verify identity, the accuracy of the number of votes is not guaranteed.",
+    "The procedure for changing these Terms in Article 14 is revised. A change that alters the rights and obligations of, or the handling of information about, users who already use the Service applies to each such user from the time that user gives individual consent, and only a change that alters neither takes effect without consent, when the notice is posted. Accordingly, the provision that the notice is posted at least 3 days before the effective date, and the 2 items on the cases in which a change can be made without consent, are deleted."
+  ],
+  "articles": [
+    {
+      "no": 1,
+      "heading": "Application",
+      "paragraphs": [
+        {
+          "no": 1,
+          "sentences": [
+            "These Terms set out the conditions of use of hareMa (the “Service”) and the rights and obligations of users and the Operator."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 2,
+          "sentences": [
+            "The Privacy Policy (https://harema.app/en/privacy) forms part of these Terms."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 3,
+          "sentences": [
+            "The user agreement is formed at the point when a user, having reviewed the contents of these Terms and the Privacy Policy, performs the operation to agree."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 4,
+          "sentences": [
+            "If a notice or caution on the Service restricts the rights of users stated in these Terms, or adds obligations, it is made under the procedure in Article 14."
+          ],
+          "items": [],
+          "blocks": []
+        }
+      ]
+    },
+    {
+      "no": 2,
+      "heading": "Definitions",
+      "paragraphs": [
+        {
+          "sentences": [
+            "In these Terms, the following terms have the meanings below."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 1,
+          "sentences": [
+            "“The Service”: The service “hareMa” provided on the web at harema.app and in the smartphone app."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 2,
+          "sentences": [
+            "“Users”: Individuals who agree to these Terms and use the Service."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 3,
+          "sentences": [
+            "“Account”: The eligibility to use the Service, obtained through authentication with an Apple or Google account."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 4,
+          "sentences": [
+            "“Registered Information”: Information that users enter or save, such as the username, saved places and their statuses, notes, and sources."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 5,
+          "sentences": [
+            "“External Services”: Third-party services used to provide the Service, such as maps and place information, authentication, and hosting."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 6,
+          "sentences": [
+            "“The Operator”: The person who provides the Service. The Operator is shown on the Service as “hareMa Operator”. The Operator’s name and address are not posted, but the Operator will answer without delay if they are requested through the contact point in Article 15, paragraph 2."
+          ],
+          "items": [],
+          "blocks": []
+        }
+      ]
+    },
+    {
+      "no": 3,
+      "heading": "Accounts",
+      "paragraphs": [
+        {
+          "no": 1,
+          "sentences": [
+            "Registration is required for features such as saving places. Registration is completed by agreeing to these Terms and the Privacy Policy, giving the consent in Article 13, paragraph 2, logging in with an Apple or Google account, and registering a username. Passwords are not used."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 2,
+          "sentences": [
+            "Before the consent in the preceding paragraph is given, the Operator does not carry out any processing that involves providing users’ personal data to a third party located in a foreign country, including login processing."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 3,
+          "sentences": [
+            "Users should manage their account, and the Apple or Google account they use to log in, appropriately. If the account used to log in becomes unavailable, a user may no longer be able to use their account on the Service."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 4,
+          "sentences": [
+            "Letting a third party use an account, and transferring or lending an account, are prohibited."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 5,
+          "sentences": [
+            "An account whose registration procedure has not been completed more than 24 hours after its creation is deleted automatically. If registration is canceled partway, the account is deleted at that point as well."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 6,
+          "sentences": [
+            "Users can change their username on the Service at any time."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 7,
+          "sentences": [
+            "The Service may be used only by people aged 13 or older. People under 13 may not use it. People under 18 should obtain in advance the consent of a person with parental authority or another legal representative. The Service has no mechanism to verify age or the consent of a legal representative."
+          ],
+          "items": [],
+          "blocks": []
+        }
+      ]
+    },
+    {
+      "no": 4,
+      "heading": "Fees",
+      "paragraphs": [
+        {
+          "sentences": [
+            "The Service is free of charge. Users should prepare, and bear the cost of, their communication devices and lines. If paid features are introduced in the future, these Terms will be revised in advance and the scope and conditions will be stated clearly."
+          ],
+          "items": [],
+          "blocks": []
+        }
+      ]
+    },
+    {
+      "no": 5,
+      "heading": "Prohibited Acts",
+      "paragraphs": [
+        {
+          "sentences": [
+            "The following acts are prohibited."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 1,
+          "sentences": [
+            "Acts that violate laws or public order and morals, and acts related to crime"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 2,
+          "sentences": [
+            "Acts that infringe the rights or interests of the Operator or third parties, and acts of impersonating others"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 3,
+          "sentences": [
+            "Unauthorized access, attempts at it, acts that interfere with operations, and acts that place excessive load on servers or networks"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 4,
+          "sentences": [
+            "Heavy use by automated means (except where the Operator has expressly permitted it)"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 5,
+          "sentences": [
+            "Recording a third party’s personal information without that person’s consent"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 6,
+          "sentences": [
+            "Acts that violate the terms of the External Services used by the Service"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 7,
+          "sentences": [
+            "Other acts that, on a par with the preceding items, impair the safe provision of the Service or the rights of third parties"
+          ],
+          "items": [],
+          "blocks": []
+        }
+      ]
+    },
+    {
+      "no": 6,
+      "heading": "Handling of Registered Information",
+      "paragraphs": [
+        {
+          "no": 1,
+          "sentences": [
+            "Saved places, statuses, notes, and sources are records for the user alone. Except for temporary lists under paragraph 5, there is no feature to publish or share them with other users. Usernames are also not shown to other users, and duplicates are allowed."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 2,
+          "sentences": [
+            "Rights in notes and other content created by users belong to that user or another rightful holder. The Operator and its contractors handle information only to the extent necessary for the purposes stated in the Privacy Policy (https://harema.app/en/privacy), such as providing and maintaining the Service."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 3,
+          "sentences": [
+            "There is no feature to export Registered Information. Users should keep a copy of what they need. Deleted accounts and Registered Information cannot be restored at a user’s request."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 4,
+          "sentences": [
+            "“Deletion” of an account or Registered Information in these Terms means deletion from the live data used by the Service. The handling of data in contractors’ backups is as set out in Article 3, paragraph 8 of the Privacy Policy."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 5,
+          "sentences": [
+            "Users can create a temporary list from their saved places and share its link with other people. A user can have up to 2 temporary lists at a time. Up to 20 places can be put in one temporary list. Temporary lists are handled as follows."
+          ],
+          "items": [
+            {
+              "no": 1,
+              "sentences": [
+                "Anyone who knows the link can see, without logging in, the temporary list’s name and expiry, the places in it, their sources (if the source is a URL, a link to that URL, shown with the page title or the host name), the temporary list’s notes, the number of votes for each place, and the nicknames of those who voted for that place. Statuses, the notes on saved places, and usernames are not shown."
+              ],
+              "blocks": []
+            },
+            {
+              "no": 2,
+              "sentences": [
+                "Anyone who knows the link can, without logging in, enter a nickname and vote for one place in each temporary list. Entering the same nickname lets them change or cancel that vote. Up to 100 people, counted by nickname, can vote in one temporary list. Even after this limit is reached, those who have already voted can change or cancel their vote. A logged-in user can add the places in a temporary list to their own saved places all at once. For places whose source is a URL, the URL and its title are copied as well. The temporary list’s notes are not copied."
+              ],
+              "blocks": []
+            },
+            {
+              "no": 3,
+              "sentences": [
+                "Users should choose who they share the link with. People who receive the link may share it with others. Do not put in a temporary list’s name or notes, or in a nickname used for voting, any information you would not want others to see, or any content that infringes the rights of a third party."
+              ],
+              "blocks": []
+            },
+            {
+              "no": 4,
+              "sentences": [
+                "The user who created a temporary list can add places to it and remove places from it after creation, and can delete it at any time. The expiry is set by the user who created it, within 1 to 90 days from the date and time of creation, and can be changed after creation. After the expiry, the link can no longer be opened and the temporary list is deleted. A temporary list is also deleted when the user who created it deletes their account."
+              ],
+              "blocks": []
+            },
+            {
+              "no": 5,
+              "sentences": [
+                "The number of votes is a count of the actions of people who opened the link, and is not an evaluation by the Operator. Because nicknames are not used to verify identity, the accuracy of the number of votes is not guaranteed."
+              ],
+              "blocks": []
+            }
+          ],
+          "blocks": []
+        }
+      ]
+    },
+    {
+      "no": 7,
+      "heading": "Maps and Place Information",
+      "paragraphs": [
+        {
+          "no": 1,
+          "sentences": [
+            "The Service uses Google Maps Platform for maps and place information. Use of these is subject to the then-current Google Terms of Service (https://policies.google.com/terms) and the Google Maps / Google Earth Additional Terms of Service (https://maps.google.com/help/terms_maps/), and users are bound by them. Google’s Privacy Policy (https://policies.google.com/privacy) applies to the handling of information."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 2,
+          "sentences": [
+            "Place names, addresses, business hours, phone numbers, websites, and similar information are obtained from Google and displayed. They may be held temporarily in the device’s memory for display. The Operator does not guarantee their accuracy, currency, or completeness. Users should confirm any necessary information with the place before visiting."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 3,
+          "sentences": [
+            "The Service does not rate, rank, or recommend places. “Want to go”, “Would go back”, and “Not for me” are each user’s personal records and are not ratings by the Operator."
+          ],
+          "items": [],
+          "blocks": []
+        }
+      ]
+    },
+    {
+      "no": 8,
+      "heading": "Changes to, Suspension of, and Termination of the Service",
+      "paragraphs": [
+        {
+          "no": 1,
+          "sentences": [
+            "The Operator may change the content of the Service. Changes to the conditions of use are made under Article 14."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 2,
+          "sentences": [
+            "In unavoidable circumstances such as maintenance, failures, or suspension of External Services, the Service may be suspended in whole or in part without prior notice."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 3,
+          "sentences": [
+            "If the Service is to be terminated, this will be announced by posting a notice on the Service at least 30 days before the termination date."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 4,
+          "sentences": [
+            "Accounts and Registered Information will be deleted on the termination date. Because there is no export feature, users should keep a copy of what they need during the notice period. The retention of records under laws and regulations is as set out in Article 3 of the Privacy Policy."
+          ],
+          "items": [],
+          "blocks": []
+        }
+      ]
+    },
+    {
+      "no": 9,
+      "heading": "Restriction of Use and Deletion of Accounts",
+      "paragraphs": [
+        {
+          "no": 1,
+          "sentences": [
+            "If there is a violation of these Terms, unauthorized use, or conduct that impairs the safety of the Service, the Operator may restrict use and delete accounts to the extent necessary. In cases that require urgent action, notice may not be possible in advance."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 2,
+          "sentences": [
+            "When an account is deleted, its Registered Information is also deleted. Deleted information cannot be restored. The retention of records under laws and regulations is as set out in Article 3 of the Privacy Policy."
+          ],
+          "items": [],
+          "blocks": []
+        }
+      ]
+    },
+    {
+      "no": 10,
+      "heading": "Account Deletion",
+      "paragraphs": [
+        {
+          "no": 1,
+          "sentences": [
+            "Users can delete their account at any time from the menu at the top right of the map screen."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 2,
+          "sentences": [
+            "When an account is deleted, the account and its Registered Information are deleted. Deletion cannot be undone and cannot be restored. The retention of records under laws and regulations, and the records that remain after account deletion, are as set out in Article 3 of the Privacy Policy."
+          ],
+          "items": [],
+          "blocks": []
+        }
+      ]
+    },
+    {
+      "no": 11,
+      "heading": "Warranties and Limits of Liability",
+      "paragraphs": [
+        {
+          "no": 1,
+          "sentences": [
+            "The Operator does not guarantee that the Service is suited to any particular purpose or expectation, or that it can be used without interruption or errors."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 2,
+          "sentences": [
+            "Except where the cause is the Operator’s intentional act or gross negligence, the damages the Operator owes in connection with the Service are limited to ordinary damages actually incurred. The Operator is not liable for damages arising from special circumstances, even if it foresaw or could have foreseen those circumstances. This paragraph applies only to acts caused by negligence, excluding gross negligence, of the Operator or persons it uses."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 3,
+          "sentences": [
+            "Even where the Operator is liable for damages caused by the suspension, change, or malfunction of External Services, the preceding paragraph applies. The provisions of these Terms, including this Article, do not limit liability that cannot be limited under the Consumer Contract Act or other laws and regulations, or the rights of users."
+          ],
+          "items": [],
+          "blocks": []
+        }
+      ]
+    },
+    {
+      "no": 12,
+      "heading": "Intellectual Property Rights",
+      "paragraphs": [
+        {
+          "sentences": [
+            "Rights in the Service’s programs, design, text, names, logos, and so on belong to the Operator or the rightful holders. These Terms do not transfer any of those rights to users. Users’ Registered Information is as set out in Article 6."
+          ],
+          "items": [],
+          "blocks": []
+        }
+      ]
+    },
+    {
+      "no": 13,
+      "heading": "Personal Information",
+      "paragraphs": [
+        {
+          "no": 1,
+          "sentences": [
+            "The Operator handles personal information in accordance with the Privacy Policy (https://harema.app/en/privacy)."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 2,
+          "sentences": [
+            "The Operator entrusts the handling of personal data to businesses located in foreign countries. Before making that provision, the Operator will set out in Article 7, paragraph 4 of the same Policy the name of the foreign country where the recipient is located, that country’s system for the protection of personal information, and the measures the recipient takes (if information about the measures cannot be provided, that fact and the reason), and will then obtain consent to this provision, separately from agreement to these Terms."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 3,
+          "sentences": [
+            "If the consent in the preceding paragraph is not given, the Operator does not provide the features that involve that provision."
+          ],
+          "items": [],
+          "blocks": []
+        }
+      ]
+    },
+    {
+      "no": 14,
+      "heading": "Changes to These Terms",
+      "paragraphs": [
+        {
+          "no": 1,
+          "sentences": [
+            "The Operator may change these Terms without individual consent only for a change (paragraph 4) that alters neither the rights and obligations of, nor the handling of information about, users who already use the Service."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 2,
+          "sentences": [
+            "When making a change, the Operator posts a notice of the change and the content after the change on the Service. A change that alters the rights and obligations of, or the handling of information about, users who already use the Service applies to each such user from the time that user gives individual consent. Until consent is given, the content before the change continues to apply to that user."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 3,
+          "sentences": [
+            "For an important change, the notice in the preceding paragraph is posted on the Service’s top page and at the top of the page of these Terms, in a form that shows a change has been made."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 4,
+          "sentences": [
+            "A change that does not alter the rights and obligations, or the handling of information, of users who already use the Service, such as correcting typographical errors, clarifying explanations, or adding a description of availability in a new app, takes effect when the notice is posted, and the notice shows the date of the change."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 5,
+          "sentences": [
+            "A user’s continued use of the Service alone is not regarded as consent under paragraph 2."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 6,
+          "sentences": [
+            "Changes concerning the handling of personal information are made under Article 12 of the Privacy Policy."
+          ],
+          "items": [],
+          "blocks": []
+        }
+      ]
+    },
+    {
+      "no": 15,
+      "heading": "Contact and Notices",
+      "paragraphs": [
+        {
+          "no": 1,
+          "sentences": [
+            "Communications from the Operator are made by posting a notice on the Service. However, replies to inquiries or requests received at the contact point in paragraph 2 may be sent by email from that contact point. Where Article 8 or Article 14 contains provisions on posting a notice, those provisions apply."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 2,
+          "sentences": [
+            "Contact with the Operator is accepted by email (harema.app.support@gmail.com). There is no inquiry form."
+          ],
+          "items": [],
+          "blocks": []
+        }
+      ]
+    },
+    {
+      "no": 16,
+      "heading": "Governing Law and Jurisdiction",
+      "paragraphs": [
+        {
+          "no": 1,
+          "sentences": [
+            "Japanese law applies to these Terms."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 2,
+          "sentences": [
+            "Disputes relating to the Service or these Terms are subject to the exclusive agreed jurisdiction of the Tokyo District Court as the court of first instance. However, if the law does not recognize this agreement, that law applies."
+          ],
+          "items": [],
+          "blocks": []
+        }
+      ]
+    }
+  ]
+}
 export const privacyPosting: LegalDocument = {
   "title": "プライバシーポリシー",
-  "revisedOn": "2026.11.22",
+  "revisedOn": "2026.12.15",
   "preamble": [
-    "改定のお知らせ(2026.11.25 掲示)",
-    "2026.11.29 午前 0 時(日本標準時)から、本ポリシーの​第 1 条と第 3 条を​次のとおり改定します。保存した店を​リストに分けられるようにするため、リストと、リストに入れた店を、保存する情報に加えます。",
+    "改定のお知らせ(2026.12.15)",
+    "2026.12.15 に、本ポリシーを次のとおり改定しました。本改定は、保存した店から一時リストを作成し、リンクを通じて他の人と共有して投票を受けられるようにするとともに、本ポリシーの変更の手続きを改めるためのものです。保存する情報に一時リストと投票の記録を加え、それらの表示・送信および保存・削除について追記しました。改定後の本ポリシーは、同意いただいた利用者に対し、同意の時点から適用します。一時リストを作成する際にも、同意をお願いします。一時リストのリンクを開いた人および投票した人の情報については、改定日から適用します。",
+    "前文の、本ポリシーを適用する情報について、一時リストのページを含む公開ページの閲覧に伴う情報である旨を明記するとともに、一時リストへの投票に伴う情報を加えます。",
     "第 1 条(4)に、次の 2 つの項目を加えます。",
-    "リスト —— 保存した店を​分けるために​本人が作るリストの、リストごとの識別子、アカウントの識別子、名前(15 文字まで)、アイコン(任意で 1 字)、作成・更新日時です。",
-    "リストに入れた店 —— ​どのリストに​どの保存した店を​入れたかの対応と、入れた日時です。",
-    "第 3 条 3 項の、退会のときに削除する情報に、リストと、リストに入れた店を加えます。",
-    "第 3 条 5 項の最後に、次の文を加えます。",
-    "リストは、本人が作成・変更・削除でき、保存した店を​リストに入れたり外したりできます。リストを削除しても、保存した店は削除しません。保存した店を削除すると、その店をリストからも外します。",
-    "hareMa(以下「本サービス」)の運営者は、利用者の情報を次のとおり取り扱います。本ポリシーは利用規約の一部です。利用規約は https://harema.app/terms です。ログインでは、Apple・Google・Firebase と通信します。本ポリシーは、この通信や、公開ページの閲覧に伴う情報にも適用します。本ポリシーは、harema.app の web と、スマートフォンのアプリの両方に適用します。web とアプリで取り扱いが異なるところは、「web では」「iOS アプリでは」と書きます。"
+    "一時リスト —— リンクで他の人と共有するために本人が作成する一時リストの、一時リストごとの識別子、アカウントの識別子、名前(15 文字まで)、リンクに用いる値、期限、および作成日時です。",
+    "一時リストに入れた店 —— どの一時リストにどの保存した店を入れたかの対応と並び順、および一時リストのメモ(任意入力で 500 文字まで)です。一時リストのメモは、保存した店のメモとは別に保存します。",
+    "第 1 条に、次の(7)を加えます。",
+    "(7) 一時リストへの投票の記録",
+    "一時リストのリンクを開いた人(ログインしていない人を含みます)が店に投票すると、次の情報を保存します。この記録は、アカウントおよび IP アドレスには結び付けません。運営者は、ニックネームから投票した人を特定しません。",
+    "ニックネーム —— 投票する人が入力した 1〜15 文字の名前です。",
+    "投票した店 —— どの一時リストのどの店への投票かを示す情報です。",
+    "投票した日時。",
+    "ニックネームと投票した店は、その一時リストのリンクを開いた人と、一時リストを作成した利用者に表示します。ニックネームは本人確認に使用しないため、同じニックネームを入力した人は、その投票先を変更し、または取り消すことができます。",
+    "第 2 条 2 号の利用目的に、本人が作成した一時リストをリンクを開いた人へ表示し、その投票を受け付けて集計するとともに、投票した人のニックネームを表示することを加えます。",
+    "第 2 条・第 5 条 8 項・第 8 条 3 項の、Google アナリティクスを組み込む公開ページから、一時リストのページを除きます。また、第 8 条 3 項に、一時リストのページでは本サービスが新たに Cookie を設定しない旨と、ログインしている人のログインのセッションの Cookie を更新することがある旨を加えます。",
+    "第 3 条 3 項の退会時に削除する情報に、一時リスト、一時リストに入れた店、およびそれらへの投票の記録を加えます。また、第 3 条 1 項の、アカウントが存在する間保存する原則の例外に、10 項の一時リスト、一時リストに入れた店、およびそれらへの投票の記録を加えます。",
+    "第 3 条に、次の 10 項を加えます。",
+    "一時リスト、一時リストに入れた店、およびそれらへの投票の記録は、次のとおり保存し、削除します。",
+    "1. 一時リストは、作成した利用者が設定した期限まで保存します。期限は、作成日時から 1〜90 日の範囲で設定でき、設定しない場合は 30 日とします。作成後も、同じ範囲内で変更できます。期限を過ぎると、リンクは開けなくなり、一時リストを削除します。",
+    "2. 作成した利用者が一時リストを削除した場合は、その時点で削除します。退会の場合は 3 項のとおりです。",
+    "3. 一時リストを削除した場合は、その一時リストに入れた店とそのメモ、および投票の記録も削除します。保存した店は削除しません。一時リストから店を外した場合は、その店への投票の記録も削除します。保存した店を削除した場合は、その店を一時リストから外し、その店への投票の記録も削除します。",
+    "4. 投票を取り消すと、その投票の記録を削除します。投票先を変更すると、記録を変更後の店に書き換えます。",
+    "第 5 条 1 項に、次の段落を加えます。",
+    "web の一時リストのページでは、店ごとに Google の埋め込み地図(Maps Embed API)を表示します。リンクを開いた人のブラウザから Google へ、地図表示のリクエスト、店の識別子、参照元としての本サービスのドメイン(harema.app)が送られます。Google は、このリクエストも前段のとおり記録します。",
+    "第 5 条 4 項の web の段落の最後に、次の文を加えます。",
+    "一時リストのページでの読み出しと投票の要求は、ログインしていない人の要求として、ID トークンを添えずに送ります。",
+    "第 5 条 4 項の iOS アプリに関する段落において、端末から Supabase へ直接要求する処理に、一時リストの作成・表示・変更・削除と、投票数および投票した人のニックネームの表示を加えます。",
+    "第 6 条に、次の 4 項を加えます。",
+    "本人が一時リストを作成してリンクを共有すると、リンクを開いた人に、一時リストの名前、期限、入れた店、出典が URL である場合のその URL へのリンク(ページの題名またはホスト名で表示)、一時リストのメモ、店ごとの投票数、およびその店に投票した人のニックネームが表示されます。運営者は、作成の前に、表示される内容を示し、本人の作成の操作によって、この表示への同意を得ます。投票する人には、投票の前に、ニックネームと投票した店が、リンクを開いた人と一時リストを作成した利用者に表示されることを示します。状態、保存した店のメモ、ユーザー名は表示しません。ログインした人が一時リストの店をまとめて自分の保存した店に追加すると、店と、出典が URL の場合はその URL と題名が、その人の記録になります。この記録は、一時リストを削除しても残ります。リンクをメッセージアプリなどに貼り付けると、そのアプリの事業者が、リンク先のページから一時リストの名前を読み取って表示することがあります。",
+    "第 7 条 4 項 3 号の最後に、次の文を加えます。",
+    "ログインしていない人の情報(一時リストのページを含む公開ページの閲覧と、一時リストへの投票に伴う情報)は、アカウントに結び付けず、運営者が特定の個人を識別しない情報として取り扱います。",
+    "第 9 条 3 項の最後に、次の文を加えます。",
+    "一時リストは、推測が困難な値を含むリンクを知る人だけが、期限内に限り、第 6 条 4 項の内容を閲覧し、投票できるようにしています。一時リストのページは、検索結果に掲載されないよう求める設定にしています。",
+    "第 10 条 2 項 2 号の最後に、次の文を加えます。",
+    "ログインしていない人の投票の記録については、運営者が本人を確認できないため、一時リストのページで投票したときと同じニックネームを入力して取り消してください(3 項 5 号)。",
+    "第 10 条 3 項における、窓口への請求なしで行える操作に、一時リストの削除および一時リストへの投票の取り消し(一時リストのページで、投票したときと同じニックネームを入力して行います)を加えます。",
+    "第 12 条 2 項における、既に本サービスを利用している利用者の情報の取り扱いを変える変更の手続きを、効力発生の 3 日以上前に掲示する方法から、その利用者の同意を得て、同意の時から適用する方法に改めます。",
+    "hareMa(以下「本サービス」)の運営者は、利用者の情報を次のとおり取り扱います。本ポリシーは利用規約の一部です。利用規約は https://harema.app/terms です。ログインでは、Apple・Google・Firebase と通信します。本ポリシーは、この通信や、公開ページ(一時リストのページを含みます)の閲覧および一時リストへの投票に伴う情報にも適用します。本ポリシーは、harema.app の web と、スマートフォンのアプリの両方に適用します。web とアプリで取り扱いが異なるところは、「web では」「iOS アプリでは」と書きます。"
   ],
   "articles": [
     {
@@ -3750,6 +5429,30 @@ export const privacyPosting: LegalDocument = {
                   "sentences": [
                     "保存日の新しい順の表示などに使います。"
                   ]
+                },
+                {
+                  "label": "リスト",
+                  "sentences": [
+                    "保存した店を分けるために本人が作るリストの、リストごとの識別子、アカウントの識別子、名前(15 文字まで)、アイコン(任意で 1 字)、作成・更新日時です。"
+                  ]
+                },
+                {
+                  "label": "リストに入れた店",
+                  "sentences": [
+                    "どのリストにどの保存した店を入れたかの対応と、入れた日時です。"
+                  ]
+                },
+                {
+                  "label": "一時リスト",
+                  "sentences": [
+                    "リンクで他の人と共有するために本人が作成する一時リストの、一時リストごとの識別子、アカウントの識別子、名前(15 文字まで)、リンクに用いる値、期限、および作成日時です。"
+                  ]
+                },
+                {
+                  "label": "一時リストに入れた店",
+                  "sentences": [
+                    "どの一時リストにどの保存した店を入れたかの対応と並び順、および一時リストのメモ(任意入力で 500 文字まで)です。一時リストのメモは、保存した店のメモとは別に保存します。"
+                  ]
                 }
               ]
             }
@@ -3843,6 +5546,47 @@ export const privacyPosting: LegalDocument = {
               ]
             }
           ]
+        },
+        {
+          "heading": "(7) 一時リストへの投票の記録",
+          "sentences": [],
+          "items": [],
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "sentences": [
+                "一時リストのリンクを開いた人(ログインしていない人を含みます)が店に投票すると、次の情報を保存します。この記録は、アカウントおよび IP アドレスには結び付けません。運営者は、ニックネームから投票した人を特定しません。"
+              ]
+            },
+            {
+              "kind": "list",
+              "items": [
+                {
+                  "label": "ニックネーム",
+                  "sentences": [
+                    "投票する人が入力した 1〜15 文字の名前です。"
+                  ]
+                },
+                {
+                  "label": "投票した店",
+                  "sentences": [
+                    "どの一時リストのどの店への投票かを示す情報です。"
+                  ]
+                },
+                {
+                  "sentences": [
+                    "投票した日時。"
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "sentences": [
+                "ニックネームと投票した店は、その一時リストのリンクを開いた人と、一時リストを作成した利用者に表示します。ニックネームは本人確認に使用しないため、同じニックネームを入力した人は、その投票先を変更し、または取り消すことができます。"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -3868,7 +5612,7 @@ export const privacyPosting: LegalDocument = {
         {
           "no": 2,
           "sentences": [
-            "本人に保存した店の記録を表示すること"
+            "本人に保存した店の記録を表示すること、および本人が作成した一時リストを、リンクを開いた人に表示し、その人の投票を受け付けて集計し、投票した人のニックネームを表示すること"
           ],
           "items": [],
           "blocks": []
@@ -3931,7 +5675,7 @@ export const privacyPosting: LegalDocument = {
         },
         {
           "sentences": [
-            "本サービスは、広告配信・行動ターゲティングのために個人情報を利用せず、そのためのツールも組み込んでいません。アクセス解析は、web の公開ページ(トップ・利用規約・本ポリシーなど、ログインせずに見られるページ)に限り、閲覧の状況を知るための部品(Google アナリティクス)を組み込みます(第 5 条 8 項)。ログインの後の画面と iOS アプリには組み込まず、利用者のアカウントや保存した店に結びつけて操作を解析しません。iOS アプリに組み込む Google の地図とログインの部品(Google Maps SDK for iOS・Google Sign-In for iOS)が、Google の定める目的で集める情報は、第 5 条 1 項と 3 項に記載します。法令上の例外を除き、必要な同意なく上記の目的を超えて利用しません。"
+            "本サービスは、広告配信・行動ターゲティングのために個人情報を利用せず、そのためのツールも組み込んでいません。アクセス解析は、一時リストのページを除く web の公開ページ(トップ・利用規約・本ポリシーなど、ログインせずに見られるページ)に限り、閲覧の状況を知るための部品(Google アナリティクス)を組み込みます(第 5 条 8 項)。ログインの後の画面と iOS アプリには組み込まず、利用者のアカウントや保存した店に結びつけて操作を解析しません。iOS アプリに組み込む Google の地図とログインの部品(Google Maps SDK for iOS・Google Sign-In for iOS)が、Google の定める目的で集める情報は、第 5 条 1 項と 3 項に記載します。法令上の例外を除き、必要な同意なく上記の目的を超えて利用しません。"
           ],
           "items": [],
           "blocks": []
@@ -3945,7 +5689,7 @@ export const privacyPosting: LegalDocument = {
         {
           "no": 1,
           "sentences": [
-            "第 1 条の情報は、原則としてアカウントが存在する間保存します。本人が変更・削除した情報と、7 項の一時記録、9 項の記録は除きます。長期間ログインしないことを理由とする自動削除は行っていません。"
+            "第 1 条の情報は、原則としてアカウントが存在する間保存します。本人が変更・削除した情報と、7 項の一時記録、9 項の記録、10 項の一時リスト、一時リストに入れた店、およびそれらへの投票の記録は除きます。長期間ログインしないことを理由とする自動削除は行っていません。"
           ],
           "items": [],
           "blocks": []
@@ -3961,7 +5705,7 @@ export const privacyPosting: LegalDocument = {
         {
           "no": 3,
           "sentences": [
-            "退会すると、運営者は、アカウントと、それに紐づくプロフィール・同意記録・保存した店・第 1 条(5)の一時記録・ログアウトの記録をデータベースから速やかに削除し、Firebase のアカウントも削除します。退会の手続は、ログインに使った Apple または Google のアカウントでの再認証を経て行い、Apple のアカウントの場合は、本サービスが Apple のトークンの取り消しも行います。削除は取り消せず、利用者の求めに応じて復元できません。外国にある第三者への提供についての法令が求める第三者提供記録は、これらとは別に、法令に定める期間保存します。運営者は、この記録の体制(要件を満たす代替の記録による場合を含みます)を整えてから、対象となる提供を開始します。"
+            "退会すると、運営者は、アカウントと、それに紐づくプロフィール・同意記録・保存した店・リスト・リストに入れた店・一時リスト・一時リストに入れた店・それらへの投票の記録・第 1 条(5)の一時記録・ログアウトの記録をデータベースから速やかに削除し、Firebase のアカウントも削除します。退会の手続は、ログインに使った Apple または Google のアカウントでの再認証を経て行い、Apple のアカウントの場合は、本サービスが Apple のトークンの取り消しも行います。削除は取り消せず、利用者の求めに応じて復元できません。外国にある第三者への提供についての法令が求める第三者提供記録は、これらとは別に、法令に定める期間保存します。運営者は、この記録の体制(要件を満たす代替の記録による場合を含みます)を整えてから、対象となる提供を開始します。"
           ],
           "items": [],
           "blocks": []
@@ -3977,7 +5721,7 @@ export const privacyPosting: LegalDocument = {
         {
           "no": 5,
           "sentences": [
-            "保存した店は、本人が 1 件ずつ削除できます。"
+            "保存した店は、本人が 1 件ずつ削除できます。リストは、本人が作成・変更・削除でき、保存した店をリストに入れたり外したりできます。リストを削除しても、保存した店は削除しません。保存した店を削除すると、その店をリストからも外します。"
           ],
           "items": [],
           "blocks": []
@@ -4030,6 +5774,43 @@ export const privacyPosting: LegalDocument = {
               "no": 3,
               "sentences": [
                 "ログアウトの記録は、退会するまで残し、退会のときに削除します。"
+              ],
+              "blocks": []
+            }
+          ],
+          "blocks": []
+        },
+        {
+          "no": 10,
+          "sentences": [
+            "一時リスト、一時リストに入れた店、およびそれらへの投票の記録は、次のとおり保存し、削除します。"
+          ],
+          "items": [
+            {
+              "no": 1,
+              "sentences": [
+                "一時リストは、作成した利用者が設定した期限まで保存します。期限は、作成日時から 1〜90 日の範囲で設定でき、設定しない場合は 30 日とします。作成後も、同じ範囲内で変更できます。期限を過ぎると、リンクは開けなくなり、一時リストを削除します。"
+              ],
+              "blocks": []
+            },
+            {
+              "no": 2,
+              "sentences": [
+                "作成した利用者が一時リストを削除した場合は、その時点で削除します。退会の場合は 3 項のとおりです。"
+              ],
+              "blocks": []
+            },
+            {
+              "no": 3,
+              "sentences": [
+                "一時リストを削除した場合は、その一時リストに入れた店とそのメモ、および投票の記録も削除します。保存した店は削除しません。一時リストから店を外した場合は、その店への投票の記録も削除します。保存した店を削除した場合は、その店を一時リストから外し、その店への投票の記録も削除します。"
+              ],
+              "blocks": []
+            },
+            {
+              "no": 4,
+              "sentences": [
+                "投票を取り消すと、その投票の記録を削除します。投票先を変更すると、記録を変更後の店に書き換えます。"
               ],
               "blocks": []
             }
@@ -4136,6 +5917,12 @@ export const privacyPosting: LegalDocument = {
             {
               "kind": "paragraph",
               "sentences": [
+                "web の一時リストのページでは、店ごとに Google の埋め込み地図(Maps Embed API)を表示します。リンクを開いた人のブラウザから Google へ、地図表示のリクエスト、店の識別子、参照元としての本サービスのドメイン(harema.app)が送られます。Google は、このリクエストも前段のとおり記録します。"
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "sentences": [
                 "iOS アプリでは、地図の表示に Google Maps SDK for iOS を使い、端末から Google へ、地図表示のリクエストが送られます。検索文字列、地図の表示範囲、選択・表示する店の識別子は、端末から Google へ直接ではなく、本サービスのサーバーを通して送ります(次項)。Google は、この SDK に添えた Apple への申告(プライバシーマニフェスト)で、この SDK が、端末の識別子、クラッシュ・性能・操作の記録、その他の情報を、機能の提供と分析のために収集すると示しています。これらは Google が受け取るもので、運営者は受け取りません。地図の画面では、位置情報の許可を iOS の許可の画面で求めます。許可を得て取得した現在地(緯度経度)を、そのまま本サービスのサーバーへ送ることはありません。ただし iOS アプリでは、検索の候補を近くの場所に寄せるために、地図の表示範囲を本サービスのサーバーに送ります(現在地へ地図を移した直後は、この範囲の中心が現在地になります)。本サービスのサーバーは、これを Google へ渡すだけで、保存しません。"
               ]
             }
@@ -4174,14 +5961,14 @@ export const privacyPosting: LegalDocument = {
         {
           "no": 4,
           "sentences": [
-            "データの保存と認証の確認(Supabase) —— web では、本サービスのサーバーは、第 1 条の情報の保存・読み出し・削除のため、データベースを運営する Supabase へ要求を送ります。要求には、誰の要求かを確認するため、ログインの ID トークンを添えます。ID トークンに含まれる情報は、第 1 条(6)のとおりです。"
+            "データの保存と認証の確認(Supabase) —— web では、本サービスのサーバーは、第 1 条の情報の保存・読み出し・削除のため、データベースを運営する Supabase へ要求を送ります。要求には、誰の要求かを確認するため、ログインの ID トークンを添えます。ID トークンに含まれる情報は、第 1 条(6)のとおりです。一時リストのページでの読み出しと投票の要求は、ログインしていない人の要求として、ID トークンを添えずに送ります。"
           ],
           "items": [],
           "blocks": [
             {
               "kind": "paragraph",
               "sentences": [
-                "iOS アプリでは、保存した店の一覧の表示・編集・削除、ユーザー名の登録と変更、ログインの有効性の確認とログアウトの記録、退会と登録の中止の処理を、端末から Supabase へ直接求めます。要求には ID トークンを添え、データベースの行単位のアクセス制御(第 9 条 3 項)で、本人の記録だけを扱います。この要求では、端末の IP アドレスなどの通信の情報が Supabase に伝わります。新しい店の保存と出典の題名取得は、本サービスのサーバーを通します。"
+                "iOS アプリでは、保存した店の一覧の表示・編集・削除、一時リストの作成・表示・変更・削除と、投票数および投票した人のニックネームの表示、ユーザー名の登録と変更、ログインの有効性の確認とログアウトの記録、退会と登録の中止の処理を、端末から Supabase へ直接求めます。要求には ID トークンを添え、データベースの行単位のアクセス制御(第 9 条 3 項)で、本人の記録だけを扱います。この要求では、端末の IP アドレスなどの通信の情報が Supabase に伝わります。新しい店の保存と出典の題名取得は、本サービスのサーバーを通します。"
               ]
             }
           ]
@@ -4213,7 +6000,7 @@ export const privacyPosting: LegalDocument = {
         {
           "no": 8,
           "sentences": [
-            "公開ページのアクセス解析(Google アナリティクス) —— web の公開ページには、Google のアクセス解析のサービス Google アナリティクスの部品(タグ)を組み込みます。部品は、利用者のブラウザから Google へ、表示しているページの URL とその前に見ていたページの URL、ページの題名、ブラウザ・OS・画面の情報、言語、おおよその地域、日時、ページを見ていた時間やスクロールなどの操作の情報と、Cookie に置く識別子を送ります。運営者の目的は、公開ページを見た人の数・来た経路・見ていた時間を、利用者ごとに分けない集計として知り、本サービスの案内を改善することです。運営者が見るのは Google が作る集計だけです。ログインの後の画面では、この部品を動かさず、店の識別子を含む URL を送りません。Google での取り扱いは、Google のプライバシーポリシー(https://policies.google.com/privacy)と、Google のサービスを使うサイトやアプリから得た情報の使い方の説明(https://policies.google.com/technologies/partner-sites)に従います。送信を止めたい場合は、Google が提供する Google アナリティクス オプトアウト アドオンを使うか、ブラウザの設定で Cookie を拒むことができます。"
+            "公開ページのアクセス解析(Google アナリティクス) —— web の公開ページ(一時リストのページを除きます)には、Google のアクセス解析のサービス Google アナリティクスの部品(タグ)を組み込みます。部品は、利用者のブラウザから Google へ、表示しているページの URL とその前に見ていたページの URL、ページの題名、ブラウザ・OS・画面の情報、言語、おおよその地域、日時、ページを見ていた時間やスクロールなどの操作の情報と、Cookie に置く識別子を送ります。運営者の目的は、公開ページを見た人の数・来た経路・見ていた時間を、利用者ごとに分けない集計として知り、本サービスの案内を改善することです。運営者が見るのは Google が作る集計だけです。ログインの後の画面では、この部品を動かさず、店の識別子を含む URL を送りません。Google での取り扱いは、Google のプライバシーポリシー(https://policies.google.com/privacy)と、Google のサービスを使うサイトやアプリから得た情報の使い方の説明(https://policies.google.com/technologies/partner-sites)に従います。送信を止めたい場合は、Google が提供する Google アナリティクス オプトアウト アドオンを使うか、ブラウザの設定で Cookie を拒むことができます。"
           ],
           "items": [],
           "blocks": []
@@ -4273,6 +6060,14 @@ export const privacyPosting: LegalDocument = {
           "no": 3,
           "sentences": [
             "国内での業務委託に必要な提供は、法律上の第三者提供に当たらない場合があります。外国にある事業者への委託は、この例外だけでは扱わず、次条 4 項に基づいて扱います。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 4,
+          "sentences": [
+            "本人が一時リストを作成してリンクを共有すると、リンクを開いた人に、一時リストの名前、期限、入れた店、出典が URL である場合のその URL へのリンク(ページの題名またはホスト名で表示)、一時リストのメモ、店ごとの投票数、およびその店に投票した人のニックネームが表示されます。運営者は、作成の前に、表示される内容を示し、本人の作成の操作によって、この表示への同意を得ます。投票する人には、投票の前に、ニックネームと投票した店が、リンクを開いた人と一時リストを作成した利用者に表示されることを示します。状態、保存した店のメモ、ユーザー名は表示しません。ログインした人が一時リストの店をまとめて自分の保存した店に追加すると、店と、出典が URL の場合はその URL と題名が、その人の記録になります。この記録は、一時リストを削除しても残ります。リンクをメッセージアプリなどに貼り付けると、そのアプリの事業者が、リンク先のページから一時リストの名前を読み取って表示することがあります。"
           ],
           "items": [],
           "blocks": []
@@ -4362,7 +6157,7 @@ export const privacyPosting: LegalDocument = {
             {
               "no": 3,
               "sentences": [
-                "提供への同意 —— サーバーが日本にあっても、外国の事業者が個人データを扱う場合があります。本サービスは、これらを外国にある第三者への提供として扱います。運営者は、この提供を行う前に、次号以下の情報(外国の名称、当該外国の制度、提供先が講ずる措置)を示したうえで、本人の同意を得ます。この同意は、利用規約への同意とは別に取得します。同意が成立する前は、ログインの処理を含め、これらの提供を伴う処理を行いません。"
+                "提供への同意 —— サーバーが日本にあっても、外国の事業者が個人データを扱う場合があります。本サービスは、これらを外国にある第三者への提供として扱います。運営者は、この提供を行う前に、次号以下の情報(外国の名称、当該外国の制度、提供先が講ずる措置)を示したうえで、本人の同意を得ます。この同意は、利用規約への同意とは別に取得します。同意が成立する前は、ログインの処理を含め、これらの提供を伴う処理を行いません。ログインしていない人の情報(一時リストのページを含む公開ページの閲覧と、一時リストへの投票に伴う情報)は、アカウントに結び付けず、運営者が特定の個人を識別しない情報として取り扱います。"
               ],
               "blocks": []
             },
@@ -4471,7 +6266,7 @@ export const privacyPosting: LegalDocument = {
         {
           "no": 3,
           "sentences": [
-            "hareMa は広告・行動ターゲティング用の Cookie を使いません。アクセス解析用の Cookie は、web の公開ページに限り、第 5 条 8 項の Google アナリティクスの Cookie を使います。ログインの後の画面と iOS アプリでは使いません。"
+            "hareMa は広告・行動ターゲティング用の Cookie を使いません。アクセス解析用の Cookie は、web の公開ページ(一時リストのページを除きます)に限り、第 5 条 8 項の Google アナリティクスの Cookie を使います。ログインの後の画面と iOS アプリでは使いません。一時リストのページでは、本サービスは新たに Cookie を設定しません。ただし、ログインしている人がこのページを開いたときは、ほかのページと同じく、1 項のログインのセッションの Cookie を更新することがあります。"
           ],
           "items": [],
           "blocks": []
@@ -4532,7 +6327,7 @@ export const privacyPosting: LegalDocument = {
         {
           "no": 3,
           "sentences": [
-            "データベースに行単位のアクセス制御を設け、利用者ごとのデータを他の利用者が読み書きできないようにします。"
+            "データベースに行単位のアクセス制御を設け、利用者ごとのデータを他の利用者が読み書きできないようにします。一時リストは、推測が困難な値を含むリンクを知る人だけが、期限内に限り、第 6 条 4 項の内容を閲覧し、投票できるようにしています。一時リストのページは、検索結果に掲載されないよう求める設定にしています。"
           ],
           "items": [],
           "blocks": []
@@ -4615,7 +6410,7 @@ export const privacyPosting: LegalDocument = {
             {
               "no": 2,
               "sentences": [
-                "本人確認 —— 原則として、請求者がログインに使っているアカウントの本人であることを、運営者が指定する文字列へユーザー名を一時的に変更していただく方法で確認します。退会後やログインできない場合、代理人からの請求の場合は、請求に必要な範囲の別の確認方法を案内します。"
+                "本人確認 —— 原則として、請求者がログインに使っているアカウントの本人であることを、運営者が指定する文字列へユーザー名を一時的に変更していただく方法で確認します。退会後やログインできない場合、代理人からの請求の場合は、請求に必要な範囲の別の確認方法を案内します。ログインしていない人の投票の記録については、運営者が本人を確認できないため、一時リストのページで投票したときと同じニックネームを入力して取り消してください(3 項 5 号)。"
               ],
               "blocks": []
             },
@@ -4660,6 +6455,20 @@ export const privacyPosting: LegalDocument = {
               "no": 3,
               "sentences": [
                 "退会(第 3 条に記載したアカウント・登録情報の削除)"
+              ],
+              "blocks": []
+            },
+            {
+              "no": 4,
+              "sentences": [
+                "一時リストの削除"
+              ],
+              "blocks": []
+            },
+            {
+              "no": 5,
+              "sentences": [
+                "一時リストへの投票の取り消し(一時リストのページで、投票したときと同じニックネームを入力して行います)"
               ],
               "blocks": []
             }
@@ -4713,7 +6522,7 @@ export const privacyPosting: LegalDocument = {
         {
           "no": 2,
           "sentences": [
-            "変更するときは、変更の旨と変更後の内容を本サービス上へ掲示します。既に本サービスを利用している利用者の情報の取り扱いを変える変更(取得する情報の追加、送信先や委託先の追加、利用目的の変更など)は、効力発生日も示し、効力発生の 3 日以上前に掲示します。誤記の訂正、説明の明確化、新しいアプリでの取り扱いの書き足しなど、既に本サービスを利用している利用者の情報の取り扱いを変えない変更は、掲示した時点で効力を生じ、掲示に変更した日を示します。"
+            "変更するときは、変更の旨と変更後の内容を本サービス上へ掲示します。既に本サービスを利用している利用者の情報の取り扱いを変える変更(取得する情報の追加、送信先や委託先の追加、利用目的の変更など)は、その利用者の同意を得て、同意の時から適用します。同意を得るまでは、その利用者には変更前の取り扱いを継続します。誤記の訂正、説明の明確化、新しいアプリでの取り扱いの書き足しなど、既に本サービスを利用している利用者の情報の取り扱いを変えない変更は、掲示した時点で効力を生じ、掲示に変更した日を示します。"
           ],
           "items": [],
           "blocks": []
@@ -4770,18 +6579,47 @@ export const privacyPosting: LegalDocument = {
 }
 export const privacyPostingEn: LegalDocument = {
   "title": "Privacy Policy",
-  "revisedOn": "2026.11.22",
+  "revisedOn": "2026.12.15",
   "preamble": [
     "This is an English translation for reference. The Japanese version is the official version, and if there is any inconsistency between the two, the Japanese version prevails.",
-    "Notice of revision (posted 2026.11.25)",
-    "From 0:00 a.m. on 2026.11.29 (Japan Standard Time), Articles 1 and 3 of this Policy will be revised as follows. To let users sort saved places into lists, lists and the places in them will be added to the information stored.",
-    "The following two items will be added to Article 1 (4).",
-    "Lists —— For each list that a user creates to sort saved places: an identifier for the list, the account identifier, the name (up to 15 characters), the icon (optional; one character), and the creation and update date and time.",
-    "Places in lists —— Which saved place has been added to which list, and the date and time it was added.",
-    "Lists and the places in them will be added to the information deleted when a user deletes their account, in Article 3, paragraph 3.",
-    "The following sentences will be added at the end of Article 3, paragraph 5.",
-    "Users can create, change, and delete lists, and add saved places to lists or remove them. Deleting a list does not delete the saved places in it. Deleting a saved place also removes it from its lists.",
-    "The Operator of hareMa (the “Service”) handles users’ information as follows. This Policy is part of the Terms of Use. See the Terms of Use (https://harema.app/en/terms). When users log in, the Service communicates with Apple, Google, and Firebase. This Policy also applies to this communication and to information that arises when public pages are viewed. This Policy applies to both the web version at harema.app and the smartphone app. Where handling differs between the web and the app, this Policy says “on the web” or “in the iOS app”."
+    "Notice of revision (2026.12.15)",
+    "On 2026.12.15, this Policy was revised as follows. This revision is so that users can create a temporary list from their saved places, share it with other people by link, and receive votes, and so that the procedure for changing this Policy is revised. Temporary lists and vote records have been added to the information stored, and their display and transmission, and their storage and deletion, have been described. The revised Policy applies to users who agree to it, from the time they agree. We also ask for your consent when you create a temporary list. For information about people who open a temporary list’s link and people who vote, it applies from the date of revision.",
+    "In the preamble, the information to which this Policy applies is stated to include information that arises when public pages (including temporary list pages) are viewed, and information that arises when votes are cast on temporary lists is added.",
+    "The following two items are added to Article 1 (4).",
+    "Temporary lists —— For each temporary list that a user creates to show to other people by link: an identifier for the temporary list, the account identifier, the name (up to 15 characters), the value used in the link, the expiry, and the creation date and time.",
+    "Places in temporary lists —— Which saved place has been added to which temporary list and in what order, and the temporary list’s note (optional; up to 500 characters). Temporary list notes are stored separately from the notes on saved places.",
+    "The following (7) is added to Article 1.",
+    "(7) Records of votes on temporary lists",
+    "When a person who opened a temporary list’s link (including a person who is not logged in) votes for a place, the following is stored. This record is not linked to an account or an IP address. The Operator does not identify voters from their nicknames.",
+    "Nickname —— A name of 1 to 15 characters entered by the person voting.",
+    "The place voted for —— Which place in which temporary list the vote is for.",
+    "The date and time of the vote.",
+    "Nicknames and the places voted for are shown to people who open that temporary list’s link and to the user who created the temporary list. Because nicknames are not used to verify identity, anyone who enters the same nickname can change or cancel that vote.",
+    "In the purposes of use in Article 2, item 2, showing a temporary list that the user created to people who open its link, accepting and counting their votes, and showing the nicknames of those who voted are added.",
+    "Temporary list pages are excluded from the public pages that include Google Analytics in Article 2, Article 5, paragraph 8, and Article 8, paragraph 3. In addition, to Article 8, paragraph 3 are added the statement that the Service does not set any new cookies on temporary list pages and the statement that it may renew a logged-in person’s login session cookie.",
+    "Temporary lists, places in temporary lists, and the records of votes for them are added to the information deleted upon account deletion in Article 3, paragraph 3. The temporary lists, places in temporary lists, and records of votes for them in paragraph 10 are added to the exceptions to the rule in Article 3, paragraph 1 that information is stored while the account exists.",
+    "The following paragraph 10 is added to Article 3.",
+    "Temporary lists and the records of votes for their places are stored and deleted as follows.",
+    "1. A temporary list is stored until the expiry set by the user who created it. The expiry is set within 1 to 90 days from the date and time of creation, and is 30 days if not set. It can be changed within the same range after creation. After the expiry, the link can no longer be opened and the temporary list is deleted.",
+    "2. When the user who created a temporary list deletes it, it is deleted at that time. Upon account deletion, paragraph 3 applies.",
+    "3. When a temporary list is deleted, the places in it, their notes, and the vote records are also deleted. Saved places are not deleted. When a place is removed from a temporary list, the vote records for that place are also deleted. When a saved place is deleted, that place is removed from the temporary list and the vote records for that place are also deleted.",
+    "4. When a vote is cancelled, its record is deleted. When a vote is changed, the record is updated to the new place.",
+    "The following paragraph is added to Article 5, paragraph 1.",
+    "On the web’s temporary list pages, an embedded Google map (Maps Embed API) is shown for each place. The browser of the person who opened the link sends to Google the request to show the map, the place identifier, and the Service’s domain (harema.app) as the referrer. Google also logs these requests as described in the preceding paragraph.",
+    "The following sentence is added at the end of the web paragraph of Article 5, paragraph 4.",
+    "When a temporary list is read and a vote is recorded on a temporary list page, the request is sent as a request from a person who is not logged in, without an ID token.",
+    "Creating, displaying, changing, and deleting temporary lists, and displaying their numbers of votes and the nicknames of those who voted, are added to the processing that the iOS app requests from the device directly to Supabase, in the iOS app paragraph of Article 5, paragraph 4.",
+    "The following paragraph 4 is added to Article 6.",
+    "When a user creates a temporary list and shares its link, the temporary list’s name and expiry, the places in it, their sources (if the source is a URL, a link to that URL, shown with the page title or the host name), the temporary list’s notes, the number of votes for each place, and the nicknames of those who voted for that place are shown to people who open the link. Before creation, the Operator shows what will be shown, and obtains the user’s consent to this display through the user’s action of creating it. Before voting, the Operator shows people who vote that their nickname and the place they voted for will be shown to people who open the link and to the user who created the temporary list. Statuses, the notes on saved places, and usernames are not shown. When a logged-in person adds the places in a temporary list to their own saved places all at once, the places, and for places whose source is a URL, that URL and its title, become that person’s records. These records remain even if the temporary list is deleted. When the link is pasted into a messaging app or similar, the business operating that app may read the temporary list’s name from the linked page and display it.",
+    "The following sentence is added at the end of Article 7, paragraph 4, item 3.",
+    "Information about people who are not logged in (information that comes with viewing public pages, including temporary list pages, and voting on temporary lists) is not linked to an account, and is handled as information from which the Operator does not identify a specific individual.",
+    "The following sentences are added at the end of Article 9, paragraph 3.",
+    "A temporary list can be read, and voted on, during its validity period only by people who know the hard-to-guess value in its link, and only for the content in Article 6, paragraph 4. Temporary list pages are set to ask search engines not to list them in search results.",
+    "The following sentence is added at the end of Article 10, paragraph 2, item 2.",
+    "For vote records of people who are not logged in, the Operator cannot verify the individual, so please cancel the vote on the temporary list page by entering the same nickname used when voting (paragraph 3, item 5).",
+    "Deleting a temporary list and canceling a vote on a temporary list (done on the temporary list page by entering the same nickname used when voting) are added to the operations that can be done without a request to the contact point in Article 10, paragraph 3.",
+    "The procedure in Article 12, paragraph 2 for changing the handling of information about users who already use the Service is revised from posting the notice at least 3 days before the effective date to applying the change to each such user from the time that user gives consent.",
+    "The Operator of hareMa (the “Service”) handles users’ information as follows. This Policy is part of the Terms of Use. See the Terms of Use (https://harema.app/en/terms). When users log in, the Service communicates with Apple, Google, and Firebase. This Policy also applies to this communication and to information that arises when public pages (including temporary list pages) are viewed and when votes are cast on temporary lists. This Policy applies to both the web version at harema.app and the smartphone app. Where handling differs between the web and the app, this Policy says “on the web” or “in the iOS app”."
   ],
   "articles": [
     {
@@ -4944,6 +6782,30 @@ export const privacyPostingEn: LegalDocument = {
                   "sentences": [
                     "Used for display in order of newest saved date, and similar purposes."
                   ]
+                },
+                {
+                  "label": "Lists",
+                  "sentences": [
+                    "For each list that a user creates to sort saved places: an identifier for the list, the account identifier, the name (up to 15 characters), the icon (optional; one character), and the creation and update date and time."
+                  ]
+                },
+                {
+                  "label": "Places in lists",
+                  "sentences": [
+                    "Which saved place has been added to which list, and the date and time it was added."
+                  ]
+                },
+                {
+                  "label": "Temporary lists",
+                  "sentences": [
+                    "For each temporary list that a user creates to show to other people by link: an identifier for the temporary list, the account identifier, the name (up to 15 characters), the value used in the link, the expiry, and the creation date and time."
+                  ]
+                },
+                {
+                  "label": "Places in temporary lists",
+                  "sentences": [
+                    "Which saved place has been added to which temporary list and in what order, and the temporary list’s note (optional; up to 500 characters). Temporary list notes are stored separately from the notes on saved places."
+                  ]
                 }
               ]
             }
@@ -5037,6 +6899,47 @@ export const privacyPostingEn: LegalDocument = {
               ]
             }
           ]
+        },
+        {
+          "heading": "(7) Records of votes on temporary lists",
+          "sentences": [],
+          "items": [],
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "sentences": [
+                "When a person who opened a temporary list’s link (including a person who is not logged in) votes for a place, the following is stored. This record is not linked to an account or an IP address. The Operator does not identify voters from their nicknames."
+              ]
+            },
+            {
+              "kind": "list",
+              "items": [
+                {
+                  "label": "Nickname",
+                  "sentences": [
+                    "A name of 1 to 15 characters entered by the person voting."
+                  ]
+                },
+                {
+                  "label": "The place voted for",
+                  "sentences": [
+                    "Which place in which temporary list the vote is for."
+                  ]
+                },
+                {
+                  "sentences": [
+                    "The date and time of the vote."
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "sentences": [
+                "Nicknames and the places voted for are shown to people who open that temporary list’s link and to the user who created the temporary list. Because nicknames are not used to verify identity, anyone who enters the same nickname can change or cancel that vote."
+              ]
+            }
+          ]
         }
       ]
     },
@@ -5062,7 +6965,7 @@ export const privacyPostingEn: LegalDocument = {
         {
           "no": 2,
           "sentences": [
-            "Displaying the user’s own record of saved places"
+            "Displaying the user’s own record of saved places, and showing a temporary list that the user created to people who open its link, accepting and counting their votes, and showing the nicknames of those who voted"
           ],
           "items": [],
           "blocks": []
@@ -5125,7 +7028,7 @@ export const privacyPostingEn: LegalDocument = {
         },
         {
           "sentences": [
-            "The Service does not use personal information for ad delivery or behavioral targeting, and does not include tools for that. For access analytics, a component for learning how pages are viewed (Google Analytics) is included only on the web’s public pages (pages that can be viewed without logging in, such as the top page, the Terms of Use, and this Policy) (Article 5, paragraph 8). It is not included on screens after login or in the iOS app, and operations are not analyzed in connection with users’ accounts or saved places. Information that the Google map and login components built into the iOS app (Google Maps SDK for iOS and Google Sign-In for iOS) collect for purposes set by Google is described in Article 5, paragraphs 1 and 3. Except for exceptions under laws and regulations, information is not used beyond the above purposes without the necessary consent."
+            "The Service does not use personal information for ad delivery or behavioral targeting, and does not include tools for that. For access analytics, a component for learning how pages are viewed (Google Analytics) is included only on the web’s public pages (pages that can be viewed without logging in, such as the top page, the Terms of Use, and this Policy, but excluding temporary list pages) (Article 5, paragraph 8). It is not included on screens after login or in the iOS app, and operations are not analyzed in connection with users’ accounts or saved places. Information that the Google map and login components built into the iOS app (Google Maps SDK for iOS and Google Sign-In for iOS) collect for purposes set by Google is described in Article 5, paragraphs 1 and 3. Except for exceptions under laws and regulations, information is not used beyond the above purposes without the necessary consent."
           ],
           "items": [],
           "blocks": []
@@ -5139,7 +7042,7 @@ export const privacyPostingEn: LegalDocument = {
         {
           "no": 1,
           "sentences": [
-            "As a rule, the information in Article 1 is stored while the account exists. This excludes information that the individual has changed or deleted, the temporary record in paragraph 7, and the records in paragraph 9. No automatic deletion is carried out on the grounds of a long period without logging in."
+            "As a rule, the information in Article 1 is stored while the account exists. This excludes information that the individual has changed or deleted, the temporary record in paragraph 7, the records in paragraph 9, and the temporary lists and vote records in paragraph 10. No automatic deletion is carried out on the grounds of a long period without logging in."
           ],
           "items": [],
           "blocks": []
@@ -5155,7 +7058,7 @@ export const privacyPostingEn: LegalDocument = {
         {
           "no": 3,
           "sentences": [
-            "When a user deletes their account, the Operator promptly deletes from the database the account and the profile, consent record, saved places, temporary record in Article 1 (5), and logout record linked to it, and also deletes the Firebase account. Account deletion is carried out after re-authentication with the Apple or Google account used to log in, and for an Apple account, the Service also revokes the Apple token. Deletion cannot be undone and cannot be restored at a user’s request. The third-party provision records that laws and regulations require for provision to third parties in foreign countries are kept separately from these, for the period set by law. The Operator will put in place the system for this record (including where it uses an alternative record that meets the requirements) before starting the provision concerned."
+            "When a user deletes their account, the Operator promptly deletes from the database the account and the profile, consent record, saved places, lists, places in lists, temporary lists, places in temporary lists and their vote records, temporary record in Article 1 (5), and logout record linked to it, and also deletes the Firebase account. Account deletion is carried out after re-authentication with the Apple or Google account used to log in, and for an Apple account, the Service also revokes the Apple token. Deletion cannot be undone and cannot be restored at a user’s request. The third-party provision records that laws and regulations require for provision to third parties in foreign countries are kept separately from these, for the period set by law. The Operator will put in place the system for this record (including where it uses an alternative record that meets the requirements) before starting the provision concerned."
           ],
           "items": [],
           "blocks": []
@@ -5171,7 +7074,7 @@ export const privacyPostingEn: LegalDocument = {
         {
           "no": 5,
           "sentences": [
-            "Users can delete saved places one at a time."
+            "Users can delete saved places one at a time. Users can create, change, and delete lists, and add saved places to lists or remove them. Deleting a list does not delete the saved places in it. Deleting a saved place also removes it from its lists."
           ],
           "items": [],
           "blocks": []
@@ -5224,6 +7127,43 @@ export const privacyPostingEn: LegalDocument = {
               "no": 3,
               "sentences": [
                 "The logout record is kept until the account is deleted, and is deleted at that time."
+              ],
+              "blocks": []
+            }
+          ],
+          "blocks": []
+        },
+        {
+          "no": 10,
+          "sentences": [
+            "Temporary lists and the records of votes for their places are stored and deleted as follows."
+          ],
+          "items": [
+            {
+              "no": 1,
+              "sentences": [
+                "A temporary list is stored until the expiry set by the user who created it. The expiry is set within 1 to 90 days from the date and time of creation, and is 30 days if not set. It can be changed within the same range after creation. After the expiry, the link can no longer be opened and the temporary list is deleted."
+              ],
+              "blocks": []
+            },
+            {
+              "no": 2,
+              "sentences": [
+                "When the user who created a temporary list deletes it, it is deleted at that time. Upon account deletion, paragraph 3 applies."
+              ],
+              "blocks": []
+            },
+            {
+              "no": 3,
+              "sentences": [
+                "When a temporary list is deleted, the places in it, their notes, and the vote records are also deleted. Saved places are not deleted. When a place is removed from a temporary list, the vote records for that place are also deleted. When a saved place is deleted, that place is removed from the temporary list and the vote records for that place are also deleted."
+              ],
+              "blocks": []
+            },
+            {
+              "no": 4,
+              "sentences": [
+                "When a vote is cancelled, its record is deleted. When a vote is changed, the record is updated to the new place."
               ],
               "blocks": []
             }
@@ -5330,6 +7270,12 @@ export const privacyPostingEn: LegalDocument = {
             {
               "kind": "paragraph",
               "sentences": [
+                "On the web’s temporary list pages, an embedded Google map (Maps Embed API) is shown for each place. The browser of the person who opened the link sends to Google the request to show the map, the place identifier, and the Service’s domain (harema.app) as the referrer. Google also logs these requests as described in the preceding paragraph."
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "sentences": [
                 "In the iOS app, the Google Maps SDK for iOS is used to display the map, and map display requests are sent from the device to Google. Search strings, the map’s display area, and the identifiers of places that are selected or displayed are sent through the Service’s server, not directly from the device to Google (next paragraph). In its declaration to Apple that accompanies this SDK (the privacy manifest), Google states that the SDK collects device identifiers, crash, performance, and interaction records, and other information for providing features and for analytics. Google receives these, and the Operator does not. On the map screen, permission for location is requested through iOS’s permission screen. The current location (latitude and longitude) obtained with permission is not sent as it is to the Service’s server. However, in the iOS app, the map’s display area is sent to the Service’s server to bias search suggestions toward nearby places (right after the map is moved to the current location, the center of this area is the current location). The Service’s server only passes this to Google and does not store it."
               ]
             }
@@ -5368,14 +7314,14 @@ export const privacyPostingEn: LegalDocument = {
         {
           "no": 4,
           "sentences": [
-            "Data storage and authentication checks (Supabase) —— On the web, the Service’s server sends requests to Supabase, which operates the database, to store, read, and delete the information in Article 1. The login ID token is attached to the requests to confirm whose request it is. The information contained in the ID token is as set out in Article 1 (6)."
+            "Data storage and authentication checks (Supabase) —— On the web, the Service’s server sends requests to Supabase, which operates the database, to store, read, and delete the information in Article 1. The login ID token is attached to the requests to confirm whose request it is. The information contained in the ID token is as set out in Article 1 (6). When a temporary list is read and a vote is recorded on a temporary list page, the request is sent as a request from a person who is not logged in, without an ID token."
           ],
           "items": [],
           "blocks": [
             {
               "kind": "paragraph",
               "sentences": [
-                "In the iOS app, displaying, editing, and deleting the list of saved places, registering and changing the username, checking the validity of the login and recording logout, and the processing of account deletion and cancellation of registration are requested from the device directly to Supabase. The ID token is attached to the requests, and only the individual’s own records are handled, through the database’s row-level access control (Article 9, paragraph 3). In these requests, communication information such as the device’s IP address reaches Supabase. Saving a new place and fetching a source title go through the Service’s server."
+                "In the iOS app, displaying, editing, and deleting the list of saved places, creating, displaying, changing, and deleting temporary lists and displaying their numbers of votes and the nicknames of those who voted, registering and changing the username, checking the validity of the login and recording logout, and the processing of account deletion and cancellation of registration are requested from the device directly to Supabase. The ID token is attached to the requests, and only the individual’s own records are handled, through the database’s row-level access control (Article 9, paragraph 3). In these requests, communication information such as the device’s IP address reaches Supabase. Saving a new place and fetching a source title go through the Service’s server."
               ]
             }
           ]
@@ -5407,7 +7353,7 @@ export const privacyPostingEn: LegalDocument = {
         {
           "no": 8,
           "sentences": [
-            "Access analytics for public pages (Google Analytics) —— The web’s public pages include a component (tag) of Google Analytics, Google’s access analytics service. The component sends from the user’s browser to Google the URL of the page being displayed and of the page viewed before it, the page title, browser, OS, and screen information, the language, the approximate region, the date and time, information about operations such as time spent on the page and scrolling, and an identifier placed in a cookie. The Operator’s purpose is to learn, as aggregates that are not separated by user, how many people viewed the public pages, how they arrived, and how long they viewed, in order to improve the Service’s guidance. The Operator sees only the aggregates that Google produces. This component is not run on screens after login, and URLs that contain a place identifier are not sent. Handling at Google follows Google’s Privacy Policy (https://policies.google.com/privacy) and Google’s explanation of how it uses information from sites or apps that use its services (https://policies.google.com/technologies/partner-sites). To stop this transmission, users can use the Google Analytics Opt-out Browser Add-on provided by Google, or refuse cookies in the browser settings."
+            "Access analytics for public pages (Google Analytics) —— The web’s public pages (excluding temporary list pages) include a component (tag) of Google Analytics, Google’s access analytics service. The component sends from the user’s browser to Google the URL of the page being displayed and of the page viewed before it, the page title, browser, OS, and screen information, the language, the approximate region, the date and time, information about operations such as time spent on the page and scrolling, and an identifier placed in a cookie. The Operator’s purpose is to learn, as aggregates that are not separated by user, how many people viewed the public pages, how they arrived, and how long they viewed, in order to improve the Service’s guidance. The Operator sees only the aggregates that Google produces. This component is not run on screens after login, and URLs that contain a place identifier are not sent. Handling at Google follows Google’s Privacy Policy (https://policies.google.com/privacy) and Google’s explanation of how it uses information from sites or apps that use its services (https://policies.google.com/technologies/partner-sites). To stop this transmission, users can use the Google Analytics Opt-out Browser Add-on provided by Google, or refuse cookies in the browser settings."
           ],
           "items": [],
           "blocks": []
@@ -5467,6 +7413,14 @@ export const privacyPostingEn: LegalDocument = {
           "no": 3,
           "sentences": [
             "Provision that is necessary for outsourcing within Japan may not constitute third-party provision under the law. Entrustment to a business located in a foreign country is not handled under this exception alone, but under paragraph 4 of the next Article."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 4,
+          "sentences": [
+            "When a user creates a temporary list and shares its link, the temporary list’s name and expiry, the places in it, their sources (if the source is a URL, a link to that URL, shown with the page title or the host name), the temporary list’s notes, the number of votes for each place, and the nicknames of those who voted for that place are shown to people who open the link. Before creation, the Operator shows what will be shown, and obtains the user’s consent to this display through the user’s action of creating it. Before voting, the Operator shows people who vote that their nickname and the place they voted for will be shown to people who open the link and to the user who created the temporary list. Statuses, the notes on saved places, and usernames are not shown. When a logged-in person adds the places in a temporary list to their own saved places all at once, the places, and for places whose source is a URL, that URL and its title, become that person’s records. These records remain even if the temporary list is deleted. When the link is pasted into a messaging app or similar, the business operating that app may read the temporary list’s name from the linked page and display it."
           ],
           "items": [],
           "blocks": []
@@ -5556,7 +7510,7 @@ export const privacyPostingEn: LegalDocument = {
             {
               "no": 3,
               "sentences": [
-                "Consent to provision —— Even if the servers are in Japan, businesses in foreign countries may handle personal data. The Service treats these as provision to third parties in foreign countries. Before making this provision, the Operator will present the information in the following items (the name of the foreign country, that country’s system, and the measures the recipient takes) and obtain the individual’s consent. This consent is obtained separately from agreement to the Terms of Use. Until the consent is given, the Operator does not carry out any processing that involves these provisions, including login processing."
+                "Consent to provision —— Even if the servers are in Japan, businesses in foreign countries may handle personal data. The Service treats these as provision to third parties in foreign countries. Before making this provision, the Operator will present the information in the following items (the name of the foreign country, that country’s system, and the measures the recipient takes) and obtain the individual’s consent. This consent is obtained separately from agreement to the Terms of Use. Until the consent is given, the Operator does not carry out any processing that involves these provisions, including login processing. Information about people who are not logged in (information that comes with viewing public pages, including temporary list pages, and voting on temporary lists) is not linked to an account, and is handled as information from which the Operator does not identify a specific individual."
               ],
               "blocks": []
             },
@@ -5665,7 +7619,7 @@ export const privacyPostingEn: LegalDocument = {
         {
           "no": 3,
           "sentences": [
-            "hareMa does not use cookies for advertising or behavioral targeting. As a cookie for access analytics, it uses the Google Analytics cookie in Article 5, paragraph 8, only on the web’s public pages. It is not used on screens after login or in the iOS app."
+            "hareMa does not use cookies for advertising or behavioral targeting. As a cookie for access analytics, it uses the Google Analytics cookie in Article 5, paragraph 8, only on the web’s public pages (excluding temporary list pages). It is not used on screens after login or in the iOS app. On temporary list pages, the Service does not set any new cookies. However, when a logged-in person opens such a page, the Service may renew the login session cookie in paragraph 1, as on other pages."
           ],
           "items": [],
           "blocks": []
@@ -5726,7 +7680,7 @@ export const privacyPostingEn: LegalDocument = {
         {
           "no": 3,
           "sentences": [
-            "Row-level access control is set up in the database so that other users cannot read or write each user’s data."
+            "Row-level access control is set up in the database so that other users cannot read or write each user’s data. A temporary list can be read, and voted on, during its validity period only by people who know the hard-to-guess value in its link, and only for the content in Article 6, paragraph 4. Temporary list pages are set to ask search engines not to list them in search results."
           ],
           "items": [],
           "blocks": []
@@ -5809,7 +7763,7 @@ export const privacyPostingEn: LegalDocument = {
             {
               "no": 2,
               "sentences": [
-                "Identity verification —— As a rule, the Operator verifies that the requester is the holder of the account used to log in, by having the requester temporarily change their username to a string the Operator specifies. After account deletion, or where the requester cannot log in, or for a request from an agent, the Operator will explain another method of verification, to the extent necessary for the request."
+                "Identity verification —— As a rule, the Operator verifies that the requester is the holder of the account used to log in, by having the requester temporarily change their username to a string the Operator specifies. After account deletion, or where the requester cannot log in, or for a request from an agent, the Operator will explain another method of verification, to the extent necessary for the request. For vote records of people who are not logged in, the Operator cannot verify the individual, so please cancel the vote on the temporary list page by entering the same nickname used when voting (paragraph 3, item 5)."
               ],
               "blocks": []
             },
@@ -5854,6 +7808,20 @@ export const privacyPostingEn: LegalDocument = {
               "no": 3,
               "sentences": [
                 "Account deletion (deletion of the account and registered information described in Article 3)"
+              ],
+              "blocks": []
+            },
+            {
+              "no": 4,
+              "sentences": [
+                "Deleting temporary lists"
+              ],
+              "blocks": []
+            },
+            {
+              "no": 5,
+              "sentences": [
+                "Canceling a vote on a temporary list (on the temporary list page, by entering the same nickname used to vote)"
               ],
               "blocks": []
             }
@@ -5907,7 +7875,7 @@ export const privacyPostingEn: LegalDocument = {
         {
           "no": 2,
           "sentences": [
-            "When making a change, the Operator posts a notice of the change and the content after the change on the Service. For a change that alters the handling of information about users who already use the Service (such as adding information obtained, adding recipients or contractors, or changing purposes of use), the effective date is also stated, and the notice is posted at least 3 days before the effective date. A change that does not alter the handling of information about users who already use the Service, such as correcting typographical errors, clarifying explanations, or adding a description of handling in a new app, takes effect when the notice is posted, and the notice shows the date of the change."
+            "When making a change, the Operator posts a notice of the change and the content after the change on the Service. A change that alters the handling of information about users who already use the Service (such as adding information obtained, adding recipients or contractors, or changing purposes of use) applies to each such user from the time that user gives consent. Until consent is given, the handling before the change continues for that user. A change that does not alter the handling of information about users who already use the Service, such as correcting typographical errors, clarifying explanations, or adding a description of handling in a new app, takes effect when the notice is posted, and the notice shows the date of the change."
           ],
           "items": [],
           "blocks": []

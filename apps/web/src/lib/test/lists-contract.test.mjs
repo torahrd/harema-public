@@ -36,7 +36,8 @@ describe('リストの名前とアイコンの長さの定数', () => {
   })
   it('migration の最後の名前の CHECK(lists_name_check)が、定数と同じ上限で、1 文で替え、NOT VALID でない', () => {
     // pgTAP(13_lists.sql)は Docker の要る local の Supabase でしか走らないので、定数と migration の数字のずれをここでも見る。
-    // 対象 = 本文(`--` で始まる行を除く)に `char_length(name) between 1 and <数>` を持つ、名前順で最後の migration。
+    // 対象 = 本文(`--` で始まる行を除く)に `char_length(name) between 1 and <数>` と `lists_name_check`(lists の名前の CHECK の名前)を持つ、名前順で最後の migration。
+    // (29 本目の shared_lists の名前の CHECK は別の表の物で、制約の名前を持たない)
     const dir = new URL('../../../../../packages/supabase/supabase/migrations/', import.meta.url)
     const checkPattern = /char_length\(name\)\s+between\s+1\s+and\s+(\d+)/i
     const bodyOf = (f) =>
@@ -47,7 +48,7 @@ describe('リストの名前とアイコンの長さの定数', () => {
     const defining = readdirSync(dir)
       .filter((f) => f.endsWith('.sql'))
       .sort()
-      .filter((f) => checkPattern.test(bodyOf(f)))
+      .filter((f) => checkPattern.test(bodyOf(f)) && /lists_name_check/.test(bodyOf(f)))
     assert.ok(defining.length >= 1, '名前の CHECK(char_length(name) between 1 and …)を持つ migration が無い')
     const body = bodyOf(defining[defining.length - 1])
     const match = checkPattern.exec(body)

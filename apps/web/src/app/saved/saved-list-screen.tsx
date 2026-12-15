@@ -12,6 +12,8 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   SAVED_PLACE_STATUSES,
+  SHARED_LIST_MAX_PER_USER,
+  SHARED_LIST_PLACES_MAX,
   type SavedPlaceStatus,
 } from '@harema/shared/constants'
 import { filterByList, pinIconFor } from '@harema/shared/lists'
@@ -39,10 +41,14 @@ import { changeListPlaces } from '../lists/list-actions'
 import { ListChips } from '../lists/list-chips'
 import { ListEditorSheet } from '../lists/list-editor-sheet'
 import { ListSheet, useListSheetCover } from '../lists/list-sheet'
+import { CreateSharedSheet, type CreateSheetOutcome } from '../lists/shared/create-sheet'
+import type { SharedListSummary, SharedListsState } from '@/lib/shared-lists/summary'
 import { StatusPickSheet } from '../lists/status-pick-sheet'
 import type { ListItem } from '../lists/types'
 import { MapToast } from '../map/map-toast'
 import type { BulkErrorToastVariant, BulkLimitToastVariant, ListToastVariant } from '../map/types'
+import { addSharedListPlaces } from '../shared-list/actions'
+import { SharedToast, isSharedToastVariant, type SharedToastVariant } from '../shared-list/shared-toast'
 import { bulkChangeStatus, bulkDeleteSavedPlaces } from './bulk-actions'
 import { GoogleAttribution } from './google-attribution'
 import {
@@ -67,6 +73,11 @@ type SavedListScreenProps = {
   lists: ListItem[]
   /** リストを開いてよいか(ポリシー 4 回目の改定に同意した人だけ真)。偽の間、リストの部品(「選ぶ」・札の段・行のアイコンの枠・リストのシート)を描かない。 */
   listsOpen: boolean
+  /**
+   * 一時リストの入口の状態(`shared_lists_open()` が真の人にだけ `open`・今ある自分の一時リスト)。偽・読みの失敗の間は、
+   * 帯の「一時リストを作成する」と「リストに入れる」のシートの一時リストの段を描かない(門が閉じた人には出ない)。
+   */
+  sharedLists: SharedListsState
 }
 
 /** トースト退場アニメの尺。globals.css の `--dur-slow: 240ms` と一致させる。 */
@@ -79,23 +90,31 @@ type ScreenToastVariant =
   | BulkErrorToastVariant
   | BulkLimitToastVariant
   | 'save-updated'
+  | SharedToastVariant
 
 /**
  * 一覧の外殻。`useMapsLibrary('places')` は `<APIProvider>` の内側でしか解決しないので、
  * 中身を分けてここで包む。地図は `saved-list-map.tsx` に 1 つ。一覧を開くたび(詳細から
  * 戻るたびを含む)に Map loads が 1 回(タブを替えても作り直さない)。
  */
-export function SavedListScreen({ rows, counts, initialStatus, lists, listsOpen }: SavedListScreenProps) {
+export function SavedListScreen({ rows, counts, initialStatus, lists, listsOpen, sharedLists }: SavedListScreenProps) {
   // 地図の SDK の言語は表示言語に合わせる。region は国の書式と順位の指定なので JP のまま。
   const locale = useLocale()
   return (
     <APIProvider apiKey={clientEnv.googleMapsApiKey} language={locale} region="JP">
-      <SavedListView rows={rows} counts={counts} initialStatus={initialStatus} lists={lists} listsOpen={listsOpen} />
+      <SavedListView
+        rows={rows}
+        counts={counts}
+        initialStatus={initialStatus}
+        lists={lists}
+        listsOpen={listsOpen}
+        sharedLists={sharedLists}
+      />
     </APIProvider>
   )
 }
 
-function SavedListView({ rows, counts, initialStatus, lists, listsOpen }: SavedListScreenProps) {
+function SavedListView({ rows, counts, initialStatus, lists, listsOpen, sharedLists }: SavedListScreenProps) {
   const t = useTranslations('web.savedList')
   const router = useRouter()
   const lt = useTranslations('web.lists')
@@ -137,7 +156,9 @@ function SavedListView({ rows, counts, initialStatus, lists, listsOpen }: SavedL
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [newListOpen, setNewListOpen] = useState(false)
-  const sheetOpen = bulkSheet !== null || statusSheetOpen || newListOpen
+  // 一時リストを作るシート(帯の「一時リストを作成する」から)。
+  const [sharedCreateOpen, setSharedCreateOpen] = useState(false)
+  const sheetOpen = bulkSheet !== null || statusSheetOpen || newListOpen || sharedCreateOpen
   // シートが開いている間、地図の器の下端をシートの上端で終える(Google の帰属表示を隠さない)。
   const mapOuterRef = useRef<HTMLDivElement>(null)
   const mapBoxRef = useRef<HTMLDivElement>(null)
@@ -303,6 +324,69 @@ function SavedListView({ rows, counts, initialStatus, lists, listsOpen }: SavedL
       showToast('list-error')
     },
     [showToast, endSelecting, router],
+  )
+
+  // 帯の「一時リストを作成する」。既に 2 個ある時・21 件以上を選んでいる時は、シートを開かず失敗の知らせを出す
+  // (今の「一度に選べるのは {count} 件までです。」と同じ器。所有者 2026-12-11 22:42・harema#152 のコメント 7622380423)。
+  const startSharedCreate = useCallback(() => {
+    if (!sharedLists.open) return
+    if (sharedLists.lists.length >= SHARED_LIST_MAX_PER_USER) {
+      showToast('shared-count-limit')
+      return
+    }
+    if (checkedIds.length > SHARED_LIST_PLACES_MAX) {
+      showToast('shared-places-limit')
+      return
+    }
+    setSharedCreateOpen(true)
+  }, [sharedLists, checkedIds.length, showToast])
+
+  // 作るシートが閉じた後: 作った時は選びを終え、シートが決めた知らせ(コピーした・できなかった・上限)を出す。作らずに閉じた時は選びを残す。
+  const finishSharedCreate = useCallback(
+    (outcome: CreateSheetOutcome) => {
+      setSharedCreateOpen(false)
+      if (outcome.created) endSelecting()
+      if (outcome.toast !== undefined) showToast(outcome.toast)
+    },
+    [endSelecting, showToast],
+  )
+
+  // 作った後の一時リストへ、選んだ店を入れる(「リストに入れる」のシートの一時リストの段)。20 件を超える時は何も入れず上限の知らせ。
+  const applySharedAdd = useCallback(
+    async (list: SharedListSummary) => {
+      if (checkedIds.length > SHARED_LIST_PLACES_MAX) {
+        showToast('shared-places-limit')
+        return
+      }
+      setBusy(true)
+      try {
+        const result = await addSharedListPlaces({ sharedListId: list.id, savedPlaceIds: checkedIds })
+        if (result.ok) {
+          showToast('shared-added')
+          endSelecting()
+          return
+        }
+        if (result.reason === 'unauthenticated') {
+          markSessionNotice()
+          router.replace('/login')
+          return
+        }
+        showToast(
+          result.reason === 'limit' || result.reason === 'invalid_input'
+            ? 'shared-places-limit'
+            : result.reason === 'gone'
+              ? 'shared-change-gone'
+              : 'shared-error',
+        )
+        return
+      } catch {
+        // 握り潰しではない。失敗の知らせを出す。
+      } finally {
+        setBusy(false)
+      }
+      showToast('shared-error')
+    },
+    [checkedIds, showToast, endSelecting, router],
   )
 
   // 一括の状態の変更。今のタブの状態(`status`)を `from` として送る。結果は知らせで伝える。成功したら選びが終わる(失敗では選びを残す)。
@@ -534,7 +618,11 @@ function SavedListView({ rows, counts, initialStatus, lists, listsOpen }: SavedL
               }}
             >
               <div style={{ pointerEvents: 'auto' }}>
-                <MapToast variant={toast.variant} visible={toastVisible} onDismiss={dismissToast} />
+                {isSharedToastVariant(toast.variant) ? (
+                  <SharedToast variant={toast.variant} visible={toastVisible} onDismiss={dismissToast} />
+                ) : (
+                  <MapToast variant={toast.variant} visible={toastVisible} onDismiss={dismissToast} />
+                )}
               </div>
             </div>
           )}
@@ -627,6 +715,7 @@ function SavedListView({ rows, counts, initialStatus, lists, listsOpen }: SavedL
           }}
           onStatus={() => setStatusSheetOpen(true)}
           onDelete={() => setDeleteConfirmOpen(true)}
+          onShare={sharedLists.open ? startSharedCreate : undefined}
         />
       )}
 
@@ -640,6 +729,8 @@ function SavedListView({ rows, counts, initialStatus, lists, listsOpen }: SavedL
             lists={listsForBulkAdd(lists, activeListId)}
             onApply={(list) => void applyBulk('add', list.id, checkedIds)}
             onNew={() => setNewListOpen(true)}
+            sharedLists={sharedLists.open ? sharedLists.lists : []}
+            onApplyShared={(list) => void applySharedAdd(list)}
             onClosed={() => setBulkSheet(null)}
           />
         )}
@@ -660,6 +751,18 @@ function SavedListView({ rows, counts, initialStatus, lists, listsOpen }: SavedL
               void applyBulk('add', created.id, checkedIds)
             }}
             onClosed={() => setNewListOpen(false)}
+          />
+        )}
+        {listsOpen && sharedLists.open && sharedCreateOpen && (
+          <CreateSharedSheet
+            zBase={20}
+            items={visibleRows
+              .filter((row) => checkedIds.includes(row.id))
+              .map((row) => ({ savedPlaceId: row.id, googlePlaceId: row.googlePlaceId }))}
+            displays={displays}
+            failedIds={failed}
+            ensureName={handleRowVisible}
+            onClosed={finishSharedCreate}
           />
         )}
         {listsOpen && deleteConfirmOpen && (

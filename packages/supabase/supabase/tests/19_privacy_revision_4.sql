@@ -1,5 +1,6 @@
 -- privacy-revision-4: 26 本目の migration が足すポリシー 4 回目の改定の行(本物の行)と、その行で 25 本目の仕組みが動くこと。
--- 14・15・17・18 は 4 回目以降の行を消して自分の行を入れて検査する(文の値に左右されない)。ここは消さず、本物の行を見る。
+-- 14・15・17・18 は 4 回目以降の行を消して自分の行を入れて検査する(文の値に左右されない)。ここは本物の 4 回目の行を見る(消さない)。
+-- 30 本目の行(規約 2・ポリシー 5)は、一覧の行の数と今の番号を変えるので消してから見る(それらの検査は 21_legal_revision_terms2_privacy5.sql)。
 -- 本物の適用の日時(2026-11-29 0 時 JST)の前後どちらで走らせても同じになるよう、動作の検査は適用の日時を now() からの相対に動かしてから見る。
 begin;
 select plan(20);
@@ -17,6 +18,7 @@ as $f$
   )::text, true)
 $f$;
 grant execute on function public.zz_claims(text, interval) to public;
+delete from private.legal_revisions where (doc = 'privacy' and version >= 5) or (doc = 'terms' and version >= 2);
 
 -- ===== R1: 本物の行 =====
 select is((select count(*)::int from private.legal_revisions where doc = 'privacy' and version = 4), 1, 'R1: ポリシー 4 回目の行が 1 行在る');

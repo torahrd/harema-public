@@ -13,7 +13,7 @@ const ICON_FONT =
 
 /**
  * リストのアイコンつきのピン(所有者の決定 2026-11-16・harema#152)。24×30 のまま、頭の中の丸の代わりに
- * アイコンを中心 (12, 11) に 12px で置く。また行きたいは、アイコンの下に直径 15(r 7.5)の丸い地(`--pin-want-fill`)を敷く。
+ * アイコンを中心 (12, 11) に 12px で置く。また行きたいは、アイコンの下に直径 15(r 7.5)の丸い地(`--pin-plain-fill`。行きたいの中の `--pin-want-fill` とは別の札)を敷く。
  * 輪郭の path・色・太さは状態ごとに `Pin` のアイコンなしと同じ(色と形の区別を残す)。
  * `<text>` には `fill` を明示する(根の `fill="none"` が字にも効いて絵が出なくなるため)。
  */
@@ -33,7 +33,7 @@ function IconPin({ status, icon }: { status: SavedPlaceStatus; icon: string }) {
         stroke={again ? 'var(--pin-again-stroke)' : 'var(--pin-want-stroke)'}
         strokeWidth={again ? '1' : '1.7'}
       />
-      {again && <circle cx="12" cy="11" r="7.5" fill="var(--pin-want-fill)" />}
+      {again && <circle cx="12" cy="11" r="7.5" fill="var(--pin-plain-fill)" />}
       <text
         x="12"
         y="11.4"
@@ -41,7 +41,7 @@ function IconPin({ status, icon }: { status: SavedPlaceStatus; icon: string }) {
         dominantBaseline="central"
         fontSize="12"
         style={{ fontFamily: ICON_FONT }}
-        fill="var(--fg-1)"
+        fill={again ? 'var(--fg-1)' : 'var(--pin-want-glyph)'}
       >
         {icon}
       </text>
