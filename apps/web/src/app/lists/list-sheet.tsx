@@ -221,6 +221,13 @@ type ListSheetProps = {
    */
   sharedLists?: readonly SharedListSummary[]
   onApplyShared?: (list: SharedListSummary) => void
+  /**
+   * 一時リストだけのシート(共有から開いた保存のシートの「入れるリストを選ぶ」・単位 temp-list-unsaved・A6)。リストの行と「+ 新しいリスト」を出さず、
+   * 一時リストの段だけを出す(つまみの直下)。段は 0 個でも、見出し「一時リスト」の直下に「+ 一時リストを作成する」の行(`onCreateShared`)を出す(A1 と同じ)。
+   * 作る行を押してもシートは閉じない(呼ぶ側が、2 個ある時の知らせを出す・下書きを置いて選ぶ形へ移る)。`mode` は `apply`。
+   */
+  sharedOnly?: boolean
+  onCreateShared?: () => void
   /** 退場の後に呼ぶ(外側を押した・apply の後)。 */
   onClosed: () => void
   /** 反映中。行を押せなくする。 */
@@ -239,6 +246,8 @@ export function ListSheet({
   onNew,
   sharedLists = [],
   onApplyShared,
+  sharedOnly = false,
+  onCreateShared,
   onClosed,
   busy = false,
 }: ListSheetProps) {
@@ -272,7 +281,7 @@ export function ListSheet({
     >
       {(api) => (
         <div style={{ opacity: busy ? 0.5 : 1 }}>
-          {lists.map((list) =>
+          {!sharedOnly && lists.map((list) =>
             mode === 'check' ? (
               <label key={list.id} style={{ ...ROW_STYLE, justifyContent: 'space-between' }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
@@ -306,23 +315,42 @@ export function ListSheet({
               </button>
             ),
           )}
-          <button
-            type="button"
-            disabled={busy}
-            onClick={onNew}
-            style={{ ...ROW_STYLE, justifyContent: 'space-between', borderBottom: 0 }}
-          >
-            <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <span aria-hidden style={{ flex: 'none', width: 28, textAlign: 'center' }}>
-                +
+          {!sharedOnly && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={onNew}
+              style={{ ...ROW_STYLE, justifyContent: 'space-between', borderBottom: 0 }}
+            >
+              <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <span aria-hidden style={{ flex: 'none', width: 28, textAlign: 'center' }}>
+                  +
+                </span>
+                <span>{t('newList')}</span>
               </span>
-              <span>{t('newList')}</span>
-            </span>
-            <span aria-hidden>{ARROW}</span>
-          </button>
-          {mode === 'apply' && sharedLists.length > 0 && (
-            <div data-testid="shared-section" style={{ marginTop: 16 }}>
+              <span aria-hidden>{ARROW}</span>
+            </button>
+          )}
+          {mode === 'apply' && (sharedOnly || sharedLists.length > 0) && (
+            <div data-testid="shared-section" style={{ marginTop: sharedOnly ? 0 : 16 }}>
               <div style={{ ...LABEL_JA, padding: '0 0 6px' }}>{shared('title')}</div>
+              {sharedOnly && onCreateShared !== undefined && (
+                <button
+                  type="button"
+                  data-testid="shared-sheet-create-row"
+                  disabled={busy}
+                  onClick={onCreateShared}
+                  style={{ ...ROW_STYLE, justifyContent: 'space-between' }}
+                >
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                    <span aria-hidden style={{ flex: 'none', width: 28, textAlign: 'center' }}>
+                      +
+                    </span>
+                    <span>{shared('create.button')}</span>
+                  </span>
+                  <span aria-hidden>{ARROW}</span>
+                </button>
+              )}
               {sharedLists.map((list) => (
                 <button
                   key={list.id}

@@ -4,16 +4,23 @@ import { APIProvider } from '@vis.gl/react-google-maps'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { sharedListHref, sharedListPath } from '@harema/shared/constants'
+import { countPlaceKinds, deleteConfirmKey, removeConfirmKey } from '@harema/shared/shared-list-confirm'
 import { clientEnv } from '@/env/client'
 import { markSessionNotice } from '@/lib/session-notice'
+import { takeSharedAddedNotice } from '@/lib/shared-lists/added-notice'
+import { discardCreateDraft, putCreateDraft } from '@/lib/shared-lists/create-draft'
+import { needsConsentNotice, newAddDraft, pickHref } from '@/lib/shared-lists/draft-flow'
 import { elapsedDays, formatSharedDate, minExpiryDays, parseExpiryDays } from '@/lib/shared-lists/expiry-format'
 import type { OwnSharedListDetail, OwnSharedListPlace } from '@/lib/shared-lists/share-deps'
 import { FullViewportShell } from '@/app/full-viewport-shell'
 import { JpText } from '../../_ui/jp-text'
+import { ConsentNoticeDialog, type ConsentNoticeContent } from '../../map/consent-notice-dialog'
+import { GoogleAttribution } from '../../saved/google-attribution'
 import { LABEL_JA, META, NUM, heading } from '../../text-styles'
 import {
+  addSharedListPlaces,
   deleteSharedList,
   removeSharedListPlace,
   setSharedListExpiry,
@@ -26,7 +33,9 @@ import { SharedConfirmDialog } from './confirm-dialog'
 import { copyText } from './copy-text'
 import { SMALL_BUTTON_STYLE, fieldStyle } from './field-style'
 import { MemoField } from './memo-field'
+import { PlaceAddRows } from './place-add-rows'
 import { usePlaceNames } from './place-names'
+import { SearchPlaceSheet } from './search-place-sheet'
 
 /**
  * 作った人の一時リストの詳細(「リスト」の画面の一時リストの行を押した先・`/lists/shared/[id]`。承認済みの画像 G-3・G-1c)。
@@ -36,12 +45,21 @@ import { usePlaceNames } from './place-names'
  * 外す・削除は確かめの窓を出してから行う。店の名前は今の一覧と同じ読み方(`usePlaceNames`。Place Details Pro 1 件・端末のメモリの入れ物)。
  * 名前・メモは `<bdi>` で包む(向きの文字の混入に備える。見る画面と同じ)。値は `tokens` を含むこの画面にだけ渡す(一覧には渡さない)。
  * 描き直しは Server Action の `revalidatePath` が行う(`router.refresh()` は呼ばない)。
+ * 単位 temp-list-unsaved: 店の段の後に、保存していない店が 1 つ以上ある時は Google のロゴ(A12)、入口の門(`searchOpen`)が真の時は 2 行
+ * 「+ 保存した店から選ぶ」(保存した店の一覧の選ぶ形へ。足す途中)・「+ 店を検索して入れる」(検索のシート → 保存していない店として入れる。
+ * 改定のお知らせが要る人には先にお知らせ)。外す・削除の確かめの文は店の内訳から選ぶ(`shared-list-confirm`)。
  */
 
 type SharedDetailScreenProps = {
   detail: OwnSharedListDetail
   /** 店ごとの票の数と投票者のニックネーム(投票した順。`shared_list_vote_counts`)。 */
   counts: readonly { position: number; votes: number; voters: readonly string[] }[]
+  /** 新しい入口(店の後の 2 行)を出してよいか(DB の `shared_lists_search_open()`)。偽の時は今のまま。 */
+  searchOpen: boolean
+  /** 検証済みの本人(`getVerifiedUser()` の `sub`)。足す途中の下書きが本人の物かを照らすためだけに使う。 */
+  userId: string
+  /** 改定のお知らせの中身(お知らせが要る人だけ)。保存していない店を入れる時に先に出す。 */
+  consentNotice: ConsentNoticeContent | null
 }
 
 export function SharedDetailScreen(props: SharedDetailScreenProps) {
@@ -55,9 +73,10 @@ export function SharedDetailScreen(props: SharedDetailScreenProps) {
 }
 
 const Z_SHEET = 20
+const Z_SEARCH = 30
 const Z_CONFIRM = 40
 
-function SharedDetailView({ detail, counts }: SharedDetailScreenProps) {
+function SharedDetailView({ detail, counts, searchOpen, userId, consentNotice }: SharedDetailScreenProps) {
   const router = useRouter()
   const t = useTranslations('web.sharedList')
   const lists = useTranslations('web.lists')
@@ -65,6 +84,11 @@ function SharedDetailView({ detail, counts }: SharedDetailScreenProps) {
   const sheetText = useTranslations('web.saveSheet')
   const baseId = useId()
   const { toast, visible, show, dismiss } = useSharedToast()
+
+  // 保存した店の一覧の選ぶ形(足す途中)の帯で入れて戻ってきた時だけ「一時リストに入れました。」を出す(合図は読んだら消える)。
+  useEffect(() => {
+    if (takeSharedAddedNotice(detail.id)) show('shared-added')
+  }, [detail.id, show])
 
   const { names, failed } = usePlaceNames(detail.places.map((place) => place.googlePlaceId))
   const votes = new Map(counts.map((entry) => [entry.position, entry.votes]))
@@ -88,6 +112,12 @@ function SharedDetailView({ detail, counts }: SharedDetailScreenProps) {
   const [editing, setEditing] = useState<OwnSharedListPlace | null>(null)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [deleteBusy, setDeleteBusy] = useState(false)
+  // 「+ 店を検索して入れる」: searching = 検索のシート・pendingAdd = お知らせの同意を待っている店・noticeAgreed = この画面で同意した・addBusy = 入れている間。
+  const [searching, setSearching] = useState(false)
+  const [pendingAdd, setPendingAdd] = useState<string | null>(null)
+  const [noticeAgreed, setNoticeAgreed] = useState(false)
+  const [addBusy, setAddBusy] = useState(false)
+  const hasUnsaved = detail.places.some((place) => place.savedPlaceId === null)
 
   const toLogin = () => {
     markSessionNotice()
@@ -121,6 +151,51 @@ function SharedDetailView({ detail, counts }: SharedDetailScreenProps) {
     } finally {
       setExpiryBusy(false)
     }
+  }
+
+  // 保存した店の一覧の選ぶ形へ(足す途中。前の下書きは捨てて、この一時リストに足す下書きを置く)。
+  const pickSaved = () => {
+    discardCreateDraft()
+    putCreateDraft(userId, newAddDraft(detail.id))
+    router.push(pickHref('add'))
+  }
+
+  // 検索で選んだ店を、保存していない店としてこの一時リストに入れる。同じ店が既に在れば入れない。結果は知らせで伝える。
+  const addSearchedPlace = async (googlePlaceId: string) => {
+    if (addBusy) return
+    setAddBusy(true)
+    try {
+      const result = await addSharedListPlaces({ sharedListId: detail.id, items: [{ kind: 'unsaved', googlePlaceId }] })
+      if (result.ok) {
+        show('shared-added')
+      } else if (result.reason === 'unauthenticated') {
+        toLogin()
+      } else if (result.reason === 'consent_required' && consentNotice !== null) {
+        // 同意が要る(お知らせを先に出していなかった・改定が新しくなった)。お知らせを出し、同意の後に入れ直す。
+        setNoticeAgreed(false)
+        setPendingAdd(googlePlaceId)
+      } else if (result.reason === 'limit' || result.reason === 'invalid_input') {
+        show('shared-places-limit')
+      } else if (result.reason === 'gone') {
+        show('shared-change-gone')
+      } else {
+        show('shared-error')
+      }
+    } catch {
+      show('shared-error')
+    } finally {
+      setAddBusy(false)
+    }
+  }
+
+  const selectSearchedPlace = (googlePlaceId: string) => {
+    // 既に入っている店は、入れずに閉じる。
+    if (detail.places.some((place) => place.googlePlaceId === googlePlaceId)) return
+    if (needsConsentNotice({ hasUnsaved: true, noticeDue: consentNotice !== null, agreed: noticeAgreed })) {
+      setPendingAdd(googlePlaceId)
+      return
+    }
+    void addSearchedPlace(googlePlaceId)
   }
 
   const confirmDelete = async () => {
@@ -366,6 +441,10 @@ function SharedDetailView({ detail, counts }: SharedDetailScreenProps) {
           })}
         </div>
 
+        {/* 保存していない店(Places のデータ)を地図なしに出すので、Google のロゴを店の段の後・2 行の前に置く(A12・仕様 §4.4)。 */}
+        {hasUnsaved && <GoogleAttribution />}
+        {searchOpen && <PlaceAddRows disabled={addBusy} onPickSaved={pickSaved} onSearch={() => setSearching(true)} />}
+
         <button
           type="button"
           className="btn"
@@ -400,11 +479,33 @@ function SharedDetailView({ detail, counts }: SharedDetailScreenProps) {
         />
       )}
 
+      {searching && (
+        <SearchPlaceSheet
+          zBase={Z_SEARCH}
+          onSelect={selectSearchedPlace}
+          onError={() => show('shared-error')}
+          onClosed={() => setSearching(false)}
+        />
+      )}
+
+      {pendingAdd !== null && consentNotice !== null && (
+        // 改定のお知らせ(地図で出す今の部品。文・ボタン・動きとも変えない)。同意の後に、選んだ店をそのまま入れる。
+        <ConsentNoticeDialog
+          notice={consentNotice}
+          onAgreed={() => {
+            const googlePlaceId = pendingAdd
+            setNoticeAgreed(true)
+            setPendingAdd(null)
+            void addSearchedPlace(googlePlaceId)
+          }}
+        />
+      )}
+
       {deleteOpen && (
         <SharedConfirmDialog
           zBase={Z_CONFIRM}
           title={t('detail.deleteConfirmTitle')}
-          body={t('detail.deleteConfirmBody', { name: detail.name })}
+          body={t(deleteConfirmKey(countPlaceKinds(detail.places)), { name: detail.name })}
           confirmLabel={sheetText('deleteLabel')}
           pending={deleteBusy}
           onCancel={() => setDeleteOpen(false)}
@@ -505,7 +606,7 @@ function MemoSheet({
           <SharedConfirmDialog
             zBase={Z_CONFIRM}
             title={t('remove.confirmTitle')}
-            body={t('remove.confirmBody', { name: title })}
+            body={t(removeConfirmKey(place), { name: title })}
             confirmLabel={t('remove.confirm')}
             pending={busy}
             onCancel={() => setConfirmOpen(false)}

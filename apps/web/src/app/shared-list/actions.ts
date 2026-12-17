@@ -1,7 +1,9 @@
 'use server'
 
+import { resolveUnsavedPlaceInputSchema } from '@harema/shared/validations'
 import { revalidatePath } from 'next/cache'
 import { createAnonSupabase, createUserSupabase, getVerifiedUser } from '@/lib/auth/session'
+import { resolveUnsavedPlace as resolvePlaceCore, type ResolvePlaceResult } from '@/lib/places/resolve-place'
 import { runImportSharedList, type ImportCoreEnv, type ImportSharedListResult } from '@/lib/shared-lists/import-core'
 import {
   runAddSharedListPlaces,
@@ -44,6 +46,10 @@ import {
  * ここは核に依存を渡して結果を返すだけ(`lib/lists/list-core.ts` を使う `app/lists/actions.ts` と同じ形)。
  * Supabase client は要求ごとに作る(module scope に置かない)。admin client は使わない。Google は呼ばない。
  * 結果は投げずに `{ ok, ... }` で返す。
+ *
+ * Google を呼ぶのは、保存していない店(検索・共有から入れる店)の実在の確かめだけで、`lib/places/resolve-place.ts` の 1 つの関数(`resolveUnsavedPlace`)を通る
+ * (門と同意の確かめを Places の前に行う。この file は `fetchPlaceLocation`・`upsertVerifiedPlace`・admin client を直に import しない)。
+ * 作る・入れる Action の核は、その関数を `resolvePlace` の依存として受け取る。
  */
 
 export type {
@@ -62,10 +68,16 @@ export type {
 /** 詳細の画面(`/lists/shared/[id]`)の描き直し。動的な区間を含むので type を渡す。 */
 const DETAIL_PATH = '/lists/shared/[id]'
 
+/** 保存していない店の実在の確かめ(要求ごとの本人の client・RLS の下)。呼ぶ前に `getVerifiedUser()` が通っていること(核が先に通す)。 */
+async function resolvePlace(googlePlaceId: string): Promise<ResolvePlaceResult> {
+  return await resolvePlaceCore(await createUserSupabase(), googlePlaceId)
+}
+
 function shareEnv(): SharedListCoreEnv {
   return {
     getUser: getVerifiedUser,
     sharedListsOpen: async () => await readSharedListsOpen(await createUserSupabase()),
+    resolvePlace,
     openDb: async () => createSharedListDeps(await createUserSupabase()),
   }
 }
@@ -74,6 +86,7 @@ function ownerEnv(): OwnerCoreEnv {
   return {
     getUser: getVerifiedUser,
     sharedListsOpen: async () => await readSharedListsOpen(await createUserSupabase()),
+    resolvePlace,
     openDb: async () => createOwnerDeps(await createUserSupabase()),
   }
 }
@@ -143,6 +156,24 @@ export async function removeSharedListPlace(input: unknown): Promise<RemoveShare
     revalidatePath(DETAIL_PATH, 'page')
   }
   return result
+}
+
+/** 保存していない店の実在の確かめの結果。`closed`(入口の門が閉じている)・`consent_required`(今の改定に未同意)・`place_unavailable`(店が取れない)。 */
+export type ResolveUnsavedPlaceResult =
+  | { ok: true; placeId: string }
+  | { ok: false; reason: 'invalid_input' | 'unauthenticated' | 'closed' | 'consent_required' | 'place_unavailable' }
+
+/**
+ * 保存していない店の実在を確かめて places の行にし、`places.id` を返す(`google_place_id` だけを受ける)。
+ * 認可は `getVerifiedUser()`(署名・iss・aud・期限を検証した ID トークンの `sub` と DB の判定)だけで、client から来た ID は店を指すためだけに使う。
+ * 門・同意の確かめ → Places → places の書込は `resolve-place.ts` の中(門が閉じている・未同意の時は Places を呼ばない)。描き直しは要らない。
+ */
+export async function resolveUnsavedPlace(input: unknown): Promise<ResolveUnsavedPlaceResult> {
+  const parsed = resolveUnsavedPlaceInputSchema.safeParse(input)
+  if (!parsed.success) return { ok: false, reason: 'invalid_input' }
+  const user = await getVerifiedUser()
+  if (!user) return { ok: false, reason: 'unauthenticated' }
+  return await resolvePlace(parsed.data.googlePlaceId)
 }
 
 /** 作るシート・メモのシートの「保存した店のメモ」(読むだけ。描き直しは要らない)。 */

@@ -5,12 +5,15 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useId, useRef, useState } from 'react'
 import { LIST_NAME_MAX_LENGTH, SHARED_LIST_DAYS_DEFAULT, sharedListHref } from '@harema/shared/constants'
 import { legalPath, matchLocale } from '@harema/shared/i18n'
-import { listNameSchema } from '@harema/shared/validations'
+import { createDraftItemKey, listNameSchema, type CreateDraftItem } from '@harema/shared/validations'
 import { clientEnv } from '@/env/client'
 import { asLines } from '@/i18n/lines'
 import { markSessionNotice } from '@/lib/session-notice'
+import { hasUnsavedItem, needsConsentNotice, toCreateInputItems } from '@/lib/shared-lists/draft-flow'
 import { expiryMs, formatSharedDate, parseExpiryDays } from '@/lib/shared-lists/expiry-format'
 import { JpText } from '../../_ui/jp-text'
+import { ConsentNoticeDialog, type ConsentNoticeContent } from '../../map/consent-notice-dialog'
+import { GoogleAttribution } from '../../saved/google-attribution'
 import type { PlaceDisplay } from '../../saved/types'
 import { LABEL_JA, META, NUM } from '../../text-styles'
 import { createSharedList, readSavedPlaceMemos } from '../../shared-list/actions'
@@ -19,11 +22,14 @@ import { SheetFrame, type SheetFrameApi } from '../list-sheet'
 import { copyText } from './copy-text'
 import { fieldStyle } from './field-style'
 import { MemoField } from './memo-field'
+import { PlaceAddRows } from './place-add-rows'
 
 /**
- * 一時リストを作るシート(一覧の「選ぶ」の帯の「一時リストを作成する」から。承認済みの画像 G-1・G-1b)。
+ * 一時リストを作るシート(一覧の「選ぶ」の帯の「一時リストを作成する」・「リスト」の画面の「+ 一時リストを作成する」・選ぶ形の帯から。承認済みの画像 G-1・G-1b)。
  * 3 つの段を 1 つのシートの中で替える(シートを開き直さない):
- * 1. 作成する: 名前・期限(日数と終わる日時)・店ごとのメモ(保存した店のメモの灰色と「このメモを使う」)・見える物の説明 → 「作成する」
+ * 1. 作成する: 名前・期限(日数と終わる日時)・店ごとのメモ(保存した店のメモの灰色と「このメモを使う」)・保存していない店があれば Google のロゴ(A12)・
+ *    店の後の 2 行「+ 保存した店から選ぶ」「+ 店を検索して入れる」(A2・呼ぶ側が `addRows` を渡した時だけ)・見える物の説明 → 「作成する」
+ *    (店が 1 つも無い間は押せない。保存していない店を含み、改定のお知らせが要る人には、先にお知らせ → 同意の後に次の確かめの窓・A8)
  * 2. 作成するたびの確かめの窓(G-1b・推す案で承認): 改定のお知らせと同じ器(外を押しても閉じない)。チェックの文と 2 つのリンクは今の文で、
  *    頁は新しいタブで開く。付くまで「同意して作成する」は押せない。「キャンセル」で 1 に戻る(入れた物は残る)。
  * 3. 作成した後: 見出し(「一時リスト：〈名前〉を作成しました」・3 つの塊の間でだけ折る・V-7-done)・リンク(読むだけ・長い所は … で切る)と期限。「リンクをコピーする」(押すとシートが閉じ、知らせを出す)・「閉じる」。
@@ -34,7 +40,11 @@ import { MemoField } from './memo-field'
 
 const NAME_ID_PREFIX = 'shared-create'
 
-type Item = { savedPlaceId: string; googlePlaceId: string }
+/** 下書きの店 1 つ(`saved` = 保存した店・`unsaved` = 保存していない店。`createDraftItemSchema` と同じ形)。 */
+type Item = CreateDraftItem
+
+/** シートが持つ入力(名前・日数・店ごとのメモ)。「+ 保存した店から選ぶ」で離れる時に、呼ぶ側が下書きへ置く。 */
+export type CreateSheetFields = { name: string; days: number; memos: Readonly<Record<string, string>> }
 
 /** 塊の中では折らず、塊の間でだけ折る(字の大きさと行の高さは見出しの今の値のまま)。 */
 const TITLE_UNIT = { display: 'inline-block', maxWidth: '100%', overflowWrap: 'anywhere' } as const
@@ -65,16 +75,25 @@ export type CreateSheetOutcome = {
 export function CreateSharedSheet({
   zBase,
   items,
+  initial,
   displays,
   failedIds,
   ensureName,
+  consentNotice = null,
+  addRows,
   onClosed,
 }: {
   zBase: number
   items: readonly Item[]
+  /** 下書きから戻った時の入力(名前・日数・店ごとのメモ)。無ければ空の入力。 */
+  initial?: CreateSheetFields
   displays: ReadonlyMap<string, PlaceDisplay>
   failedIds: ReadonlySet<string>
   ensureName: ((googlePlaceId: string) => void) | null
+  /** 改定のお知らせの中身(お知らせが要る人だけ。`notice_due`)。保存していない店を含めて作る時に先に出す。 */
+  consentNotice?: ConsentNoticeContent | null
+  /** 店の後の 2 行(入口の門 `searchOpen` が真の時だけ渡す)。押すと入力を渡して離れる・検索のシートを開く。 */
+  addRows?: { onPickSaved: (fields: CreateSheetFields) => void; onSearch: () => void }
   onClosed: (outcome: CreateSheetOutcome) => void
 }) {
   const router = useRouter()
@@ -87,12 +106,15 @@ export function CreateSharedSheet({
   const baseId = useId()
 
   const [step, setStep] = useState<'form' | 'consent' | 'done'>('form')
-  const [name, setName] = useState('')
+  const [name, setName] = useState(initial?.name ?? '')
   const [nameFocused, setNameFocused] = useState(false)
-  const [daysText, setDaysText] = useState(String(SHARED_LIST_DAYS_DEFAULT))
+  const [daysText, setDaysText] = useState(String(initial?.days ?? SHARED_LIST_DAYS_DEFAULT))
   const [daysFocused, setDaysFocused] = useState(false)
   const [daysTouched, setDaysTouched] = useState(false)
-  const [memos, setMemos] = useState<Readonly<Record<string, string>>>({})
+  const [memos, setMemos] = useState<Readonly<Record<string, string>>>(initial?.memos ?? {})
+  // 改定のお知らせ(同意の取り直し)。出ている間 = true。同意した後はこのシートの中では出さない。
+  const [noticeOpen, setNoticeOpen] = useState(false)
+  const [noticeAgreed, setNoticeAgreed] = useState(false)
   const [savedMemos, setSavedMemos] = useState<ReadonlyMap<string, string>>(() => new Map())
   const [checked, setChecked] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -111,9 +133,10 @@ export function CreateSharedSheet({
     for (const googlePlaceId of idsKey.split(',')) ensureName(googlePlaceId)
   }, [ensureName, idsKey])
 
-  // 保存した店のメモ(灰色の字と「このメモを使う」)。読めなくても作れる(灰色の字が出ないだけ)。
-  const savedIdsKey = items.map((item) => item.savedPlaceId).join(',')
+  // 保存した店のメモ(灰色の字と「このメモを使う」)。読めなくても作れる(灰色の字が出ないだけ)。保存した店が無ければ読まない。
+  const savedIdsKey = items.flatMap((item) => (item.kind === 'saved' ? [item.savedPlaceId] : [])).join(',')
   useEffect(() => {
+    if (savedIdsKey === '') return
     let alive = true
     void readSavedPlaceMemos({ savedPlaceIds: savedIdsKey.split(',') })
       .then((result) => {
@@ -127,7 +150,9 @@ export function CreateSharedSheet({
 
   const days = parseExpiryDays(daysText)
   const nameValid = listNameSchema.safeParse(name).success
-  const canSubmit = nameValid && days !== null && !busy
+  // 店が 1 つも無い間は作れない(A3)。
+  const canSubmit = nameValid && days !== null && items.length > 0 && !busy
+  const hasUnsaved = hasUnsavedItem(items)
   const showDaysError = daysTouched && days === null
 
   const link = created === null ? '' : sharedListHref(new URL(clientEnv.appUrl).origin, created.token)
@@ -140,7 +165,7 @@ export function CreateSharedSheet({
       const result = await createSharedList({
         name,
         days,
-        items: items.map((item) => ({ savedPlaceId: item.savedPlaceId, memo: memos[item.savedPlaceId] ?? '' })),
+        items: toCreateInputItems(items, memos),
       })
       if (result.ok) {
         setCreated({ token: result.list.token, expiresAt: result.list.expires_at })
@@ -156,6 +181,13 @@ export function CreateSharedSheet({
         // 2 個ある(別の画面で作った・数が古かった)。シートを閉じて、上限の知らせを出す。
         pendingToastRef.current = 'shared-count-limit'
         api.close()
+        return
+      }
+      if (result.reason === 'consent_required' && consentNotice !== null) {
+        // 同意が要る(お知らせを出した後に改定が新しくなった・この画面で出していなかった)。お知らせを出し直す。
+        setNoticeAgreed(false)
+        setNoticeOpen(true)
+        setStep('form')
         return
       }
       setStep('form')
@@ -182,6 +214,11 @@ export function CreateSharedSheet({
   const goToConsent = () => {
     setDaysTouched(true)
     if (!canSubmit) return
+    // 保存していない店を含めて作る時は、お知らせが要る人には先にお知らせ(同意の後に作成の確かめの窓)。
+    if (needsConsentNotice({ hasUnsaved, noticeDue: consentNotice !== null, agreed: noticeAgreed })) {
+      setNoticeOpen(true)
+      return
+    }
     setChecked(false)
     setStep('consent')
   }
@@ -195,7 +232,18 @@ export function CreateSharedSheet({
       holdBaseline
       lockClose={busy}
       overlay={(api) =>
-        step === 'consent' ? (
+        noticeOpen && consentNotice !== null ? (
+          // 改定のお知らせ(地図で出す今の部品。文・ボタン・動きとも変えない)。同意の後に、作成の確かめの窓へ進む。
+          <ConsentNoticeDialog
+            notice={consentNotice}
+            onAgreed={() => {
+              setNoticeAgreed(true)
+              setNoticeOpen(false)
+              setChecked(false)
+              setStep('consent')
+            }}
+          />
+        ) : step === 'consent' ? (
           <>
             {/* 作成するたびの確かめの窓(改定のお知らせ `consent-notice-dialog.tsx` と同じ器・同じ値)。外を押しても閉じない。 */}
             <div aria-hidden="true" className="qs qs-scrim" style={{ position: 'absolute', inset: 0, zIndex: zBase + 10 }} />
@@ -407,8 +455,9 @@ export function CreateSharedSheet({
             {items.map((item, index) => {
               const display = displays.get(item.googlePlaceId)
               const failed = failedIds.has(item.googlePlaceId)
+              const itemKey = createDraftItemKey(item)
               return (
-                <div key={item.savedPlaceId} style={{ borderTop: '1px solid var(--border-subtle)', marginTop: 14, paddingTop: 12 }}>
+                <div key={itemKey} style={{ borderTop: '1px solid var(--border-subtle)', marginTop: 14, paddingTop: 12 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
                     <span
                       aria-hidden="true"
@@ -438,14 +487,24 @@ export function CreateSharedSheet({
                   <MemoField
                     id={`${baseId}-memo-${index}`}
                     ariaLabel={display?.displayName ?? t('create.memoLabel')}
-                    value={memos[item.savedPlaceId] ?? ''}
-                    onChange={(next) => setMemos((previous) => ({ ...previous, [item.savedPlaceId]: next }))}
-                    savedMemo={savedMemos.get(item.savedPlaceId) ?? null}
+                    value={memos[itemKey] ?? ''}
+                    onChange={(next) => setMemos((previous) => ({ ...previous, [itemKey]: next }))}
+                    savedMemo={item.kind === 'saved' ? (savedMemos.get(item.savedPlaceId) ?? null) : null}
                     disabled={busy}
                   />
                 </div>
               )
             })}
+
+            {/* 保存していない店(Places のデータ)を地図なしに出すので、Google のロゴを店の段の後・2 行の前に置く(A12・仕様 §4.4)。 */}
+            {hasUnsaved && <GoogleAttribution />}
+            {addRows !== undefined && (
+              <PlaceAddRows
+                disabled={busy}
+                onPickSaved={() => addRows.onPickSaved({ name, days: days ?? SHARED_LIST_DAYS_DEFAULT, memos })}
+                onSearch={addRows.onSearch}
+              />
+            )}
 
             <div style={{ margin: '18px 0 12px' }}>
               <p style={{ ...META, color: 'var(--fg-2)', margin: 0 }}>

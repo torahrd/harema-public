@@ -17,10 +17,15 @@ import {
 import { EXTERNAL_ARROW } from '@/app/places/[id]/place-detail-copy'
 import { sourceChipUrl, sourceLinkLabel } from '@/lib/external-link'
 import { listChoiceForNewPlace, listsOfPlace } from '@/lib/lists/list-selection'
+import { discardCreateDraft, putCreateDraft } from '@/lib/shared-lists/create-draft'
+import { newCreateDraft, pickHref, startCreateOutcome } from '@/lib/shared-lists/draft-flow'
+import type { SharedListSummary } from '@/lib/shared-lists/summary'
 import { setPlaceLists } from '../lists/list-actions'
 import { ListEditorSheet } from '../lists/list-editor-sheet'
 import { ListSheet } from '../lists/list-sheet'
 import type { ListItem } from '../lists/types'
+import { addSharedListPlaces } from '../shared-list/actions'
+import { SharedToastSlot, useSharedToast } from '../shared-list/shared-toast'
 import { DeleteConfirmDialog } from './delete-confirm-dialog'
 import { JapaneseNameSlot } from './japanese-name-slot'
 import {
@@ -119,6 +124,17 @@ type SaveSheetProps = {
   /** 新しい店を保存する時の「リスト」の初期の選び(地図で絞っているリスト)。**省略 = 空。** 地図の画面だけが渡す(店舗詳細の編集は渡さない)。
    * 保存済みの店の編集と、所属を読めなかった時には入れない。開いた時の値だけを使い、絞りが変わっても解決をやり直さない。 */
   defaultListId?: string | null
+  /**
+   * 共有から開いた保存のシートの「一時リストに入れる」(A6・単位 temp-list-unsaved)。**渡すのは入口の門(`shared_lists_search_open()`)が真の時だけ**。
+   * ボタンと注記を出すのは、これを渡され、共有から来た(`initialSourceText` がある)新しい店(「保存する」の出る時)の間だけ。
+   * `lists` = 今ある一時リスト(「入れるリストを選ぶ」シートの段)・`userId` = 検証済みの本人(下書きが本人の物かを照らすためだけ)・
+   * `onAdded` = 一時リストに入れ終え、2 つのシートを閉じた後に呼ぶ(呼び出し元が知らせを出す)。
+   */
+  sharedEntry?: {
+    lists: readonly SharedListSummary[]
+    userId: string
+    onAdded: () => void
+  }
 }
 
 export function SaveSheet({
@@ -132,6 +148,7 @@ export function SaveSheet({
   deleteRedirectsToSaved,
   placesLibrary,
   defaultListId,
+  sharedEntry,
 }: SaveSheetProps) {
   const router = useRouter()
   // シートを開いた時の絞り。解決の effect の依存に入れず、絞りが変わっても解決をやり直さない。
@@ -140,12 +157,13 @@ export function SaveSheet({
   const common = useTranslations('web.common')
   const statusNames = useTranslations('savedPlaceStatus')
   const lt = useTranslations('web.lists')
+  const sharedT = useTranslations('web.sharedList')
 
   const [entered, setEntered] = useState(false)
   const [closePending, setClosePending] = useState(false)
   const [leaving, setLeaving] = useState(false)
   /** 退場後に親へ返すもの。'close' 以外は保存または削除が通っている。 */
-  const outcomeRef = useRef<'close' | 'created' | 'updated' | 'deleted'>('close')
+  const outcomeRef = useRef<'close' | 'created' | 'updated' | 'deleted' | 'shared'>('close')
   /** キーボードの沈降を待つ上限の締切(閉じ始めた時刻 + KEYBOARD_SETTLE_MS)。 */
   const settleDeadlineRef = useRef(0)
 
@@ -165,6 +183,15 @@ export function SaveSheet({
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
   /** 削除のサーバ往復中。D5 のボタンとスクリムを塞ぎ、二重送信を防ぐ。 */
   const [deleting, setDeleting] = useState(false)
+  /** 「一時リストに入れる」: 入れるリストを選ぶシートが開いているか・入れている間(二重送信を防ぐ)。知らせは詳細と同じ置き場(画面の上端)。 */
+  const [sharedPickerOpen, setSharedPickerOpen] = useState(false)
+  const [sharing, setSharing] = useState(false)
+  const sharedToast = useSharedToast()
+  // 呼び出し元が毎回作り直す物は、退場のタイマーの依存に入れない(再描画のたびに 240ms が引き直されないように)。
+  const onAddedRef = useRef(sharedEntry?.onAdded)
+  useEffect(() => {
+    onAddedRef.current = sharedEntry?.onAdded
+  })
 
   /** 保存の前にその店が入っていたリスト(編集で解決した値。新規は空)。 */
   const [initialListIds, setInitialListIds] = useState<string[]>([])
@@ -198,7 +225,7 @@ export function SaveSheet({
   const focusedFieldRef = useRef<HTMLElement | null>(null)
 
   const mode = existingStatus === null ? 'create' : 'edit'
-  const busy = resolving || saving || deleting
+  const busy = resolving || saving || deleting || sharing
   const chipUrl = sourceChipUrl(sourceText)
   const linkLabel = chipUrl === null ? '' : sourceLinkLabel(chipUrl)
   const visible = entered && !leaving
@@ -330,6 +357,7 @@ export function SaveSheet({
     const id = window.setTimeout(() => {
       const outcome = outcomeRef.current
       if (outcome === 'close') onClose()
+      else if (outcome === 'shared') onAddedRef.current?.()
       else onSaved(outcome, listOutcomeRef.current)
     }, EXIT_MS)
     return () => window.clearTimeout(id)
@@ -399,6 +427,60 @@ export function SaveSheet({
   useEffect(() => {
     maybeFetchTitleRef.current = maybeFetchTitle
   })
+
+  // 共有から来た新しい店だけ「一時リストに入れる」を出す(保存はしない)。解決が済むまで(新規か編集かが分かるまで)は出さない。
+  const showSharedEntry = sharedEntry !== undefined && initialSourceText != null && !resolving && mode === 'create'
+
+  // 一時リストの行を押した: この店を保存していない店として、その一時リストに入れる(`saved_places` に書かない)。入ったら 2 つのシートを閉じる。
+  const addToSharedList = async (list: SharedListSummary) => {
+    if (sharing || closePending) return
+    setSharing(true)
+    try {
+      const result = await addSharedListPlaces({
+        sharedListId: list.id,
+        items: [{ kind: 'unsaved', googlePlaceId: context.googlePlaceId }],
+      })
+      if (result.ok) {
+        outcomeRef.current = 'shared'
+        beginClose()
+        return
+      }
+      if (result.reason === 'unauthenticated') {
+        markSessionNotice()
+        router.replace('/login')
+        return
+      }
+      if (result.reason === 'consent_required') {
+        // 開いたままの間に新しい改定が適用された。知らせは出さず頁を読み直し、地図を開いた時のお知らせ(map-screen)に任せる(仕様 §6.5 の A8)。
+        router.refresh()
+        return
+      }
+      sharedToast.show(
+        result.reason === 'limit' || result.reason === 'invalid_input'
+          ? 'shared-places-limit'
+          : result.reason === 'gone'
+            ? 'shared-change-gone'
+            : 'shared-error',
+      )
+    } catch {
+      sharedToast.show('shared-error')
+    } finally {
+      setSharing(false)
+    }
+  }
+
+  // 「+ 一時リストを作成する」: 2 個ある時は知らせを出して止まる。そうでなければ、この店を保存していない店として持った下書きを作り、
+  // 保存した店の一覧の選ぶ形(作る途中の帯)へ行く(同意は、作る時に作成するシートが取る)。
+  const startSharedCreate = () => {
+    if (sharedEntry === undefined) return
+    if (startCreateOutcome(sharedEntry.lists.length) === 'limit') {
+      sharedToast.show('shared-count-limit')
+      return
+    }
+    discardCreateDraft()
+    putCreateDraft(sharedEntry.userId, newCreateDraft([{ kind: 'unsaved', googlePlaceId: context.googlePlaceId }]))
+    router.push(pickHref('create'))
+  }
 
   const handleSave = async () => {
     if (busy || closePending || !canSave) return
@@ -1079,6 +1161,35 @@ export function SaveSheet({
             )}
           </button>
 
+          {/* 共有から来た新しい店(A6)。「保存する」の下に、輪郭だけのボタン(編集のシートの「削除する」と同じ器・字の色は既定)と、
+              そのすぐ下(上の間 7)に注記(保存の失敗の行と同じ字と色・1em 右へ余白でずらす)。入口の門が偽の時は渡されず、出ない。 */}
+          {showSharedEntry && (
+            <>
+              <button
+                type="button"
+                className="btn"
+                data-testid="save-to-shared"
+                disabled={busy}
+                onClick={() => setSharedPickerOpen(true)}
+                style={{
+                  width: '100%',
+                  boxSizing: 'border-box',
+                  justifyContent: 'center',
+                  marginTop: 10,
+                  cursor: busy ? 'default' : 'pointer',
+                }}
+              >
+                {sharedT('pick.addToList')}
+              </button>
+              <p
+                data-testid="save-to-shared-note"
+                style={{ margin: '7px 0 0', ...META, color: 'var(--akane-text)', paddingLeft: '1em' }}
+              >
+                {sharedT('share.notSaved')}
+              </p>
+            </>
+          )}
+
           {/* 編集状態のみ(A4 / C-W6)。新規(非編集)シートには出さない。 */}
           {mode === 'edit' && (
             <button
@@ -1129,6 +1240,23 @@ export function SaveSheet({
           onClosed={() => setNewListOpen(false)}
         />
       )}
+
+      {/* 入れるリストを選ぶシート(一時リストだけ・題は出さない。保存のシートの上・スクリム 30 / シート 31)。0 個でも見出しと作る行を出す。 */}
+      {showSharedEntry && sharedPickerOpen && sharedEntry !== undefined && (
+        <ListSheet
+          zBase={30}
+          mode="apply"
+          title={lt('pickAddTitle')}
+          lists={[]}
+          sharedOnly
+          sharedLists={sharedEntry.lists}
+          onApplyShared={(list) => void addToSharedList(list)}
+          onCreateShared={startSharedCreate}
+          onNew={() => {}}
+          onClosed={() => setSharedPickerOpen(false)}
+        />
+      )}
+      <SharedToastSlot toast={sharedToast.toast} visible={sharedToast.visible} onDismiss={sharedToast.dismiss} />
 
       {deleteConfirmOpen && (
         <DeleteConfirmDialog

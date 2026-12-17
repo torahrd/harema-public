@@ -203,7 +203,7 @@ describe('lists-filter-carry 一覧の絞りの引き継ぎ', () => {
     assert.ok(after.includes('window.history.replaceState('))
     assert.ok(after.includes('window.clearTimeout('))
     const fn = code.slice(code.indexOf('const selectStatus = useCallback'))
-    const body = fn.slice(0, fn.indexOf('[activeListId]'))
+    const body = fn.slice(0, fn.indexOf('[activeListId'))
     assert.ok(body.includes('searchWithList(`?status=${next}`, activeListId)'))
     assert.ok(!body.includes("replaceState(null, '', `?status=${next}`)"))
   })

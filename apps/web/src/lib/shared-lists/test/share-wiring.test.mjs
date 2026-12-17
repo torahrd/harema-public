@@ -11,6 +11,8 @@ import { describe, it } from 'node:test'
 const SRC = fileURLToPath(new URL('../../../', import.meta.url))
 const DIRS = ['app/(app)/s', 'app/shared-list', 'lib/shared-lists']
 const FORBIDDEN = ['details-cache', '@vis.gl/react-google-maps', 'fetchPlaceLocation', 'upsertVerifiedPlace', 'lib/places', 'admin']
+// 禁止の例外(from の file が spec をそのまま import してよい組)。ここに足す物は、Places を呼ぶ道の追加なので、計画の書込集合と照らして足す
+const ALLOWED_PLACES_IMPORTS = [['app/shared-list/actions.ts', '@/lib/places/resolve-place']]
 
 function walk(dir) {
   const out = []
@@ -53,7 +55,11 @@ describe('W-3 Google を呼ばない', () => {
     for (const file of walk(abs)) {
       it(file.slice(SRC.length), () => {
         const specs = importSpecifiers(readFileSync(file, 'utf8'))
+        const rel = file.slice(SRC.length)
         for (const spec of specs) {
+          // 保存していない店の実在の確かめ(単位 temp-list-unsaved)だけは、Server Action の file から resolve-place.ts を通って Google を呼ぶ。
+          // 門と同意の確かめを Places の前に行う 1 つの関数で、ほかの Google の入口(details・admin・details-cache)は今も禁止
+          if (ALLOWED_PLACES_IMPORTS.some(([from, imp]) => rel === from && spec === imp)) continue
           for (const bad of FORBIDDEN) assert.ok(!spec.includes(bad), `${file} が ${spec} を import している`)
         }
       })
@@ -125,14 +131,14 @@ describe('W-10 Cookie と端末の保存を使わない・ブラウザから DB 
     }
   })
 
-  it('localStorage・indexedDB を使わない。sessionStorage は pending-return.ts の 1 か所だけ(まとめて保存でログインする時の戻り先)', () => {
+  it('localStorage・indexedDB を使わない。sessionStorage は added-notice.ts(足す途中の帯で入れた後に詳細で出す知らせの 1 回の合図)・pending-return.ts(まとめて保存でログインする時の戻り先)・create-draft.ts(作る途中の下書き)の 3 か所だけ', () => {
     const usingSession = []
     for (const file of files) {
       const body = code(readFileSync(file, 'utf8'))
       assert.doesNotMatch(body, /localStorage|indexedDB/i, file.slice(SRC.length))
       if (/sessionStorage/.test(body)) usingSession.push(file.slice(SRC.length))
     }
-    assert.deepEqual(usingSession, ['lib/shared-lists/pending-return.ts'])
+    assert.deepEqual(usingSession, ['lib/shared-lists/added-notice.ts', 'lib/shared-lists/create-draft.ts', 'lib/shared-lists/pending-return.ts'])
   })
 
   it("'use client' のファイルが @supabase/* を import しない(ブラウザから DB へ直に行かない)", () => {

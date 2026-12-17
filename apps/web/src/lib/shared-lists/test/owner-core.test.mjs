@@ -1,5 +1,5 @@
 // W-11: 一時リストを作った人の操作の核(owner-core.ts): 期限・メモ・票の数と投票者・店を入れる・外す。
-// 順(Zod → getUser → open → DB)・日数の範囲・P0002 と 0 行 → gone・メモの文字の除き・入れる時の位置の振り方・20 件の上限。
+// 順(Zod → getUser → open → resolvePlace(保存していない店だけ)→ openDb → DB)・日数の範囲・P0002 と 0 行 → gone・メモの文字の除き・入れる時の位置の振り方・20 件の上限。
 // 実行: `pnpm --filter web test`(node の type stripping で直接読む。DB・ネットワークは使わない)
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -15,9 +15,13 @@ import {
 
 const SL = 'c0000000-0000-4000-8000-000000000009'
 const sp = (n) => `d0000000-0000-4000-8000-${String(n).padStart(12, '0')}`
+const GP1 = 'ChIJ_unsaved_place_1'
+const GP2 = 'ChIJ_unsaved_place_2'
+const GP3 = 'ChIJ_unsaved_place_3'
 
-function makeEnv({ user = { id: 'user-from-token' }, open = true, over = {} } = {}) {
-  const calls = { getUser: 0, open: 0, openDb: 0, db: [], order: [] }
+// resolve: googlePlaceId → 結果の表(無い鍵は places.id を返す)。呼ばれた googlePlaceId を calls.resolve に残す。
+function makeEnv({ user = { id: 'user-from-token' }, open = true, over = {}, resolve = {} } = {}) {
+  const calls = { getUser: 0, open: 0, openDb: 0, resolve: [], db: [], order: [] }
   const rec = (name, result) => async (arg) => {
     calls.db.push([name, arg])
     calls.order.push(name)
@@ -28,6 +32,11 @@ function makeEnv({ user = { id: 'user-from-token' }, open = true, over = {} } = 
     updateMemo: rec('updateMemo', { ok: true, found: true }),
     voteCounts: rec('voteCounts', { ok: true, counts: [{ position: 0, votes: 2, voters: ['たなか', 'Yuki'] }, { position: 1, votes: 0, voters: [] }] }),
     readPlaces: rec('readPlaces', { ok: true, found: true, places: [] }),
+    // 保存した店の places.id は、店の id から作った値(読めた店だけ返る)
+    readSavedPlaceRefs: rec('readSavedPlaceRefs', ({ savedPlaceIds }) => ({
+      ok: true,
+      refs: savedPlaceIds.map((id) => ({ savedPlaceId: id, placeId: `place-of-${id}` })),
+    })),
     insertPlaces: rec('insertPlaces', { ok: true }),
     readSavedMemos: rec('readSavedMemos', { ok: true, memos: [{ savedPlaceId: 'd0000000-0000-4000-8000-000000000001', memo: '個室あり' }] }),
     deletePlace: rec('deletePlace', { ok: true, found: true }),
@@ -44,6 +53,11 @@ function makeEnv({ user = { id: 'user-from-token' }, open = true, over = {} } = 
       calls.order.push('open')
       return open
     },
+    resolvePlace: async (googlePlaceId) => {
+      calls.resolve.push(googlePlaceId)
+      calls.order.push('resolve')
+      return resolve[googlePlaceId] ?? { ok: true, placeId: `place-of-${googlePlaceId}` }
+    },
     openDb: async () => {
       calls.openDb += 1
       calls.order.push('openDb')
@@ -57,8 +71,8 @@ const TWO_PLACES = {
   ok: true,
   found: true,
   places: [
-    { position: 0, savedPlaceId: sp(1) },
-    { position: 3, savedPlaceId: sp(2) },
+    { position: 0, savedPlaceId: sp(1), placeId: `place-of-${sp(1)}` },
+    { position: 3, savedPlaceId: sp(2), placeId: `place-of-${sp(2)}` },
   ],
 }
 
@@ -67,7 +81,7 @@ const OPERATIONS = [
   ['期限', runSetSharedListExpiry, { sharedListId: SL, days: 30 }, 'setExpiry'],
   ['メモ', runUpdateSharedListMemo, { sharedListId: SL, position: 0, memo: '個室' }, 'updateMemo'],
   ['票の数', runReadSharedListVoteCounts, { sharedListId: SL }, 'voteCounts'],
-  ['入れる', runAddSharedListPlaces, { sharedListId: SL, savedPlaceIds: [sp(1)] }, 'readPlaces'],
+  ['入れる', runAddSharedListPlaces, { sharedListId: SL, items: [{ kind: 'saved', savedPlaceId: sp(1) }] }, 'readPlaces'],
   // 外すは、今の店が 2 件以上ある時だけ消す(1 件なら last_place)ので、先に店を読む。
   ['外す', runRemoveSharedListPlace, { sharedListId: SL, position: 0 }, 'readPlaces', { readPlaces: TWO_PLACES }],
 ]
@@ -195,75 +209,184 @@ describe('W-11 票の数と投票者', () => {
 })
 
 describe('W-11 店を入れる(位置の振り方・20 件まで)', () => {
-  const places = (...pairs) => pairs.map(([position, n]) => ({ position, savedPlaceId: sp(n) }))
+  const placeOf = (n) => `place-of-${sp(n)}`
+  const places = (...pairs) => pairs.map(([position, n]) => ({ position, savedPlaceId: sp(n), placeId: placeOf(n) }))
+  const saved = (...ns) => ns.map((n) => ({ kind: 'saved', savedPlaceId: sp(n) }))
+  const insertedRows = (calls) => calls.db.filter(([name]) => name === 'insertPlaces').at(-1)[1].rows
+  const row = (position, n) => ({ position, savedPlaceId: sp(n), placeId: placeOf(n) })
 
   it('空きの若い位置から、入れる順に割り当てる(穴も使う)', async () => {
     const { env, calls } = makeEnv({ over: { readPlaces: { ok: true, found: true, places: places([0, 1], [2, 2], [5, 3]) } } })
-    assert.deepEqual(await runAddSharedListPlaces({ sharedListId: SL, savedPlaceIds: [sp(10), sp(11), sp(12)] }, env), { ok: true, added: 3 })
-    assert.deepEqual(calls.db.at(-1), [
-      'insertPlaces',
-      { sharedListId: SL, rows: [{ position: 1, savedPlaceId: sp(10) }, { position: 3, savedPlaceId: sp(11) }, { position: 4, savedPlaceId: sp(12) }] },
-    ])
+    assert.deepEqual(await runAddSharedListPlaces({ sharedListId: SL, items: saved(10, 11, 12) }, env), { ok: true, added: 3 })
+    assert.deepEqual(calls.db.at(-1), ['insertPlaces', { sharedListId: SL, rows: [row(1, 10), row(3, 11), row(4, 12)] }])
   })
 
   it('空のリストには位置 0 から。DB の insert は 1 回', async () => {
     const { env, calls } = makeEnv()
-    assert.deepEqual(await runAddSharedListPlaces({ sharedListId: SL, savedPlaceIds: [sp(1), sp(2)] }, env), { ok: true, added: 2 })
+    assert.deepEqual(await runAddSharedListPlaces({ sharedListId: SL, items: saved(1, 2) }, env), { ok: true, added: 2 })
     assert.deepEqual(calls.db.filter(([name]) => name === 'insertPlaces').length, 1)
-    assert.deepEqual(calls.db.at(-1)[1].rows.map((r) => r.position), [0, 1])
+    assert.deepEqual(insertedRows(calls).map((r) => r.position), [0, 1])
   })
 
   it('既に入っている店はそのまま(入れ直さない・数えない)。全部入っていれば DB に書かず added 0', async () => {
     const some = makeEnv({ over: { readPlaces: { ok: true, found: true, places: places([0, 1]) } } })
-    assert.deepEqual(await runAddSharedListPlaces({ sharedListId: SL, savedPlaceIds: [sp(1), sp(2)] }, some.env), { ok: true, added: 1 })
-    assert.deepEqual(some.calls.db.at(-1)[1].rows, [{ position: 1, savedPlaceId: sp(2) }])
+    assert.deepEqual(await runAddSharedListPlaces({ sharedListId: SL, items: saved(1, 2) }, some.env), { ok: true, added: 1 })
+    assert.deepEqual(insertedRows(some.calls), [row(1, 2)])
     const all = makeEnv({ over: { readPlaces: { ok: true, found: true, places: places([0, 1]) } } })
-    assert.deepEqual(await runAddSharedListPlaces({ sharedListId: SL, savedPlaceIds: [sp(1)] }, all.env), { ok: true, added: 0 })
+    assert.deepEqual(await runAddSharedListPlaces({ sharedListId: SL, items: saved(1) }, all.env), { ok: true, added: 0 })
     assert.ok(!all.calls.order.includes('insertPlaces'))
   })
 
   it('今ある数 + 新しく入る数が 20 を超えるなら、何も入れずに limit。ちょうど 20 は通る', async () => {
     const eighteen = Array.from({ length: 18 }, (_, i) => [i, i + 1])
     const over = makeEnv({ over: { readPlaces: { ok: true, found: true, places: places(...eighteen) } } })
-    assert.deepEqual(await runAddSharedListPlaces({ sharedListId: SL, savedPlaceIds: [sp(100), sp(101), sp(102)] }, over.env), { ok: false, reason: 'limit' })
+    assert.deepEqual(await runAddSharedListPlaces({ sharedListId: SL, items: saved(100, 101, 102) }, over.env), { ok: false, reason: 'limit' })
     assert.ok(!over.calls.order.includes('insertPlaces'))
     const exact = makeEnv({ over: { readPlaces: { ok: true, found: true, places: places(...eighteen) } } })
-    assert.deepEqual(await runAddSharedListPlaces({ sharedListId: SL, savedPlaceIds: [sp(100), sp(101)] }, exact.env), { ok: true, added: 2 })
-    assert.deepEqual(exact.calls.db.at(-1)[1].rows.map((r) => r.position), [18, 19])
+    assert.deepEqual(await runAddSharedListPlaces({ sharedListId: SL, items: saved(100, 101) }, exact.env), { ok: true, added: 2 })
+    assert.deepEqual(insertedRows(exact.calls).map((r) => r.position), [18, 19])
   })
 
   it('穴のある 20 件目: 位置 0〜19 の空きが 1 つだけでも、入れる 1 件は通る', async () => {
     const nineteen = Array.from({ length: 20 }, (_, i) => [i, i + 1]).filter(([p]) => p !== 7)
     const { env, calls } = makeEnv({ over: { readPlaces: { ok: true, found: true, places: places(...nineteen) } } })
-    assert.deepEqual(await runAddSharedListPlaces({ sharedListId: SL, savedPlaceIds: [sp(200)] }, env), { ok: true, added: 1 })
-    assert.deepEqual(calls.db.at(-1)[1].rows, [{ position: 7, savedPlaceId: sp(200) }])
+    assert.deepEqual(await runAddSharedListPlaces({ sharedListId: SL, items: saved(200) }, env), { ok: true, added: 1 })
+    assert.deepEqual(insertedRows(calls), [row(7, 200)])
   })
 
-  it('入力: 0 件・21 件・重複・uuid でない・位置や利用者の ID を足した入力の余分は無視', async () => {
-    const many = Array.from({ length: 21 }, (_, i) => sp(i + 1))
-    for (const savedPlaceIds of [[], many, [sp(1), sp(1)], ['x']]) {
+  it('入力: 0 件・21 件・重複・uuid でない・kind の無い物・古い形(savedPlaceIds)は DB に触れず invalid_input', async () => {
+    const many = saved(...Array.from({ length: 21 }, (_, i) => i + 1))
+    for (const items of [[], many, [...saved(1), ...saved(1)], [{ kind: 'saved', savedPlaceId: 'x' }], [{ savedPlaceId: sp(1) }], [{ kind: 'unsaved', googlePlaceId: '' }]]) {
       const { env, calls } = makeEnv()
-      assert.deepEqual(await runAddSharedListPlaces({ sharedListId: SL, savedPlaceIds }, env), { ok: false, reason: 'invalid_input' })
+      assert.deepEqual(await runAddSharedListPlaces({ sharedListId: SL, items }, env), { ok: false, reason: 'invalid_input' })
       assert.equal(calls.getUser, 0)
     }
+    const old = makeEnv()
+    assert.deepEqual(await runAddSharedListPlaces({ sharedListId: SL, savedPlaceIds: [sp(1)] }, old.env), { ok: false, reason: 'invalid_input' })
+    assert.equal(old.calls.getUser, 0)
   })
 
-  it('期限切れ・持ち主でない・無い一時リストは gone で書かない。読みの失敗・insert の失敗(同時の位置の取り合いの 23505 を含む)は failed', async () => {
+  it('期限切れ・持ち主でない・無い一時リストは gone で書かない。読みの失敗・insert の失敗(同時の位置の取り合いの 23505 を含む)は failed・42501 は consent_required', async () => {
     const gone = makeEnv({ over: { readPlaces: { ok: true, found: false, places: [] } } })
-    assert.deepEqual(await runAddSharedListPlaces({ sharedListId: SL, savedPlaceIds: [sp(1)] }, gone.env), { ok: false, reason: 'gone' })
+    assert.deepEqual(await runAddSharedListPlaces({ sharedListId: SL, items: saved(1) }, gone.env), { ok: false, reason: 'gone' })
     assert.ok(!gone.calls.order.includes('insertPlaces'))
     const readFail = makeEnv({ over: { readPlaces: { ok: false } } })
-    assert.deepEqual(await runAddSharedListPlaces({ sharedListId: SL, savedPlaceIds: [sp(1)] }, readFail.env), { ok: false, reason: 'failed' })
-    for (const code of ['23505', '42501', null]) {
+    assert.deepEqual(await runAddSharedListPlaces({ sharedListId: SL, items: saved(1) }, readFail.env), { ok: false, reason: 'failed' })
+    for (const code of ['23505', null]) {
       const { env } = makeEnv({ over: { insertPlaces: { ok: false, code } } })
-      assert.deepEqual(await runAddSharedListPlaces({ sharedListId: SL, savedPlaceIds: [sp(1)] }, env), { ok: false, reason: 'failed' })
+      assert.deepEqual(await runAddSharedListPlaces({ sharedListId: SL, items: saved(1) }, env), { ok: false, reason: 'failed' })
     }
+    const denied = makeEnv({ over: { insertPlaces: { ok: false, code: '42501' } } })
+    assert.deepEqual(await runAddSharedListPlaces({ sharedListId: SL, items: [{ kind: 'unsaved', googlePlaceId: GP1 }] }, denied.env), {
+      ok: false,
+      reason: 'consent_required',
+    })
   })
 
   it('入れた店のメモは送らない(後から直す)', async () => {
     const { env, calls } = makeEnv()
-    await runAddSharedListPlaces({ sharedListId: SL, savedPlaceIds: [sp(1)], memo: 'x' }, env)
+    await runAddSharedListPlaces({ sharedListId: SL, items: [{ kind: 'saved', savedPlaceId: sp(1), memo: 'x' }], memo: 'x' }, env)
     assert.ok(!JSON.stringify(calls.db.at(-1)).includes('memo'))
+  })
+
+  it('保存した店の places.id は DB(readSavedPlaceRefs)から読み、読めない(他人の行・消えた行)なら書かずに failed', async () => {
+    const { env, calls } = makeEnv({ over: { readSavedPlaceRefs: { ok: true, refs: [] } } })
+    assert.deepEqual(await runAddSharedListPlaces({ sharedListId: SL, items: saved(1) }, env), { ok: false, reason: 'failed' })
+    assert.ok(!calls.order.includes('insertPlaces'))
+    const readFail = makeEnv({ over: { readSavedPlaceRefs: { ok: false } } })
+    assert.deepEqual(await runAddSharedListPlaces({ sharedListId: SL, items: saved(1) }, readFail.env), { ok: false, reason: 'failed' })
+    assert.ok(!readFail.calls.order.includes('insertPlaces'))
+  })
+})
+
+describe('T-W1b 保存していない店を足す(resolvePlace・重なりを placeId で除く)', () => {
+  const placeOf = (n) => `place-of-${sp(n)}`
+  const un = (...gps) => gps.map((googlePlaceId) => ({ kind: 'unsaved', googlePlaceId }))
+  const insertedRows = (calls) => calls.db.filter(([name]) => name === 'insertPlaces').at(-1)[1].rows
+
+  it('順は getUser → open → resolve(保存していない店だけ)→ openDb → readPlaces → insert。行は savedPlaceId null・placeId は確かめた places.id', async () => {
+    const { env, calls } = makeEnv()
+    const result = await runAddSharedListPlaces(
+      { sharedListId: SL, items: [{ kind: 'saved', savedPlaceId: sp(1) }, ...un(GP1, GP2)] },
+      env,
+    )
+    assert.deepEqual(result, { ok: true, added: 3 })
+    assert.deepEqual(calls.resolve, [GP1, GP2], '保存した店には resolvePlace を呼ばない')
+    assert.deepEqual(calls.order, ['getUser', 'open', 'resolve', 'resolve', 'openDb', 'readPlaces', 'readSavedPlaceRefs', 'insertPlaces'])
+    assert.deepEqual(insertedRows(calls), [
+      { position: 0, savedPlaceId: sp(1), placeId: placeOf(1) },
+      { position: 1, savedPlaceId: null, placeId: `place-of-${GP1}` },
+      { position: 2, savedPlaceId: null, placeId: `place-of-${GP2}` },
+    ])
+  })
+
+  it('保存していない店だけなら readSavedPlaceRefs を呼ばない・saved_place_id は送らない(null)', async () => {
+    const { env, calls } = makeEnv()
+    assert.deepEqual(await runAddSharedListPlaces({ sharedListId: SL, items: un(GP1) }, env), { ok: true, added: 1 })
+    assert.ok(!calls.order.includes('readSavedPlaceRefs'))
+    assert.equal(insertedRows(calls)[0].savedPlaceId, null)
+  })
+
+  it('既にリストにある店(同じ placeId)は入れない: 保存していない店の行にも・保存した店から入れた行にも(placeId で照らす)', async () => {
+    const listed = [
+      { position: 0, savedPlaceId: null, placeId: `place-of-${GP1}` },
+      { position: 1, savedPlaceId: sp(5), placeId: 'place-listed-saved' },
+    ]
+    const { env, calls } = makeEnv({
+      over: { readPlaces: { ok: true, found: true, places: listed } },
+      resolve: { [GP2]: { ok: true, placeId: 'place-listed-saved' } },
+    })
+    // GP1 は保存していない店として既にある・GP2 は保存した店から入れた行と同じ places・GP3 だけが新しい
+    assert.deepEqual(await runAddSharedListPlaces({ sharedListId: SL, items: un(GP1, GP2, GP3) }, env), { ok: true, added: 1 })
+    assert.deepEqual(insertedRows(calls), [{ position: 2, savedPlaceId: null, placeId: `place-of-${GP3}` }])
+  })
+
+  it('保存した店と保存していない店が同じ places を指す時は 1 つ(先の物を残す)', async () => {
+    const { env, calls } = makeEnv({ resolve: { [GP1]: { ok: true, placeId: placeOf(1) } } })
+    assert.deepEqual(
+      await runAddSharedListPlaces({ sharedListId: SL, items: [{ kind: 'saved', savedPlaceId: sp(1) }, ...un(GP1)] }, env),
+      { ok: true, added: 1 },
+    )
+    assert.deepEqual(insertedRows(calls), [{ position: 0, savedPlaceId: sp(1), placeId: placeOf(1) }])
+  })
+
+  it('全部入っている(保存していない店だけ)なら DB に書かず added 0', async () => {
+    const { env, calls } = makeEnv({
+      over: { readPlaces: { ok: true, found: true, places: [{ position: 4, savedPlaceId: null, placeId: `place-of-${GP1}` }] } },
+    })
+    assert.deepEqual(await runAddSharedListPlaces({ sharedListId: SL, items: un(GP1) }, env), { ok: true, added: 0 })
+    assert.ok(!calls.order.includes('insertPlaces'))
+  })
+
+  it('20 を超える時は limit(保存していない店も数える)・何も入れない', async () => {
+    const nineteen = Array.from({ length: 19 }, (_, i) => ({ position: i, savedPlaceId: null, placeId: `place-x-${i}` }))
+    const { env, calls } = makeEnv({ over: { readPlaces: { ok: true, found: true, places: nineteen } } })
+    assert.deepEqual(await runAddSharedListPlaces({ sharedListId: SL, items: un(GP1, GP2) }, env), { ok: false, reason: 'limit' })
+    assert.ok(!calls.order.includes('insertPlaces'))
+  })
+
+  it('resolvePlace の失敗(closed・consent_required・place_unavailable)はそのまま返し、後の店の確かめも DB の依存も作らない', async () => {
+    for (const reason of ['closed', 'consent_required', 'place_unavailable']) {
+      const { env, calls } = makeEnv({ resolve: { [GP1]: { ok: false, reason } } })
+      assert.deepEqual(await runAddSharedListPlaces({ sharedListId: SL, items: un(GP1, GP2) }, env), { ok: false, reason })
+      assert.deepEqual(calls.resolve, [GP1])
+      assert.equal(calls.openDb, 0)
+    }
+  })
+
+  it('未ログイン・門が閉じている時は resolvePlace に触れない', async () => {
+    const anon = makeEnv({ user: null })
+    assert.deepEqual(await runAddSharedListPlaces({ sharedListId: SL, items: un(GP1) }, anon.env), { ok: false, reason: 'unauthenticated' })
+    assert.deepEqual(anon.calls.resolve, [])
+    const closed = makeEnv({ open: false })
+    assert.deepEqual(await runAddSharedListPlaces({ sharedListId: SL, items: un(GP1) }, closed.env), { ok: false, reason: 'failed' })
+    assert.deepEqual(closed.calls.resolve, [])
+  })
+
+  it('期限切れ・持ち主でない一時リスト(gone)でも Places の確かめは先に行われる(確かめる前に DB は読まない順)。gone なら書かない', async () => {
+    const { env, calls } = makeEnv({ over: { readPlaces: { ok: true, found: false, places: [] } } })
+    assert.deepEqual(await runAddSharedListPlaces({ sharedListId: SL, items: un(GP1) }, env), { ok: false, reason: 'gone' })
+    assert.ok(!calls.order.includes('insertPlaces'))
   })
 })
 
@@ -278,7 +401,7 @@ describe('W-11 店を外す', () => {
   })
 
   it('今の店が 1 件なら外さずに last_place(delete を呼ばない)', async () => {
-    const one = { ok: true, found: true, places: [{ position: 5, savedPlaceId: sp(1) }] }
+    const one = { ok: true, found: true, places: [{ position: 5, savedPlaceId: sp(1), placeId: `place-of-${sp(1)}` }] }
     const { env, calls } = makeEnv({ over: { readPlaces: one } })
     assert.deepEqual(await runRemoveSharedListPlace({ sharedListId: SL, position: 5 }, env), { ok: false, reason: 'last_place' })
     assert.ok(!calls.order.includes('deletePlace'))

@@ -8,12 +8,16 @@ import { runCreateSharedList, runDeleteSharedList } from '../share-core.ts'
 const SP1 = 'd0000000-0000-4000-8000-000000000001'
 const SP2 = 'd0000000-0000-4000-8000-000000000002'
 const SL = 'c0000000-0000-4000-8000-000000000009'
-// 作る入力の店(shared の Zod は { savedPlaceId, memo? } の配列を受ける)
-const items = (ids) => ids.map((savedPlaceId) => ({ savedPlaceId }))
+// 作る入力の店(shared の Zod は { kind: 'saved', savedPlaceId, memo? } か { kind: 'unsaved', googlePlaceId, memo? } の配列を受ける)
+const items = (ids) => ids.map((savedPlaceId) => ({ kind: 'saved', savedPlaceId }))
+const GP1 = 'ChIJ_unsaved_place_1'
+const GP2 = 'ChIJ_unsaved_place_2'
+const GP3 = 'ChIJ_unsaved_place_3'
 const ROW = { id: SL, token: 'b'.repeat(64), expires_at: '2026-12-31T00:00:00+00:00' }
 
-function makeEnv({ user = { id: 'user-from-token' }, open = true, over = {} } = {}) {
-  const calls = { getUser: 0, open: 0, openDb: 0, db: [], order: [] }
+// resolvePlace: googlePlaceId → 結果の表(無い鍵は places.id を返す)。呼ばれた googlePlaceId を calls.resolve に残す。
+function makeEnv({ user = { id: 'user-from-token' }, open = true, over = {}, resolve = {} } = {}) {
+  const calls = { getUser: 0, open: 0, openDb: 0, resolve: [], db: [], order: [] }
   const rec = (name, result) => async (arg) => {
     calls.db.push([name, arg])
     calls.order.push(name)
@@ -35,6 +39,11 @@ function makeEnv({ user = { id: 'user-from-token' }, open = true, over = {} } = 
       calls.order.push('open')
       return open
     },
+    resolvePlace: async (googlePlaceId) => {
+      calls.resolve.push(googlePlaceId)
+      calls.order.push('resolve')
+      return resolve[googlePlaceId] ?? { ok: true, placeId: `place-of-${googlePlaceId}` }
+    },
     openDb: async () => {
       calls.openDb += 1
       calls.order.push('openDb')
@@ -51,13 +60,13 @@ describe('W-2 作る', () => {
       {
         name: ' 忘年会 ',
         days: 14,
-        items: [{ savedPlaceId: SP1, memo: ' 個室あり\r\n8 人 ' }, { savedPlaceId: SP2 }],
+        items: [{ kind: 'saved', savedPlaceId: SP1, memo: ' 個室あり\r\n8 人 ' }, { kind: 'saved', savedPlaceId: SP2 }],
         userId: 'x',
       },
       env,
     )
     assert.deepEqual(result, { ok: true, list: ROW })
-    assert.deepEqual(calls.order, ['getUser', 'open', 'openDb', 'createSharedList'])
+    assert.deepEqual(calls.order, ['getUser', 'open', 'openDb', 'createSharedList'], '保存した店だけなら resolvePlace は呼ばない')
     assert.deepEqual(calls.db, [
       [
         'createSharedList',
@@ -65,8 +74,8 @@ describe('W-2 作る', () => {
           name: '忘年会',
           days: 14,
           items: [
-            { savedPlaceId: SP1, memo: '個室あり\n8 人' },
-            { savedPlaceId: SP2, memo: null },
+            { kind: 'saved', savedPlaceId: SP1, memo: '個室あり\n8 人' },
+            { kind: 'saved', savedPlaceId: SP2, memo: null },
           ],
         },
       ],
@@ -87,7 +96,10 @@ describe('W-2 作る', () => {
       { name: 'x', days: 30, items: items([SP1, SP1]) },
       { name: '', days: 30, items: items([SP1]) },
       { name: 'x', days: 30, items: items(['not-uuid']) },
-      { name: 'x', days: 30, items: [{ savedPlaceId: SP1, memo: 'あ'.repeat(501) }] },
+      { name: 'x', days: 30, items: [{ kind: 'saved', savedPlaceId: SP1, memo: 'あ'.repeat(501) }] },
+      { name: 'x', days: 30, items: [{ savedPlaceId: SP1 }] },
+      { name: 'x', days: 30, items: [{ kind: 'unsaved', googlePlaceId: GP1 }, { kind: 'unsaved', googlePlaceId: GP1 }] },
+      { name: 'x', days: 30, items: [{ kind: 'unsaved' }] },
       null,
     ]) {
       const { env, calls } = makeEnv()
@@ -101,7 +113,8 @@ describe('W-2 作る', () => {
     for (const input of [
       { name: 'x', days: 1, items: items([SP1]) },
       { name: 'x', days: 90, items: items(twenty) },
-      { name: 'x', days: 30, items: [{ savedPlaceId: SP1, memo: 'あ'.repeat(500) }] },
+      { name: 'x', days: 30, items: [{ kind: 'saved', savedPlaceId: SP1, memo: 'あ'.repeat(500) }] },
+      { name: 'x', days: 30, items: [{ kind: 'unsaved', googlePlaceId: GP1, memo: 'あ'.repeat(500) }] },
     ]) {
       assert.equal((await runCreateSharedList(input, makeEnv().env)).ok, true)
     }
@@ -120,11 +133,14 @@ describe('W-2 作る', () => {
     assert.equal(calls.openDb, 0)
   })
 
-  it('SQLSTATE 54000 は limit・ほかは failed。失敗しても DB の呼びは 1 回だけ(親を消す処理が無い)', async () => {
+  it('SQLSTATE 54000 は limit・42501(RLS の拒否 = 同意が足りない)は consent_required・ほかは failed。失敗しても DB の呼びは 1 回だけ(親を消す処理が無い)', async () => {
     const limited = makeEnv({ over: { createSharedList: { ok: false, code: '54000' } } })
     assert.deepEqual(await runCreateSharedList({ name: 'x', days: 30, items: items([SP1]) }, limited.env), { ok: false, reason: 'limit' })
     assert.deepEqual(limited.calls.order.filter((n) => n.endsWith('SharedList')), ['createSharedList'])
-    for (const code of ['42501', '22023', 'P0002', null]) {
+    const denied = makeEnv({ over: { createSharedList: { ok: false, code: '42501' } } })
+    assert.deepEqual(await runCreateSharedList({ name: 'x', days: 30, items: items([SP1]) }, denied.env), { ok: false, reason: 'consent_required' })
+    assert.deepEqual(denied.calls.order.filter((n) => n.endsWith('SharedList')), ['createSharedList'])
+    for (const code of ['22023', 'P0002', null]) {
       const failed = makeEnv({ over: { createSharedList: { ok: false, code } } })
       assert.deepEqual(await runCreateSharedList({ name: 'x', days: 30, items: items([SP1]) }, failed.env), { ok: false, reason: 'failed' })
       assert.deepEqual(failed.calls.order.filter((n) => n.endsWith('SharedList')), ['createSharedList'])
@@ -140,6 +156,110 @@ describe('W-2 作る', () => {
     assert.ok(!deps.includes('insertSharedList'))
     assert.ok(!/from\('shared_lists'\)\s*\.insert/.test(deps))
     assert.ok(deps.includes("rpc('create_shared_list'"))
+  })
+})
+
+describe('T-W1 保存していない店を含めて作る(resolvePlace・同じ placeId は 1 つ・saved_places に書かない)', () => {
+  it('混ぜた入力: resolvePlace は保存していない店だけ呼ぶ(順は getUser → open → resolve → openDb → DB)・DB へは保存した店は savedPlaceId・保存していない店は placeId と memo', async () => {
+    const { env, calls } = makeEnv()
+    const result = await runCreateSharedList(
+      {
+        name: '忘年会',
+        days: 7,
+        items: [
+          { kind: 'saved', savedPlaceId: SP1, memo: '保存した店のメモ' },
+          { kind: 'unsaved', googlePlaceId: GP1, memo: ' 検索した店 ' },
+          { kind: 'unsaved', googlePlaceId: GP2 },
+        ],
+      },
+      env,
+    )
+    assert.deepEqual(result, { ok: true, list: ROW })
+    assert.deepEqual(calls.resolve, [GP1, GP2], '保存した店には resolvePlace を呼ばない(B9)')
+    assert.deepEqual(calls.order, ['getUser', 'open', 'resolve', 'resolve', 'openDb', 'createSharedList'])
+    assert.deepEqual(calls.db, [
+      [
+        'createSharedList',
+        {
+          name: '忘年会',
+          days: 7,
+          items: [
+            { kind: 'saved', savedPlaceId: SP1, memo: '保存した店のメモ' },
+            { kind: 'unsaved', placeId: `place-of-${GP1}`, memo: '検索した店' },
+            { kind: 'unsaved', placeId: `place-of-${GP2}`, memo: null },
+          ],
+        },
+      ],
+    ])
+  })
+
+  it('保存していない店だけでも作れる(保存した店が 1 つも無くてよい)', async () => {
+    const { env, calls } = makeEnv()
+    assert.equal((await runCreateSharedList({ name: 'x', days: 30, items: [{ kind: 'unsaved', googlePlaceId: GP1 }] }, env)).ok, true)
+    assert.deepEqual(calls.resolve, [GP1])
+  })
+
+  it('同じ placeId になった保存していない店は 1 つ(先の物を残す・メモも先の物)', async () => {
+    const { env, calls } = makeEnv({ resolve: { [GP2]: { ok: true, placeId: `place-of-${GP1}` } } })
+    const result = await runCreateSharedList(
+      {
+        name: 'x',
+        days: 30,
+        items: [
+          { kind: 'unsaved', googlePlaceId: GP1, memo: '先' },
+          { kind: 'unsaved', googlePlaceId: GP2, memo: '後' },
+          { kind: 'unsaved', googlePlaceId: GP3 },
+        ],
+      },
+      env,
+    )
+    assert.equal(result.ok, true)
+    assert.deepEqual(calls.db[0][1].items, [
+      { kind: 'unsaved', placeId: `place-of-${GP1}`, memo: '先' },
+      { kind: 'unsaved', placeId: `place-of-${GP3}`, memo: null },
+    ])
+  })
+
+  it('resolvePlace の失敗(closed・consent_required・place_unavailable)はそのまま返し、後の店の確かめも DB の依存も作らない', async () => {
+    for (const reason of ['closed', 'consent_required', 'place_unavailable']) {
+      const { env, calls } = makeEnv({ resolve: { [GP1]: { ok: false, reason } } })
+      const result = await runCreateSharedList(
+        { name: 'x', days: 30, items: [{ kind: 'unsaved', googlePlaceId: GP1 }, { kind: 'unsaved', googlePlaceId: GP2 }] },
+        env,
+      )
+      assert.deepEqual(result, { ok: false, reason })
+      assert.deepEqual(calls.resolve, [GP1], '先の失敗で止まる')
+      assert.equal(calls.openDb, 0)
+      assert.deepEqual(calls.db, [])
+    }
+  })
+
+  it('未ログイン・門が閉じている時は、Places の確かめ(resolvePlace)にも触れない', async () => {
+    const input = { name: 'x', days: 30, items: [{ kind: 'unsaved', googlePlaceId: GP1 }] }
+    const anon = makeEnv({ user: null })
+    assert.deepEqual(await runCreateSharedList(input, anon.env), { ok: false, reason: 'unauthenticated' })
+    assert.deepEqual(anon.calls.resolve, [])
+    const closed = makeEnv({ open: false })
+    assert.deepEqual(await runCreateSharedList(input, closed.env), { ok: false, reason: 'failed' })
+    assert.deepEqual(closed.calls.resolve, [])
+  })
+
+  it('入力の形が違えば(保存していない店でも)getUser にも resolvePlace にも触れない', async () => {
+    const { env, calls } = makeEnv()
+    assert.deepEqual(
+      await runCreateSharedList({ name: 'x', days: 30, items: [{ kind: 'unsaved', googlePlaceId: '' }] }, env),
+      { ok: false, reason: 'invalid_input' },
+    )
+    assert.equal(calls.getUser, 0)
+    assert.deepEqual(calls.resolve, [])
+  })
+
+  it('T-W1c 核と依存は saved_places に書かない(保存していない店の道に saved_places への insert・upsert が無い)', () => {
+    const strip = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
+    const core = strip(readFileSync(new URL('../share-core.ts', import.meta.url), 'utf8'))
+    assert.ok(!core.includes('saved_places'))
+    const deps = strip(readFileSync(new URL('../share-deps.ts', import.meta.url), 'utf8'))
+    assert.ok(!/from\('saved_places'\)\s*\.(insert|upsert|update|delete)/.test(deps))
   })
 })
 

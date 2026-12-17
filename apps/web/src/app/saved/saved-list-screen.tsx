@@ -12,11 +12,13 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   SAVED_PLACE_STATUSES,
+  SHARED_LIST_DAYS_DEFAULT,
   SHARED_LIST_MAX_PER_USER,
   SHARED_LIST_PLACES_MAX,
   type SavedPlaceStatus,
 } from '@harema/shared/constants'
 import { filterByList, pinIconFor } from '@harema/shared/lists'
+import type { CreateDraftItem } from '@harema/shared/validations'
 import { FullViewportShell } from '@/app/full-viewport-shell'
 import { clientEnv } from '@/env/client'
 import {
@@ -35,16 +37,32 @@ import {
   toggleSelection,
 } from '@/lib/lists/list-selection'
 import { getPlaceDetails } from '@/lib/places/details-cache'
-import { BulkBar } from '../lists/bulk-bar'
+import { discardCreateDraft, putCreateDraft } from '@/lib/shared-lists/create-draft'
+import {
+  PICK_PARAM,
+  detailHref,
+  initialCheckedIds,
+  itemsAfterPick,
+  itemsOverLimit,
+  memosForItems,
+  newCreateDraft,
+  sheetReturnHref,
+  withUnsavedPlace,
+  type PickMode,
+} from '@/lib/shared-lists/draft-flow'
+import { useCreateDraft } from '@/lib/shared-lists/use-create-draft'
+import { BulkBar, PickBar } from '../lists/bulk-bar'
 import { BulkDeleteDialog } from '../lists/bulk-delete-dialog'
 import { changeListPlaces } from '../lists/list-actions'
 import { ListChips } from '../lists/list-chips'
 import { ListEditorSheet } from '../lists/list-editor-sheet'
 import { ListSheet, useListSheetCover } from '../lists/list-sheet'
-import { CreateSharedSheet, type CreateSheetOutcome } from '../lists/shared/create-sheet'
+import { CreateSharedSheet, type CreateSheetFields, type CreateSheetOutcome } from '../lists/shared/create-sheet'
+import { SearchPlaceSheet } from '../lists/shared/search-place-sheet'
 import type { SharedListSummary, SharedListsState } from '@/lib/shared-lists/summary'
 import { StatusPickSheet } from '../lists/status-pick-sheet'
 import type { ListItem } from '../lists/types'
+import type { ConsentNoticeContent } from '../map/consent-notice-dialog'
 import { MapToast } from '../map/map-toast'
 import type { BulkErrorToastVariant, BulkLimitToastVariant, ListToastVariant } from '../map/types'
 import { addSharedListPlaces } from '../shared-list/actions'
@@ -64,6 +82,7 @@ import { SavedListMap } from './saved-list-map'
 import type { PlaceDisplay, SavedListCounts, SavedListRow } from './types'
 import { BODY, META, NUM, heading } from '../text-styles'
 import { markSessionNotice } from '@/lib/session-notice'
+import { markSharedAddedNotice } from '@/lib/shared-lists/added-notice'
 
 type SavedListScreenProps = {
   rows: SavedListRow[]
@@ -78,6 +97,15 @@ type SavedListScreenProps = {
    * 帯の「一時リストを作成する」と「リストに入れる」のシートの一時リストの段を描かない(門が閉じた人には出ない)。
    */
   sharedLists: SharedListsState
+  /** 検証済みの本人(`getVerifiedUser()` の `sub`)。一時リストの下書きが本人の物かを照らすためだけに使う。 */
+  userId: string
+  /** 改定のお知らせの中身(お知らせが要る人だけ)。保存していない店を含めて作る時に、作成するシートが先に出す。 */
+  consentNotice: ConsentNoticeContent | null
+  /**
+   * 選ぶ形の印(`?pick=create|add`。「リスト」の画面・詳細の「+ 保存した店から選ぶ」が付ける。入口の門 `searchOpen` が偽の人には null)。
+   * 印があり、下書きが本人の物で在る時だけ、一時リストの下書きの選ぶ形(帯のボタンは 1 つ・チェックはタブと札を替えても残る)で開く。
+   */
+  initialPick: PickMode | null
 }
 
 /** トースト退場アニメの尺。globals.css の `--dur-slow: 240ms` と一致させる。 */
@@ -97,7 +125,17 @@ type ScreenToastVariant =
  * 中身を分けてここで包む。地図は `saved-list-map.tsx` に 1 つ。一覧を開くたび(詳細から
  * 戻るたびを含む)に Map loads が 1 回(タブを替えても作り直さない)。
  */
-export function SavedListScreen({ rows, counts, initialStatus, lists, listsOpen, sharedLists }: SavedListScreenProps) {
+export function SavedListScreen({
+  rows,
+  counts,
+  initialStatus,
+  lists,
+  listsOpen,
+  sharedLists,
+  userId,
+  consentNotice,
+  initialPick,
+}: SavedListScreenProps) {
   // 地図の SDK の言語は表示言語に合わせる。region は国の書式と順位の指定なので JP のまま。
   const locale = useLocale()
   return (
@@ -109,12 +147,25 @@ export function SavedListScreen({ rows, counts, initialStatus, lists, listsOpen,
         lists={lists}
         listsOpen={listsOpen}
         sharedLists={sharedLists}
+        userId={userId}
+        consentNotice={consentNotice}
+        initialPick={initialPick}
       />
     </APIProvider>
   )
 }
 
-function SavedListView({ rows, counts, initialStatus, lists, listsOpen, sharedLists }: SavedListScreenProps) {
+function SavedListView({
+  rows,
+  counts,
+  initialStatus,
+  lists,
+  listsOpen,
+  sharedLists,
+  userId,
+  consentNotice,
+  initialPick,
+}: SavedListScreenProps) {
   const t = useTranslations('web.savedList')
   const router = useRouter()
   const lt = useTranslations('web.lists')
@@ -147,7 +198,28 @@ function SavedListView({ rows, counts, initialStatus, lists, listsOpen, sharedLi
   }, [activeListId])
   // 「選ぶ」の状態(頭の入口から入る別の状態)。選んだ行は `saved_places.id`(100 件まで)。
   const [selecting, setSelecting] = useState(false)
-  const [checkedIds, setCheckedIds] = useState<string[]>([])
+  // 一時リストの下書きの選ぶ形(単位 temp-list-unsaved・A3)。pickMode = 作る途中・足す途中(印があれば最初から)。
+  // 下書き(sessionStorage)は最初の描画の後に読めるので、チェックは「触った後の値(checkedOverride)」と「下書きの保存した店(draftChecked)」から導く
+  // (描画がサーバと食い違わない・effect 内の setState を避ける)。inPlacePick = 保存した店の一覧の中のシートから入った選ぶ形(帯は同じ画面のシートへ戻る)。
+  const draft = useCreateDraft(userId)
+  const [pickMode, setPickMode] = useState<PickMode | null>(initialPick)
+  const [inPlacePick, setInPlacePick] = useState(false)
+  const [checkedOverride, setCheckedOverride] = useState<string[] | null>(null)
+  const rowIds = useMemo(() => new Set(rows.map((row) => row.id)), [rows])
+  const draftChecked = useMemo(() => initialCheckedIds(draft, rowIds), [draft, rowIds])
+  const pickActive = pickMode !== null && draft !== null && draft.mode === pickMode
+  const checkedIds = useMemo(
+    () => checkedOverride ?? (pickActive ? draftChecked : []),
+    [checkedOverride, pickActive, draftChecked],
+  )
+  const setCheckedIds = useCallback(
+    (next: string[] | ((current: string[]) => string[])) => {
+      const base = pickActive ? draftChecked : []
+      setCheckedOverride((previous) => (typeof next === 'function' ? next(previous ?? base) : next))
+    },
+    [pickActive, draftChecked],
+  )
+  const selectingNow = selecting || pickActive
   // シート。bulk = 一括の入れるリストを選ぶ。statusSheetOpen = 一括の状態を選ぶ。
   // newListOpen = 名前とアイコン(「入れるリストを選ぶ」の「新しいリスト」から開く。作ったら選んだ店をそのまま入れる)。
   // deleteConfirmOpen = 一括の削除の確認。busy = 一括の送信中(帯のボタンを押せなくする)。
@@ -156,8 +228,15 @@ function SavedListView({ rows, counts, initialStatus, lists, listsOpen, sharedLi
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [newListOpen, setNewListOpen] = useState(false)
-  // 一時リストを作るシート(帯の「一時リストを作成する」から)。
-  const [sharedCreateOpen, setSharedCreateOpen] = useState(false)
+  // 一時リストを作るシート(帯の「一時リストを作成する」・選ぶ形の帯から)。items = シートの店(保存した店と、検索で足した保存していない店)・
+  // fields = 下書きから戻った時の入力。null = 閉じている。searching = 「店を検索して入れる」のシート。
+  const [sharedSheet, setSharedSheet] = useState<{
+    key: number
+    items: CreateDraftItem[]
+    fields: CreateSheetFields
+  } | null>(null)
+  const [searching, setSearching] = useState(false)
+  const sharedCreateOpen = sharedSheet !== null
   const sheetOpen = bulkSheet !== null || statusSheetOpen || newListOpen || sharedCreateOpen
   // シートが開いている間、地図の器の下端をシートの上端で終える(Google の帰属表示を隠さない)。
   const mapOuterRef = useRef<HTMLDivElement>(null)
@@ -272,31 +351,45 @@ function SavedListView({ rows, counts, initialStatus, lists, listsOpen, sharedLi
     (next: SavedPlaceStatus) => {
     setStatus(next)
     setSelectedId(null)
-    setCheckedIds([])
+    // 一時リストの下書きの選ぶ形では、タブを替えてもチェックは外れない(A3)。
+    if (!pickActive) setCheckedIds([])
     // 新しいタブは先頭から見せる(前のタブで動かした位置のままだと 1 番からの札とピンが食い違い、
     // 先頭の行も取得されない)。即時に戻す(滑らかだと途中の行が交差して取得が増える)。
     listRef.current?.scrollTo({ top: 0, behavior: 'instant' })
     // URL だけを追随させる(サーバを再実行しない = 解決済みの表示値が生き残る)。
     // pushState にしないのは、タブを触るたびに履歴が積まれて戻るが効きにくくなるため。
     // 絞り(`list`)は落とさない。
-    window.history.replaceState(null, '', searchWithList(`?status=${next}`, activeListId))
+    // 選ぶ形の印(`pick`)は残す(読み直しても選ぶ形で開く)。
+    const pickParam = new URLSearchParams(window.location.search).get(PICK_PARAM)
+    const nextSearch = searchWithList(`?status=${next}`, activeListId)
+    window.history.replaceState(
+      null,
+      '',
+      pickParam === null ? nextSearch : `${nextSearch}&${PICK_PARAM}=${encodeURIComponent(pickParam)}`,
+    )
   },
-    [activeListId],
+    [activeListId, pickActive, setCheckedIds],
   )
 
   const clearSelection = useCallback(() => setSelectedId(null), [])
 
   // 札を替えたら、タブを替えた時と同じ扱い(選びを外す・一覧を先頭へ即時に戻す)。地図の範囲は markers の変化で合わせ直る。
-  const selectList = useCallback((next: string | null) => {
-    setSelectedListId(next)
-    setSelectedId(null)
-    setCheckedIds([])
-    listRef.current?.scrollTo({ top: 0, behavior: 'instant' })
-  }, [])
+  // 一時リストの下書きの選ぶ形では、札を替えてもチェックは外れない(A3)。
+  const selectList = useCallback(
+    (next: string | null) => {
+      setSelectedListId(next)
+      setSelectedId(null)
+      if (!pickActive) setCheckedIds([])
+      listRef.current?.scrollTo({ top: 0, behavior: 'instant' })
+    },
+    [pickActive, setCheckedIds],
+  )
 
   const endSelecting = useCallback(() => {
     setSelecting(false)
-    setCheckedIds([])
+    setPickMode(null)
+    setInPlacePick(false)
+    setCheckedOverride([])
   }, [])
 
   // 一括でリストへ入れる・外す。結果は知らせで伝える。成功したら選びが終わる(失敗では選びを残す)。
@@ -326,8 +419,18 @@ function SavedListView({ rows, counts, initialStatus, lists, listsOpen, sharedLi
     [showToast, endSelecting, router],
   )
 
+  // チェックを付けた行(付けた順)。一覧の全ての行から引く(選ぶ形ではタブをまたいでチェックが残る)。
+  const checkedRows = useMemo(() => {
+    const byId = new Map(rows.map((row) => [row.id, row]))
+    return checkedIds.flatMap((id) => {
+      const row = byId.get(id)
+      return row === undefined ? [] : [{ savedPlaceId: row.id, googlePlaceId: row.googlePlaceId }]
+    })
+  }, [rows, checkedIds])
+
   // 帯の「一時リストを作成する」。既に 2 個ある時・21 件以上を選んでいる時は、シートを開かず失敗の知らせを出す
   // (今の「一度に選べるのは {count} 件までです。」と同じ器。所有者 2026-12-11 22:42・harema#152 のコメント 7622380423)。
+  // 新しく始める時は前の下書きを捨てて、選んだ店だけのシートを開く(店の後の 2 行は入口の門が真の時だけ)。
   const startSharedCreate = useCallback(() => {
     if (!sharedLists.open) return
     if (sharedLists.lists.length >= SHARED_LIST_MAX_PER_USER) {
@@ -338,38 +441,81 @@ function SavedListView({ rows, counts, initialStatus, lists, listsOpen, sharedLi
       showToast('shared-places-limit')
       return
     }
-    setSharedCreateOpen(true)
-  }, [sharedLists, checkedIds.length, showToast])
+    const items = itemsAfterPick([], checkedRows)
+    discardCreateDraft()
+    putCreateDraft(userId, newCreateDraft(items))
+    setSharedSheet({
+      key: Date.now(),
+      items,
+      fields: { name: '', days: SHARED_LIST_DAYS_DEFAULT, memos: {} },
+    })
+  }, [sharedLists, checkedIds.length, checkedRows, showToast, userId])
 
-  // 作るシートが閉じた後: 作った時は選びを終え、シートが決めた知らせ(コピーした・できなかった・上限)を出す。作らずに閉じた時は選びを残す。
+  // 作るシートが閉じた後: 下書きは役目を終える(作った・閉じて取り消した)。作った時は選びを終え、シートが決めた知らせ(コピーした・できなかった・上限)を出す。
+  // 作らずに閉じた時は選びを残す。
   const finishSharedCreate = useCallback(
     (outcome: CreateSheetOutcome) => {
-      setSharedCreateOpen(false)
+      discardCreateDraft()
+      setSharedSheet(null)
+      setSearching(false)
       if (outcome.created) endSelecting()
       if (outcome.toast !== undefined) showToast(outcome.toast)
     },
     [endSelecting, showToast],
   )
 
-  // 作った後の一時リストへ、選んだ店を入れる(「リストに入れる」のシートの一時リストの段)。20 件を超える時は何も入れず上限の知らせ。
-  const applySharedAdd = useCallback(
-    async (list: SharedListSummary) => {
-      if (checkedIds.length > SHARED_LIST_PLACES_MAX) {
+  // 作るシートの「+ 保存した店から選ぶ」。入力と店を下書きに置き、この画面の選ぶ形(作る途中の帯)へ入る。下書きの保存した店にチェックを付けておく。
+  const pickSavedFromSheet = useCallback(
+    (fields: CreateSheetFields) => {
+      if (sharedSheet === null) return
+      const next = { ...newCreateDraft(sharedSheet.items), name: fields.name, days: fields.days, memos: { ...fields.memos } }
+      putCreateDraft(userId, next)
+      setSharedSheet(null)
+      setSearching(false)
+      // 一括の選びから来た時も、選ぶ形に入ったら一括の選びは終える(帯は選ぶ形の帯だけ)。
+      setSelecting(false)
+      setPickMode('create')
+      setInPlacePick(true)
+      setCheckedOverride(initialCheckedIds(next, rowIds))
+    },
+    [sharedSheet, userId, rowIds],
+  )
+
+  // 検索で選んだ店を、保存していない店としてシートの店に足す(同じ店が在れば足さない・20 店まで)。
+  const addSearchedPlace = useCallback(
+    (googlePlaceId: string) => {
+      if (sharedSheet === null) return
+      const next = withUnsavedPlace(sharedSheet.items, googlePlaceId)
+      if (!next.added) return
+      if (itemsOverLimit(next.items)) {
         showToast('shared-places-limit')
         return
       }
+      putCreateDraft(userId, { ...newCreateDraft(next.items), name: '', memos: {} })
+      setSharedSheet({ ...sharedSheet, items: next.items })
+    },
+    [sharedSheet, showToast, userId],
+  )
+
+  // 作った後の一時リストへ、選んだ店を入れる(「リストに入れる」のシートの一時リストの段・選ぶ形の帯の「一時リストに入れる」)。20 件を超える時は何も入れず上限の知らせ。
+  // 成功した時は true。失敗の知らせはここで出す。
+  const addCheckedToSharedList = useCallback(
+    async (sharedListId: string): Promise<boolean> => {
+      if (checkedIds.length > SHARED_LIST_PLACES_MAX) {
+        showToast('shared-places-limit')
+        return false
+      }
       setBusy(true)
       try {
-        const result = await addSharedListPlaces({ sharedListId: list.id, savedPlaceIds: checkedIds })
-        if (result.ok) {
-          showToast('shared-added')
-          endSelecting()
-          return
-        }
+        const result = await addSharedListPlaces({
+          sharedListId,
+          items: checkedIds.map((savedPlaceId) => ({ kind: 'saved' as const, savedPlaceId })),
+        })
+        if (result.ok) return true
         if (result.reason === 'unauthenticated') {
           markSessionNotice()
           router.replace('/login')
-          return
+          return false
         }
         showToast(
           result.reason === 'limit' || result.reason === 'invalid_input'
@@ -378,16 +524,73 @@ function SavedListView({ rows, counts, initialStatus, lists, listsOpen, sharedLi
               ? 'shared-change-gone'
               : 'shared-error',
         )
-        return
+        return false
       } catch {
         // 握り潰しではない。失敗の知らせを出す。
       } finally {
         setBusy(false)
       }
       showToast('shared-error')
+      return false
     },
-    [checkedIds, showToast, endSelecting, router],
+    [checkedIds, showToast, router],
   )
+
+  const applySharedAdd = useCallback(
+    async (list: SharedListSummary) => {
+      if (await addCheckedToSharedList(list.id)) {
+        showToast('shared-added')
+        endSelecting()
+      }
+    },
+    [addCheckedToSharedList, showToast, endSelecting],
+  )
+
+  // 選ぶ形の帯のボタン(1 つだけ)。作る途中は、チェックの店 + 下書きの保存していない店を下書きに置き、作成するシートへ戻る
+  // (「リスト」の画面から来た時は /lists の上のシート・この画面の中から入った時はこの画面のシート)。足す途中は、チェックの店を入れて詳細へ戻る。
+  const pressPickBar = useCallback(async () => {
+    if (!pickActive || draft === null) return
+    if (draft.mode === 'create') {
+      const items = itemsAfterPick(draft.items, checkedRows)
+      if (itemsOverLimit(items)) {
+        showToast('shared-places-limit')
+        return
+      }
+      const next = { ...draft, items, memos: memosForItems(items, draft.memos) }
+      putCreateDraft(userId, next)
+      if (inPlacePick) {
+        setPickMode(null)
+        setInPlacePick(false)
+        setCheckedOverride([])
+        setSharedSheet({
+          key: Date.now(),
+          items,
+          fields: { name: next.name, days: next.days, memos: next.memos },
+        })
+        return
+      }
+      router.push(sheetReturnHref())
+      return
+    }
+    if (draft.sharedListId === undefined) return
+    if (await addCheckedToSharedList(draft.sharedListId)) {
+      discardCreateDraft()
+      // 詳細へ戻ったら「一時リストに入れました。」を出す(一覧から入れた時の `applySharedAdd` と同じ知らせ。iPhone は詳細へ戻って出す)。
+      markSharedAddedNotice(draft.sharedListId)
+      router.push(detailHref(draft.sharedListId))
+    }
+  }, [pickActive, draft, checkedRows, inPlacePick, userId, router, showToast, addCheckedToSharedList])
+
+  // 選ぶ形の「キャンセル」。下書きを捨てる。「リスト」の画面・詳細から来た時はそこへ戻り、この画面の中から入った時は選びを終える。
+  const cancelPick = useCallback(() => {
+    const sharedListId = draft?.sharedListId
+    discardCreateDraft()
+    if (inPlacePick) {
+      endSelecting()
+      return
+    }
+    router.push(pickMode === 'add' && sharedListId !== undefined ? detailHref(sharedListId) : '/lists')
+  }, [draft, inPlacePick, pickMode, endSelecting, router])
 
   // 一括の状態の変更。今のタブの状態(`status`)を `from` として送る。結果は知らせで伝える。成功したら選びが終わる(失敗では選びを残す)。
   const changeStatus = useCallback(
@@ -458,7 +661,8 @@ function SavedListView({ rows, counts, initialStatus, lists, listsOpen, sharedLi
   // タブの札の数。すべてならサーバの数、絞っている時は行・ピンと同じ絞りを通した数。
   const tabCounts = countsForTabs(counts, rows, activeListId)
   // 「選ぶ」を押せるのは、選んでいる間か、見えている行がある時だけ(0 件の絞り・空のタブでは押せない)。
-  const canSelect = selectEntryEnabled(visibleRows.length, selecting)
+  // 選ぶ形(一時リストの下書き)の間は、行が 0 件でも「キャンセル」を押せる。
+  const canSelect = selectEntryEnabled(visibleRows.length, selecting) || pickActive
 
   return (
     <FullViewportShell>
@@ -507,14 +711,14 @@ function SavedListView({ rows, counts, initialStatus, lists, listsOpen, sharedLi
             color: 'var(--fg-1)',
           }}
         >
-          {selecting ? lt('selectedCount', { count: checkedIds.length }) : t('title')}
+          {selectingNow ? lt('selectedCount', { count: checkedIds.length }) : t('title')}
         </span>
         {listsOpen && (
           <button
             type="button"
             data-testid="list-select"
             disabled={!canSelect}
-            onClick={() => (selecting ? endSelecting() : setSelecting(true))}
+            onClick={() => (pickActive ? cancelPick() : selecting ? endSelecting() : setSelecting(true))}
             style={{
               ...META,
               marginLeft: 'auto',
@@ -531,7 +735,7 @@ function SavedListView({ rows, counts, initialStatus, lists, listsOpen, sharedLi
               ...(canSelect ? {} : { opacity: 0.5, cursor: 'default' }),
             }}
           >
-            {selecting ? common('cancel') : lt('select')}
+            {selectingNow ? common('cancel') : lt('select')}
           </button>
         )}
       </header>
@@ -687,7 +891,7 @@ function SavedListView({ rows, counts, initialStatus, lists, listsOpen, sharedLi
                 onVisible={handleRowVisible}
                 icon={pinIconFor(row.listIds, lists, activeListId)}
                 showIconSlot={listsOpen && lists.length > 0}
-                selecting={selecting}
+                selecting={selectingNow}
                 checked={checkedIds.includes(row.id)}
                 onToggle={() => {
                   // 上限(100 件)まで選んだ後に、まだ選んでいない行を押した時は、選びを変えず知らせを出す。
@@ -704,6 +908,9 @@ function SavedListView({ rows, counts, initialStatus, lists, listsOpen, sharedLi
         )}
       </div>
 
+      {listsOpen && pickActive && pickMode !== null && (
+        <PickBar mode={pickMode} checkedCount={checkedIds.length} busy={busy} onPress={() => void pressPickBar()} />
+      )}
       {listsOpen && selecting && (
         <BulkBar
           rows={bulkBarRows(activeListId)}
@@ -753,16 +960,30 @@ function SavedListView({ rows, counts, initialStatus, lists, listsOpen, sharedLi
             onClosed={() => setNewListOpen(false)}
           />
         )}
-        {listsOpen && sharedLists.open && sharedCreateOpen && (
+        {listsOpen && sharedLists.open && sharedSheet !== null && (
           <CreateSharedSheet
+            key={sharedSheet.key}
             zBase={20}
-            items={visibleRows
-              .filter((row) => checkedIds.includes(row.id))
-              .map((row) => ({ savedPlaceId: row.id, googlePlaceId: row.googlePlaceId }))}
+            items={sharedSheet.items}
+            initial={sharedSheet.fields}
             displays={displays}
             failedIds={failed}
             ensureName={handleRowVisible}
+            consentNotice={consentNotice}
+            addRows={
+              sharedLists.searchOpen
+                ? { onPickSaved: pickSavedFromSheet, onSearch: () => setSearching(true) }
+                : undefined
+            }
             onClosed={finishSharedCreate}
+          />
+        )}
+        {listsOpen && sharedLists.open && sharedSheet !== null && searching && (
+          <SearchPlaceSheet
+            zBase={30}
+            onSelect={addSearchedPlace}
+            onError={() => showToast('shared-error')}
+            onClosed={() => setSearching(false)}
           />
         )}
         {listsOpen && deleteConfirmOpen && (

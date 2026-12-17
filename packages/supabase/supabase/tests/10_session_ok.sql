@@ -26,23 +26,23 @@ select is(
       and position('session_ok' in p.prosrc) = 0),
   0, 'authenticated が実行できる public の関数の本体に、全て session_ok の呼び出しがある(例外は finish_withdrawal と check_request の 2 本だけ)'
 );
--- private の関数のうち、authenticated が実行できて「ログインした本人の操作」を行う物(門の判定 share_ok・lists_ok と session_ok 自身を除く)にも、session_ok の呼び出しがある。
+-- private の関数のうち、authenticated が実行できて「ログインした本人の操作」を行う物(門の判定 share_ok・share_search_ok・lists_ok と session_ok 自身を除く)にも、session_ok の呼び出しがある。
 -- 今は一時リストの同意の記録 agree_share_terms(create_shared_list が呼ぶ)の 1 つだけ。増えたらこの期待を更新する。
 select is(
   (select array_agg(p.proname::text order by p.proname collate "C")
      from pg_proc p join pg_namespace n on n.oid = p.pronamespace and n.nspname = 'private'
     where has_function_privilege('authenticated', p.oid, 'EXECUTE')
-      and p.proname not in ('session_ok', 'share_ok', 'lists_ok')
+      and p.proname not in ('session_ok', 'share_ok', 'share_search_ok', 'lists_ok')
       and position('session_ok' in p.prosrc) > 0),
   array['agree_share_terms'],
-  'authenticated が実行できる private の関数(session_ok・share_ok・lists_ok を除く)は agree_share_terms の 1 つで、本体に session_ok の呼び出しがある'
+  'authenticated が実行できる private の関数(session_ok・share_ok・share_search_ok・lists_ok を除く)は agree_share_terms の 1 つで、本体に session_ok の呼び出しがある'
 );
 select is(
   (select count(*)::int
      from pg_proc p join pg_namespace n on n.oid = p.pronamespace and n.nspname = 'private'
     where has_function_privilege('authenticated', p.oid, 'EXECUTE')
-      and p.proname not in ('session_ok', 'share_ok', 'lists_ok', 'agree_share_terms')),
-  0, 'authenticated が実行できる private の関数は、session_ok・share_ok・lists_ok・agree_share_terms の 4 つだけ'
+      and p.proname not in ('session_ok', 'share_ok', 'share_search_ok', 'lists_ok', 'agree_share_terms')),
+  0, 'authenticated が実行できる private の関数は、session_ok・share_ok・share_search_ok・lists_ok・agree_share_terms の 5 つだけ'
 );
 -- 例外の finish_withdrawal は、印の後に本人のトークンが session_ok で偽になるため、退会の印の表の照合を持つ。
 select ok(

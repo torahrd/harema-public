@@ -202,7 +202,8 @@ describe('W-3 device-check は目印(data-session-ended)で /login に着くの�
 const ACTION_FILES = [
   ['onboarding/onboarding-form.tsx', 2],
   ['saved/saved-list-screen.tsx', 4],
-  ['map/save-sheet.tsx', 4],
+  // 一時リスト(temp-list-unsaved): 保存のシートの「一時リストに入れる」(入れる操作の未ログイン)を足した。
+  ['map/save-sheet.tsx', 5],
   ['lists/list-editor-sheet.tsx', 3],
   ['account/username-dialog.tsx', 1],
   ['account/withdraw-dialog.tsx', 1],
@@ -211,7 +212,7 @@ const ACTION_FILES = [
   ['lists/shared/shared-detail-screen.tsx', 1],
 ]
 
-describe('W-4 操作 17 か所は router.replace(/login) の直前に markSessionNotice()', () => {
+describe('W-4 操作 18 か所は router.replace(/login) の直前に markSessionNotice()', () => {
   for (const [file, count] of ACTION_FILES) {
     it(`${file}: router.replace(/login) ${count} 件・すべて markSessionNotice() の直後`, () => {
       const src = stripComments(read(`../../../app/${file}`))
@@ -222,8 +223,8 @@ describe('W-4 操作 17 か所は router.replace(/login) の直前に markSessio
     })
   }
 
-  it('合計 17 か所', () => {
-    assert.equal(ACTION_FILES.reduce((n, [, c]) => n + c, 0), 17)
+  it('合計 18 か所', () => {
+    assert.equal(ACTION_FILES.reduce((n, [, c]) => n + c, 0), 18)
   })
 })
 

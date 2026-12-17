@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl'
 import type { SignInProvider } from '@/lib/auth/core'
 import type { SsoProvider } from '@/lib/auth/browser-flow'
 import { markLpNotice } from '@/lib/lp-notice'
+import { discardCreateDraft } from '@/lib/shared-lists/create-draft'
 import { ActionError } from '../_auth-ui/action-error'
 import { SsoButton } from '../_auth-ui/sso-button'
 import { asLines } from '@/i18n/lines'
@@ -62,6 +63,8 @@ export function WithdrawDialog({
           // LP の知らせの印を置いてから移る。遷移を待つ間はボタンを二度押させない(pending のまま)
           markLpNotice('withdraw')
           router.replace('/')
+          // 作る途中の一時リストの下書き(同じタブの sessionStorage)は、退会で捨てる。
+          discardCreateDraft()
           return
         }
         if (outcome.kind === 'unauthenticated') {

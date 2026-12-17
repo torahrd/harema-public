@@ -109,28 +109,28 @@ describe('入力の Zod', () => {
   })
 
   describe('作る入力(名前・日数・店と各メモ)', () => {
-    const base = { name: '忘年会', days: 30, items: [{ savedPlaceId: UUID }] }
+    const base = { name: '忘年会', days: 30, items: [{ kind: 'saved', savedPlaceId: UUID }] }
     it('余分な鍵(userId・token・expiresAt)を落とし、メモを送らなければ null になる', () => {
       const parsed = createSharedListInputSchema.parse({ ...base, userId: 'x', token: 'y', expiresAt: 'z' })
-      assert.deepEqual(parsed, { name: '忘年会', days: 30, items: [{ savedPlaceId: UUID, memo: null }] })
+      assert.deepEqual(parsed, { name: '忘年会', days: 30, items: [{ kind: 'saved', savedPlaceId: UUID, memo: null }] })
     })
     it('名前は trim され、メモは文字を除き前後を除いた値になる(空・空白だけは null)', () => {
       const parsed = createSharedListInputSchema.parse({
         name: ' 忘年会 ',
         days: 7,
         items: [
-          { savedPlaceId: UUID, memo: '  1 行目\r\n2 行目‮ ' },
-          { savedPlaceId: UUID2, memo: '   ' },
+          { kind: 'saved', savedPlaceId: UUID, memo: '  1 行目\r\n2 行目‮ ' },
+          { kind: 'saved', savedPlaceId: UUID2, memo: '   ' },
         ],
       })
       assert.equal(parsed.name, '忘年会')
       assert.deepEqual(parsed.items, [
-        { savedPlaceId: UUID, memo: '1 行目\n2 行目' },
-        { savedPlaceId: UUID2, memo: null },
+        { kind: 'saved', savedPlaceId: UUID, memo: '1 行目\n2 行目' },
+        { kind: 'saved', savedPlaceId: UUID2, memo: null },
       ])
     })
     it('メモは 500 字まで(コードポイント)。501 字は拒む・切り詰めない', () => {
-      const memoOf = (memo) => createSharedListInputSchema.safeParse({ ...base, items: [{ savedPlaceId: UUID, memo }] })
+      const memoOf = (memo) => createSharedListInputSchema.safeParse({ ...base, items: [{ kind: 'saved', savedPlaceId: UUID, memo }] })
       assert.equal(memoOf('あ'.repeat(500)).success, true)
       assert.equal(memoOf('あ'.repeat(501)).success, false)
       assert.equal(memoOf('😀'.repeat(500)).success, true)
@@ -139,7 +139,7 @@ describe('入力の Zod', () => {
       assert.equal(memoOf(1).success, false)
     })
     it('名前 16 字・日数 0 と 91・店 0 個と 21 個・同じ店の重複・uuid でない店は拒む。20 個は通る', () => {
-      const many = (n) => Array.from({ length: n }, (_, i) => ({ savedPlaceId: `c0000000-0000-4000-8000-0000000003${String(i).padStart(2, '0')}` }))
+      const many = (n) => Array.from({ length: n }, (_, i) => ({ kind: 'saved', savedPlaceId: `c0000000-0000-4000-8000-0000000003${String(i).padStart(2, '0')}` }))
       for (const bad of [
         { ...base, name: 'あ'.repeat(16) },
         { ...base, name: '' },
@@ -148,8 +148,8 @@ describe('入力の Zod', () => {
         { ...base, days: undefined },
         { ...base, items: [] },
         { ...base, items: many(21) },
-        { ...base, items: [{ savedPlaceId: UUID }, { savedPlaceId: UUID }] },
-        { ...base, items: [{ savedPlaceId: 'not-uuid' }] },
+        { ...base, items: [{ kind: 'saved', savedPlaceId: UUID }, { kind: 'saved', savedPlaceId: UUID }] },
+        { ...base, items: [{ kind: 'saved', savedPlaceId: 'not-uuid' }] },
         { ...base, items: undefined },
       ]) {
         assert.equal(createSharedListInputSchema.safeParse(bad).success, false)

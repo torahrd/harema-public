@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, it } from 'node:test'
 import { LEGAL_REVISIONS } from '@harema/shared/constants'
-import { LP_NEWS_COUNT, NEWS, newsDateTime, newsPhrases, newsPlain } from '../../app/_public/news.ts'
+import { LP_NEWS_COUNT, NEWS, newsDateTime, newsPhrases, newsPlain, noticeNewsItem } from '../../app/_public/news.ts'
 
 const SRC = fileURLToPath(new URL('../../', import.meta.url))
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8')
@@ -156,11 +156,11 @@ describe('更新情報の出す時刻(from)', async () => {
     const item = NEWS.find((n) => n.date === '2026.11.29')
     assert.equal(item?.from, '2026-11-28T15:00:00Z')
   })
-  it('規約・ポリシーの改定の件(notice を持つ最新の件)は、適用の日時(2026-12-15T04:00:00Z)の 1 ミリ秒前は出ず、その瞬間から出る', () => {
+  it('規約・ポリシーの改定の件(notice を持つ最新の件)は、適用の日時(規約 3・ポリシー 6 の 2026-12-17T15:00:00Z)の 1 ミリ秒前は出ず、その瞬間から出る', () => {
     const latest = LEGAL_REVISIONS.privacy[LEGAL_REVISIONS.privacy.length - 1]
-    const item = NEWS.find((n) => n.notice === latest.revisedOn)
+    const item = noticeNewsItem({ doc: 'privacy', version: latest.version })
     assert.ok(item, '最新の改定の件が無い')
-    assert.equal(latest.effectiveAt, '2026-12-15T04:00:00Z')
+    assert.equal(latest.effectiveAt, '2026-12-17T15:00:00Z')
     assert.equal(item.from, latest.effectiveAt)
     const at = Date.parse(latest.effectiveAt)
     assert.ok(!visibleNews(at - 1).includes(item))

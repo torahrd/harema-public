@@ -6,6 +6,9 @@
 /** 対象の札。Android = Android の Chrome で使う web 版 */
 export type NewsTarget = 'Web' | 'iPhone' | 'Android'
 
+/** 改定の行(文書と番号)。`NoticeRevision`(shared)と同じ形。置き方の約束(相対 import を持たない)のため、ここに書く。 */
+export type NoticeRevisionKey = { readonly doc: 'terms' | 'privacy'; readonly version: number }
+
 export type NewsItem = {
   /** JST の公開日 `YYYY.MM.DD` */
   date: string
@@ -25,11 +28,13 @@ export type NewsItem = {
    */
   after?: { at: string; texts: readonly string[]; en: { texts: readonly string[] } }
   /**
-   * この件の文を、改定のお知らせ(地図・同意の取り直し)の枠に出す改定の適用の日(`YYYY.MM.DD`。DB の `notice_effective_on` と同じ。
-   * 照合は legal-switch.test.mjs)。お知らせは適用の後にしか出ないので、枠には適用の後の文を出す(`after` を持つ件は `after` の文・
-   * 持たない件(`after` を文に畳んだ件)はそのままの文)。同じ値を持つ件は 1 つだけ。
+   * この件の文を、改定のお知らせ(地図・同意の取り直し)の枠に出す改定の行(文書と番号。DB の `agreement_state()` の `notice_doc`・`notice_version` と同じ。
+   * 照合は legal-switch.test.mjs と `LEGAL_REVISIONS`)。1 つの件が複数の行(規約と、ポリシーの同じ日の改定)を知らせてよい。
+   * 日付でなく改定の行で引くのは、iPhone を組む時に適用の日が決まっていなくても枠の件を引けるため(`noticeNewsItem`)。
+   * お知らせは適用の後にしか出ないので、枠には適用の後の文を出す(`after` を持つ件は `after` の文・持たない件(`after` を文に畳んだ件)はそのままの文)。
+   * 同じ行を持つ件は 1 つだけ。
    */
-  notice?: string
+  notice?: readonly NoticeRevisionKey[]
   /**
    * この日時(UTC の ISO 文字列)より前は、件を LP と /news に出さない(任意)。機能の門が開く日時と同じ瞬間に、
    * デプロイなしで件が出る(先に公開しておく web の公開で、0 時の前に件が見えないようにする)。
@@ -39,6 +44,55 @@ export type NewsItem = {
 
 /** 新しい順。 */
 export const NEWS: readonly NewsItem[] = [
+  // iPhone 2.3.0 の審査中の件(#429)。文は App Store の「このバージョンの最新情報」(2.3.0・所有者 2026-12-17 18:45 JST の決定カード「この 3 行で出す」・harema#418 のコメント 7801889019)の
+  // 日本語の 3 行と同じ。英語は同じ 3 行の英語。配信までは「審査中」の 1 件にまとめ(runbook R7「更新情報」)、配信の後に「公開」の件へ書き換える。
+  // from は改定の適用の日時(2.3.0 の審査への提出はその後なので、web の公開から適用の日時までの間に「審査中」を先に出さない)。
+  { date: '2026.12.18', targets: ['iPhone'], title: 'バージョン 2.3.0 を審査中', texts: [
+    '「リスト」の画面から、/一時リストを/作成できるようにしました。',
+    '保存していない店も、/検索して/一時リストに/入れられるようにしました。',
+    '他のアプリから共有した店を、/保存せずに/一時リストに/入れられるようにしました。',
+  ],
+    en: { title: 'Version 2.3.0 in review', texts: [
+      'You can now create a temporary list from the “List” screen.',
+      'You can now search for places you haven’t saved and add them to a temporary list.',
+      'You can now add places shared from other apps to a temporary list without saving them.',
+    ] },
+    from: '2026-12-17T15:00:00Z' },
+  // 保存していない店を一時リストに入れる機能(#423)の Web と Android の件。iPhone 2.3.0 を審査に出す回に、改定と web の公開を一緒に出し、
+  // web と Android はその時から使える(所有者 2026-12-17 23:59 JST「審査を出した時点でデプロイしているのだからwebとAndroidは先に触れるはず。」・harema#418 コメント 7810097289)。
+  // iPhone は審査中の件(配信の後に「公開」へ書き換える・runbook R7)。from は改定の適用の日時と同じ(既に過ぎているので、web の公開の時から出る。機能の門は 33 本目を当てた瞬間に開くので、公開の 1 通は web の公開 → 33 本目 → 点検 → 2.3.0 の提出を間を空けずに続けて行う)。
+  // 文は、App Store の「このバージョンの最新情報」(2.3.0・所有者 2026-12-17 18:45 JST 決定カード「この 3 行で出す」)の 3 行と同じ(所有者 2026-12-17 23:59 JST「内容はこれでいい。」)。
+  // 3 行目(他のアプリからの共有)は、web では Android の Chrome の共有(/share)の道(保存のシートの「一時リストに入れる」・save-sheet.tsx の showSharedEntry)。
+  // web と iPhone で書き分ける決定は無い(所有者 2026-12-17 23:38 JST「共有から入れられるようになったことは？」)。
+  { date: '2026.12.18', targets: ['Web', 'Android'], title: '機能の追加', texts: [
+    '「リスト」の画面から、/一時リストを/作成できるようにしました。',
+    '保存していない店も、/検索して/一時リストに/入れられるようにしました。',
+    '他のアプリから共有した店を、/保存せずに/一時リストに/入れられるようにしました。',
+  ],
+    en: { title: 'New features', texts: [
+      'You can now create a temporary list from the “List” screen.',
+      'You can now search for places you haven’t saved and add them to a temporary list.',
+      'You can now add places shared from other apps to a temporary list without saving them.',
+    ] },
+    from: '2026-12-17T15:00:00Z' },
+  // 規約 3・ポリシー 6 の改定の件(harema#418)。iPhone 2.3.0 を組む前に入れ、改定のお知らせの枠は notice の行で引く(日付で引かない)。
+  // 題と文に適用の日を書かない(お知らせの枠は日付を出さないため)。after は持たない(適用の後の文を最初から出す)。
+  // date と from は、LEGAL_REVISIONS・migration 33 本目・docs の最終改定日と同じ適用の日時(2026-12-18 00:00 JST)。お知らせの枠は DB が notice_due を返した時(33 本目を当てた後)だけ出る。
+  { date: '2026.12.18', targets: ['Web', 'Android', 'iPhone'], title: 'プライバシーポリシーなどの改定', texts: [
+    '利用規約と/プライバシーポリシーを/改定しました。',
+    '保存していない店も、/検索や地図で選んで/一時リストに入れられるようにするため、/一時リストに入れる店の記録、/その店が実在するか/確かめるための/Google への送信、/他のアプリから共有して/一時リストに入れる時の/端末での扱いについて/定めました。',
+    '改定後の内容は、/ご同意いただいた時から/適用します。',
+    '改定の内容は、/利用規約とプライバシーポリシーの/各ページの冒頭に/掲載しています。',
+  ],
+    en: { title: 'Privacy Policy and Terms update', texts: [
+      'The Terms of Use and the Privacy Policy were revised.',
+      'So that you can also put places you have not saved into a temporary list by choosing them in search or on the map, we set out how places in a temporary list are recorded, what is sent to Google to check that a place exists, and how your device handles places shared from other apps into a temporary list.',
+      'The revised terms apply from the time you consent.',
+      'The details of the revisions are posted at the top of the Terms of Use and Privacy Policy pages.',
+    ] },
+    notice: [{ doc: 'terms', version: 3 }, { doc: 'privacy', version: 6 }],
+    // 適用の日時より前は出さない(DB の行・LEGAL_REVISIONS の最新の行と同じ瞬間)。
+    from: '2026-12-17T15:00:00Z' },
   // App Store の「このバージョンの最新情報」(2.2.0・所有者 2026-12-15 17:57 JST の決定カード「この 7 行で出す」・harema#389 のコメント 7729319053)の
   // 日本語の 7 行と同じ文。英語は同じ 7 行の英語。8 行目は、ビルド 13 で出し直した時に足した行(harema#411・所有者 2026-12-15 20:57 JST の出し直しの決定)。
   // 2.2.0(13)は 2026-12-16 07:55 JST までに審査を通り配信された(所有者 2026-12-16 07:55 JST「ios審査完了」)ので、「審査中」の件を「公開」の件に書き換えた(runbook R7「更新情報」)。
@@ -97,16 +151,17 @@ export const NEWS: readonly NewsItem[] = [
     '2026.12.15 に/利用規約と/プライバシーポリシーを/改定しました。',
     '保存した店から/一時リストを作成し、/リンクで他の人と共有して/投票を受けられるようにするため、/保存する情報に/一時リストと投票の記録を/追加しました。',
     '利用規約や/プライバシーポリシーの変更により、/利用者の権利義務や/情報の取り扱いが変わる場合は、/その利用者の同意を得た時から/適用するように改めました。',
-    '改定の内容は、/利用規約とプライバシーポリシーの/各ページの冒頭に/掲載しています。',
+    '改定後の内容は/利用規約とプライバシーポリシーの/本文に反映しています。',
   ],
     en: { title: 'Privacy Policy and Terms update', texts: [
       'The Terms of Use and the Privacy Policy were revised on 2026.12.15.',
       'To let you create a temporary list from your saved places, share it with others by link, and receive votes, we added temporary lists and vote records to the information we store.',
       'When a change to the Terms of Use or the Privacy Policy alters users’ rights and obligations or the handling of their information, it now applies from the time the user consents.',
-      'The details of the revisions are posted at the top of the Terms of Use and Privacy Policy pages.',
+      'The revised content is reflected in the body of the Terms of Use and the Privacy Policy.',
     ] },
-    // 改定のお知らせ(地図)の枠に出す件。値は 5 回目の改定の適用の日(DB の notice_effective_on)。after は持たない(適用の後の文と同じ文を最初から出す)。
-    notice: '2026.12.15',
+    // 改定のお知らせ(地図)の枠に出す件。値は 5 回目の改定の行(規約 2・ポリシー 5。適用の日 2026.12.15)。after は持たない。
+    // 4 文目は、頁の冒頭のお知らせを次の改定(規約 3・ポリシー 6)で外したので、その改定の web の公開から「本文に反映しています」の形に畳んだ(ポリシー 4 の件と同じ形)。
+    notice: [{ doc: 'terms', version: 2 }, { doc: 'privacy', version: 5 }],
     // 適用の日時(2026-12-15 13:00 JST)より前は出さない(DB の行・LEGAL_REVISIONS の最新の行と同じ瞬間)。
     from: '2026-12-15T04:00:00Z' },
   { date: '2026.12.10', targets: ['Web', 'Android'], title: '機能の改善', texts: [
@@ -153,8 +208,8 @@ export const NEWS: readonly NewsItem[] = [
       'The revised content is reflected in the body of the Privacy Policy.',
       'We changed the contact point for inquiries from X direct messages to email.',
     ] },
-    // 改定のお知らせ(地図)の枠に出す件。値は 4 回目の改定の適用の日(DB の notice_effective_on)。適用の後の文だけを持つ(適用の日時は過ぎ、掲示の文は役目を終えた)。
-    notice: '2026.11.29' },
+    // 改定のお知らせ(地図)の枠に出す件。値は 4 回目の改定の行(ポリシー 4。適用の日 2026.11.29)。適用の後の文だけを持つ(適用の日時は過ぎ、掲示の文は役目を終えた)。
+    notice: [{ doc: 'privacy', version: 4 }] },
   { date: '2026.11.25', targets: ['iPhone'], title: 'バージョン 2.0.0 を公開', texts: [
     'iPhone の言語を英語にすると/アプリも英語で表示するようにしました。',
     'メニューに/言語の行を追加し/ iPhone の設定を開けるようにしました。',
@@ -270,9 +325,16 @@ export function visibleNews(now: number): readonly NewsItem[] {
   return NEWS.filter((item) => item.from === undefined || now >= Date.parse(item.from))
 }
 
-/** 改定のお知らせの枠に出す件(`notice` が適用の日と同じ件)。無ければ null(枠を出さない)。 */
-export function noticeNewsItem(effectiveOn: string): NewsItem | null {
-  return NEWS.find((item) => item.notice === effectiveOn) ?? null
+/**
+ * 改定のお知らせの枠に出す件(`notice` に同じ文書と同じ番号の行を持つ件)。`revision` は `agreement_state()` が選んだ改定の行
+ * (`notice.revision`)。行が無い(null)・どの件も持たない行は null(枠を出さず、お知らせの本文だけ出す)。文書だけ・番号だけでは引かない。
+ * web の地図のお知らせと iPhone のお知らせが同じ関数で引く。
+ */
+export function noticeNewsItem(revision: NoticeRevisionKey | null | undefined): NewsItem | null {
+  if (revision === null || revision === undefined) return null
+  return (
+    NEWS.find((item) => item.notice?.some((row) => row.doc === revision.doc && row.version === revision.version) === true) ?? null
+  )
 }
 
 /** LP に出す件数(先頭から)。 */

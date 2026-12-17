@@ -232,7 +232,7 @@ select is(
 select is((select count(*)::int from v_public_rel), 10, 'public のリレーションは 10 件(増減したら本テストの期待値を更新する。shared_lists・shared_list_places・shared_list_votes を足した)');
 select is(
   (select count(*)::int from pg_proc p join pg_namespace n on n.oid = p.pronamespace and n.nspname = 'public'),
-  27, 'public の関数は 27 件(増減したら本テストの期待値を更新する。agreement_state・agree_current を足し、一時リストの 8 つ(shared_lists_open・shared_list_view・shared_list_vote_status・import_shared_list・create_shared_list・set_shared_list_expiry・shared_list_vote・shared_list_vote_counts)を足し、31 本目で shared_list_vote の 5 引数の形を足した。private の agree_share_terms は数えない)'
+  29, 'public の関数は 29 件(増減したら本テストの期待値を更新する。agreement_state・agree_current を足し、一時リストの 8 つ(shared_lists_open・shared_list_view・shared_list_vote_status・import_shared_list・create_shared_list・set_shared_list_expiry・shared_list_vote・shared_list_vote_counts)を足し、31 本目で shared_list_vote の 5 引数の形を足し、32 本目で shared_lists_search_open と computed relationship の saved_places(shared_list_places) を足した。private の agree_share_terms・share_search_ok は数えない)'
 );
 
 -- ===== §7 pg_default_acl(将来オブジェクトの既定)—— per-schema 行と global 行の両方を見る =====

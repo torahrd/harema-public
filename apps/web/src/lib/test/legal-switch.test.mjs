@@ -1,6 +1,6 @@
 // 効力発生の日時の切り替え(lists-policy PR-B・policy-v2): 利用規約とプライバシーポリシーの本文と更新情報の文を、サーバの時刻で選ぶ。
 //   (1) legal-switch.ts: 効力発生の日時の 1 ミリ秒前は効力発生の前の本文(posting)・その瞬間は効力発生の後の本文(規約・ポリシー・日本語・英語)。
-//       2026.12.15 の改定(規約 2・ポリシー 5)は事前の掲示をしないので、posting も後の本文と同じ新しい文(冒頭に改定のお知らせ)を出す
+//       規約 3・ポリシー 6 の改定(適用の日時 2026-12-18 00:00 JST)も 2026.12.15 の改定(規約 2・ポリシー 5)と同じく事前の掲示をしないので、posting も後の本文と同じ新しい文(冒頭に改定のお知らせ)を出す
 //   (2) news.ts: after の仕組み(今は持つ件が無いので作り物の件で見る)と、改定の件(from・notice)・機能の件(from なし)
 //   (3) 日時の写し(LEGAL_REVISIONS の最新の行・news.ts の from・DB の行)が同じ瞬間
 //   (4) 規約・ポリシーの 4 つの頁と /news と LP が、要求ごとに描く(requestTime() = await connection() の後の Date.now())・時刻を渡す・ISR(revalidate)を持たない
@@ -13,26 +13,28 @@ import { effectiveAt, isEffective, legalDocument } from '../../app/_public/legal
 import { NEWS, newsPhrases, newsText, noticeNewsItem } from '../../app/_public/news.ts'
 
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8')
-// 2026-12-15 13:00 JST の 1 秒前(12:59:59)と、その瞬間(13:00:00)
-const AT = Date.parse('2026-12-15T04:00:00Z')
-const JST_13_00_00 = Date.parse('2026-12-15T13:00:00+09:00')
-const JST_12_59_59 = JST_13_00_00 - 1000
+// 2026-12-18 00:00 JST の 1 秒前(12-17 23:59:59)と、その瞬間(12-18 00:00:00)
+const AT = Date.parse('2026-12-17T15:00:00Z')
+const JST_00_00_00 = Date.parse('2026-12-18T00:00:00+09:00')
+const JST_23_59_59 = JST_00_00_00 - 1000
 const DAY = 24 * 3600 * 1000
+// 2026.12.15 の改定(規約 2・ポリシー 5)の適用の日時(2026-12-15 13:00 JST)
+const AT_V5 = Date.parse('2026-12-15T04:00:00Z')
 
-// 文書ごとの本文(日本語・英語)。この改定は事前の掲示をしないので、posting も after と同じ新しい文(最終改定日 2026.12.15)。
+// 文書ごとの本文(日本語・英語)。この改定は事前の掲示をしないので、posting も after と同じ新しい文(最終改定日 2026.12.18)。
 const BODIES = {
   terms: { after: { ja: terms, en: termsEn }, posting: { ja: termsPosting, en: termsPostingEn }, word: { ja: '一時リスト', en: 'temporary list', article: 6 } },
   privacy: { after: { ja: privacy, en: privacyEn }, posting: { ja: privacyPosting, en: privacyPostingEn }, word: { ja: '一時リスト', en: 'temporary list', article: 8 } },
 }
 
 describe('T-B1 規約とポリシーの本文は、効力発生の日時の瞬間に切り替わる', () => {
-  it('効力発生の日時は 2026-12-15 午後 1 時(日本標準時)で、規約 2・ポリシー 5(最新の改定の行)の値として等しい', () => {
+  it('効力発生の日時は 2026-12-18 午前 0 時(日本標準時)で、規約 3・ポリシー 6(最新の改定の行)の値として等しい', () => {
     assert.equal(Date.parse(effectiveAt('terms')), AT)
     assert.equal(Date.parse(effectiveAt('privacy')), AT)
     assert.equal(effectiveAt('terms'), effectiveAt('privacy'))
-    assert.equal(JST_13_00_00, AT)
-    assert.equal(JST_12_59_59, AT - 1000)
-    for (const [name, version] of [['terms', 2], ['privacy', 5]]) {
+    assert.equal(JST_00_00_00, AT)
+    assert.equal(JST_23_59_59, AT - 1000)
+    for (const [name, version] of [['terms', 3], ['privacy', 6]]) {
       const latest = LEGAL_REVISIONS[name][LEGAL_REVISIONS[name].length - 1]
       assert.equal(latest.version, version, name)
       assert.equal(latest.effectiveAt, effectiveAt(name))
@@ -42,31 +44,31 @@ describe('T-B1 規約とポリシーの本文は、効力発生の日時の瞬�
 
   for (const name of ['terms', 'privacy']) {
     const b = BODIES[name]
-    it(`${name}: 12:59:59・1 ミリ秒前・3 日前は効力発生の前の本文(日本語・英語)`, () => {
-      for (const now of [JST_12_59_59, AT - 1, AT - 3 * DAY]) {
+    it(`${name}: 12-17 23:59:59・1 ミリ秒前・3 日前は効力発生の前の本文(日本語・英語)`, () => {
+      for (const now of [JST_23_59_59, AT - 1, AT - 3 * DAY]) {
         assert.equal(isEffective(name, now), false)
         assert.equal(legalDocument(name, 'ja', now), b.posting.ja)
         assert.equal(legalDocument(name, 'en', now), b.posting.en)
       }
     })
 
-    it(`${name}: 13:00:00(その瞬間)と 1 ミリ秒後・30 日後は、効力発生の後の本文(日本語・英語)`, () => {
-      for (const now of [JST_13_00_00, AT + 1, AT + 30 * DAY]) {
+    it(`${name}: 12-18 00:00:00(その瞬間)と 1 ミリ秒後・30 日後は、効力発生の後の本文(日本語・英語)`, () => {
+      for (const now of [JST_00_00_00, AT + 1, AT + 30 * DAY]) {
         assert.equal(isEffective(name, now), true)
         assert.equal(legalDocument(name, 'ja', now), b.after.ja)
         assert.equal(legalDocument(name, 'en', now), b.after.en)
       }
     })
 
-    it(`${name}: 効力発生の前の本文(posting)も、後の本文と同じ文で、最終改定日 2026.12.15・冒頭に改定のお知らせ`, () => {
+    it(`${name}: 効力発生の前の本文(posting)も、後の本文と同じ文で、最終改定日 2026.12.18・冒頭に改定のお知らせ`, () => {
       for (const locale of ['ja', 'en']) {
-        assert.equal(b.posting[locale].revisedOn, '2026.12.15')
-        assert.equal(b.after[locale].revisedOn, '2026.12.15')
+        assert.equal(b.posting[locale].revisedOn, '2026.12.18')
+        assert.equal(b.after[locale].revisedOn, '2026.12.18')
         assert.deepEqual(b.posting[locale], b.after[locale], `${name} ${locale}: posting が after と同じ文でない`)
       }
       const joined = (doc) => JSON.stringify(doc.preamble)
-      for (const doc of [b.posting.ja, b.after.ja]) assert.match(joined(doc), /改定のお知らせ\(2026\.12\.15\)/)
-      for (const doc of [b.posting.en, b.after.en]) assert.match(joined(doc), /Notice of revision \(2026\.12\.15\)/)
+      for (const doc of [b.posting.ja, b.after.ja]) assert.match(joined(doc), /改定のお知らせ\(2026\.12\.18\)/)
+      for (const doc of [b.posting.en, b.after.en]) assert.match(joined(doc), /Notice of revision \(2026\.12\.18\)/)
     })
 
     it(`${name}: 3 日以上前に掲示する定めと、氏名を入れないよう求める文は、どの本文の条にも無い(前文の改定のお知らせは、その定めを削ると書く)`, () => {
@@ -104,41 +106,65 @@ describe('T-B2 更新情報の文は、適用の日時の瞬間に切り替え�
   const sample = {
     date: '2026.12.15', targets: ['Web'], title: '題', texts: ['元の文。', '同じ文。'],
     en: { title: 'Title', texts: ['Original.', 'Same.'] },
-    after: { at: '2026-12-15T04:00:00Z', texts: ['後の文。', '同じ文。'], en: { texts: ['After.', 'Same.'] } },
+    after: { at: new Date(AT).toISOString(), texts: ['後の文。', '同じ文。'], en: { texts: ['After.', 'Same.'] } },
   }
   it('今の NEWS に after を持つ件は無い', () => {
     assert.equal(NEWS.filter((n) => n.after).length, 0)
   })
 
   it('改定の件(notice 2026.12.15)は、日付 2026.12.15・題「プライバシーポリシーなどの改定」・札は Web・Android・iPhone・from は適用の日時と同じ瞬間', () => {
-    const item = NEWS.find((n) => n.notice === '2026.12.15')
+    const item = noticeNewsItem({ doc: 'privacy', version: 5 })
     assert.ok(item)
     assert.equal(item.date, '2026.12.15')
+    assert.equal(item.title, 'プライバシーポリシーなどの改定')
+    assert.deepEqual([...item.targets], ['Web', 'Android', 'iPhone'])
+    assert.equal(Date.parse(item.from), AT_V5)
+    assert.equal(Date.parse(item.from), Date.parse(LEGAL_REVISIONS.terms.find((r) => r.version === 2).effectiveAt))
+    assert.equal(Date.parse(item.from), Date.parse(LEGAL_REVISIONS.privacy.find((r) => r.version === 5).effectiveAt))
+    assert.equal(item.texts.length, 4)
+    assert.equal(item.en.texts.length, 4)
+  })
+
+  it('改定の件(notice 規約 3・ポリシー 6)は、日付が適用の日の暦日・題「プライバシーポリシーなどの改定」・札は Web・Android・iPhone・from は適用の日時と同じ瞬間・文に日付を書かない', () => {
+    const item = noticeNewsItem({ doc: 'privacy', version: 6 })
+    assert.ok(item)
+    assert.equal(noticeNewsItem({ doc: 'terms', version: 3 }), item, '同じ件が規約 3 でも引ける')
+    assert.equal(item.date, LEGAL_REVISIONS.privacy.find((r) => r.version === 6).revisedOn)
     assert.equal(item.title, 'プライバシーポリシーなどの改定')
     assert.deepEqual([...item.targets], ['Web', 'Android', 'iPhone'])
     assert.equal(Date.parse(item.from), AT)
     assert.equal(Date.parse(item.from), Date.parse(effectiveAt('terms')))
     assert.equal(Date.parse(item.from), Date.parse(effectiveAt('privacy')))
+    assert.equal(item.after, undefined)
     assert.equal(item.texts.length, 4)
     assert.equal(item.en.texts.length, 4)
+    // iPhone を組む時に適用の日が決まっていないので、題と文に日付(数字)を書かない
+    for (const t of [item.title, ...item.texts, item.en.title, ...item.en.texts]) assert.doesNotMatch(t, /\d/, t)
+    assert.match(newsPhrases(item.texts[0]).join(''), /^利用規約とプライバシーポリシーを改定しました。$/)
+    assert.match(newsPhrases(item.texts[3]).join(''), /各ページの冒頭に掲載しています。$/)
+    for (const text of item.en.texts) {
+      assert.ok(!text.includes('/'))
+      assert.ok(text.endsWith('.'))
+    }
   })
 
-  it('改定の件の文は、時刻によらず同じ(冒頭に掲載)で、「改定しました」の形', () => {
-    const item = NEWS.find((n) => n.notice === '2026.12.15')
-    for (const now of [0, JST_12_59_59, AT - 1, AT, AT + 1e12]) {
+  it('改定の件の文は、時刻によらず同じ(本文に反映)で、「改定しました」の形', () => {
+    const item = noticeNewsItem({ doc: 'privacy', version: 5 })
+    for (const now of [0, AT_V5 - 1, AT_V5, AT_V5 + 1e12]) {
       assert.deepEqual(newsText(item, 'ja', now).texts, item.texts)
       assert.deepEqual(newsText(item, 'en', now).texts, item.en.texts)
     }
     assert.match(newsPhrases(item.texts[0]).join(''), /^2026\.12\.15 に利用規約とプライバシーポリシーを改定しました。$/)
-    assert.match(newsPhrases(item.texts[3]).join(''), /各ページの冒頭に掲載しています。$/)
+    assert.match(newsPhrases(item.texts[3]).join(''), /^改定後の内容は利用規約とプライバシーポリシーの本文に反映しています。$/)
+    assert.equal(item.en.texts[3], 'The revised content is reflected in the body of the Terms of Use and the Privacy Policy.')
   })
 
   it('after の仕組み: at の 1 ミリ秒前までは元の文・その瞬間からは after の文', () => {
-    for (const now of [JST_12_59_59, AT - 1]) {
+    for (const now of [JST_23_59_59, AT - 1]) {
       assert.deepEqual(newsText(sample, 'ja', now).texts, sample.texts)
       assert.deepEqual(newsText(sample, 'en', now).texts, sample.en.texts)
     }
-    for (const now of [JST_13_00_00, AT + 1]) {
+    for (const now of [JST_00_00_00, AT + 1]) {
       assert.deepEqual(newsText(sample, 'ja', now).texts, sample.after.texts)
       assert.deepEqual(newsText(sample, 'en', now).texts, sample.after.en.texts)
     }
@@ -153,7 +179,7 @@ describe('T-B2 更新情報の文は、適用の日時の瞬間に切り替え�
   })
 
   it('英語の文は「/」の印を持たず「.」で終わる', () => {
-    const item = NEWS.find((n) => n.notice === '2026.12.15')
+    const item = noticeNewsItem({ doc: 'privacy', version: 5 })
     for (const text of item.en.texts) {
       assert.ok(!text.includes('/'))
       assert.ok(text.endsWith('.'))
@@ -161,45 +187,72 @@ describe('T-B2 更新情報の文は、適用の日時の瞬間に切り替え�
   })
 })
 
-describe('T-B2b 改定のお知らせの枠に出す件(notice)は、最新の改定の適用の日と同じ', () => {
+describe('T-B2b 改定のお知らせの枠に出す件(notice)は、改定の行(文書と番号)で引く(T-N1)', () => {
   const latest = LEGAL_REVISIONS.privacy[LEGAL_REVISIONS.privacy.length - 1]
+  const latestTerms = LEGAL_REVISIONS.terms[LEGAL_REVISIONS.terms.length - 1]
   // 適用の日(日本標準時の暦日)= DB の notice_effective_on と同じ YYYY.MM.DD
   const effectiveOn = new Date(Date.parse(latest.effectiveAt) + 9 * 3600 * 1000).toISOString().slice(0, 10).replaceAll('-', '.')
   const withNotice = NEWS.filter((n) => n.notice !== undefined)
+  const rowKey = (row) => `${row.doc}:${row.version}`
 
-  it('notice の値は件ごとに重ならず、最新の適用の日(JST)と同じ値の件が 1 つだけ在る(規約・ポリシーとも同じ日)', () => {
-    const values = withNotice.map((n) => n.notice)
-    assert.equal(new Set(values).size, values.length, '同じ notice の値の件が 2 つある')
-    assert.equal(withNotice.filter((n) => n.notice === effectiveOn).length, 1)
-    assert.equal(effectiveOn, '2026.12.15')
+  it('notice の行は件ごとに重ならず、どれも LEGAL_REVISIONS の「お知らせを出す」改定の行。最新の改定の行(規約・ポリシー)は同じ 1 件が持つ', () => {
+    const keys = withNotice.flatMap((n) => n.notice.map(rowKey))
+    assert.equal(new Set(keys).size, keys.length, '同じ行を持つ件が 2 つある')
+    for (const n of withNotice) {
+      assert.ok(n.notice.length >= 1)
+      for (const row of n.notice) {
+        const revision = LEGAL_REVISIONS[row.doc]?.find((r) => r.version === row.version)
+        assert.ok(revision, `${rowKey(row)} が LEGAL_REVISIONS に無い`)
+        assert.equal(revision.notice, true, `${rowKey(row)} はお知らせを出す改定ではない`)
+      }
+    }
+    assert.equal(effectiveOn, '2026.12.18')
     assert.equal(effectiveOn, latest.revisedOn)
-    const latestTerms = LEGAL_REVISIONS.terms[LEGAL_REVISIONS.terms.length - 1]
     assert.equal(latestTerms.effectiveAt, latest.effectiveAt)
     assert.equal(latestTerms.revisedOn, effectiveOn)
+    const holder = withNotice.filter((n) => n.notice.some((row) => rowKey(row) === `privacy:${latest.version}`))
+    assert.equal(holder.length, 1)
+    assert.ok(holder[0].notice.some((row) => rowKey(row) === `terms:${latestTerms.version}`), '規約の最新の行も同じ件が持つ')
   })
   it('その件は after を持たず、枠にも件の文がそのまま出る(適用の日時の後)', () => {
-    const item = withNotice.find((n) => n.notice === effectiveOn)
+    const item = noticeNewsItem({ doc: 'privacy', version: latest.version })
+    assert.ok(item)
     assert.equal(item.after, undefined)
     assert.deepEqual(newsText(item, 'ja', AT).texts, item.texts)
   })
-  it('noticeNewsItem は適用の日でその件を引き、無い日は null(枠を出さない)', () => {
-    const item = withNotice.find((n) => n.notice === effectiveOn)
-    assert.equal(noticeNewsItem(effectiveOn), item)
-    assert.equal(noticeNewsItem('2000.01.01'), null)
-    const shown = newsText(noticeNewsItem(effectiveOn), 'ja', AT)
+  it('T-N1 noticeNewsItem は doc と version で件を引き、無ければ null(枠を出さない)。今の 2 件は規約 2・ポリシー 5 と ポリシー 4 で引ける', () => {
+    const item = noticeNewsItem({ doc: 'privacy', version: 5 })
+    assert.ok(item)
+    assert.equal(noticeNewsItem({ doc: 'terms', version: 2 }), item, '同じ件が規約 2 でも引ける')
+    const previous = noticeNewsItem({ doc: 'privacy', version: 4 })
+    assert.ok(previous)
+    assert.notEqual(previous, item)
+    assert.equal(previous.date, '2026.11.25', '2026.11.29 に適用するポリシー 4 の件(掲示の日 2026.11.25)')
+    // 文書だけ・番号だけでは引かない(B18)
+    assert.equal(noticeNewsItem({ doc: 'privacy', version: 99 }), null)
+    assert.equal(noticeNewsItem({ doc: 'terms', version: 5 }), null)
+    assert.equal(noticeNewsItem({ doc: 'terms', version: 4 }), null)
+    assert.equal(noticeNewsItem({ doc: 'privacy', version: 3 }), null, '件を持たない改定は null')
+    // 行が無い(旧い DB・旧い応答)・日付は引かない
+    assert.equal(noticeNewsItem(null), null)
+    assert.equal(noticeNewsItem(undefined), null)
+    assert.equal(noticeNewsItem('2026.12.15'), null)
+    const shown = newsText(noticeNewsItem({ doc: 'privacy', version: 5 }), 'ja', AT)
     assert.equal(shown.title, 'プライバシーポリシーなどの改定')
-    assert.match(newsPhrases(shown.texts[3]).join(''), /冒頭に掲載しています/)
+    assert.match(newsPhrases(shown.texts[3]).join(''), /本文に反映しています/)
   })
-  it('1 つ前の改定(2026.11.29)の件は適用の後の文だけを持つ(after を畳んだ)ので、枠にも適用の後の文が出る', () => {
-    const previous = noticeNewsItem('2026.11.29')
+  it('1 つ前の改定(ポリシー 4・2026.11.29)の件は適用の後の文だけを持つ(after を畳んだ)ので、枠にも適用の後の文が出る', () => {
+    const previous = noticeNewsItem({ doc: 'privacy', version: 4 })
     assert.ok(previous)
     assert.equal(previous.after, undefined)
     for (const now of [0, AT]) assert.match(newsText(previous, 'ja', now).texts[2], /本文に反映しています/)
   })
   it('1 文目は、折ってよい位置の印「/」を除くと元の文のまま(日付と「に」の間の空白を落とさない)', () => {
-    const item = withNotice.find((n) => n.notice === effectiveOn)
+    const item = noticeNewsItem({ doc: 'privacy', version: 5 })
     const plain = '2026.12.15 に利用規約とプライバシーポリシーを改定しました。'
     assert.equal(newsPhrases(item.texts[0]).join(''), plain)
+    const latestItem = noticeNewsItem({ doc: 'privacy', version: latest.version })
+    assert.equal(newsPhrases(latestItem.texts[0]).join(''), '利用規約とプライバシーポリシーを改定しました。')
   })
 })
 

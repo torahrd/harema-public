@@ -41,6 +41,8 @@ type SearchSuggestionsProps = {
   onSelect: (item: ClassifiedSuggestion, bucket: SuggestionBucket) => void
   /** あればスイッチの行を出す(地図の画面だけが渡す)。 */
   onModeChange?: (mode: SearchMode) => void
+  /** あれば、候補の行の後に最後の行として置く(「店を検索して入れる」のシートの Google のロゴ。候補の行が 1 つも無い時は出さない)。 */
+  footer?: React.ReactNode
 }
 
 export function SearchSuggestions({
@@ -48,6 +50,7 @@ export function SearchSuggestions({
   suggestions,
   onSelect,
   onModeChange,
+  footer,
 }: SearchSuggestionsProps) {
   const rows = suggestionRows(mode, suggestions)
   const content = panelContent({
@@ -75,6 +78,11 @@ export function SearchSuggestions({
             onSelect={() => onSelect(item, bucket)}
           />
         ))}
+      {content === 'rows' && footer !== undefined && (
+        <div data-testid="suggestions-footer" style={{ borderTop: '1px solid var(--border-subtle)' }}>
+          {footer}
+        </div>
+      )}
     </Panel>
   )
 }

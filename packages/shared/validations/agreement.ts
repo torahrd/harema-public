@@ -21,7 +21,20 @@ export const agreementStateRowSchema = z.object({
   notice_ja: z.array(z.string().min(1)).nullable(),
   notice_en: z.array(z.string().min(1)).nullable(),
   lists_open: z.boolean(),
+  // お知らせに選んだ改定の行(`notice_due` が真の時だけ値を持つ)。32 本目(単位 temp-list-unsaved)で足した列で、無い・null でも読める
+  // (旧い DB・旧い応答。その時の `revision` は null で、お知らせの本文は今のまま出す)。
+  notice_doc: z.enum(['terms', 'privacy']).nullable().optional(),
+  notice_version: z.number().int().positive().nullable().optional(),
 })
+
+/** 改定の文書(`private.legal_revisions.doc`)。 */
+export type NoticeDoc = 'terms' | 'privacy'
+
+/** お知らせが知らせる改定の行(文書と番号)。更新情報の件を日付でなく改定の行で引く鍵(`noticeNewsItem(revision)`)。 */
+export interface NoticeRevision {
+  readonly doc: NoticeDoc
+  readonly version: number
+}
 
 /** 「改定のお知らせ」の文(DB の行の値。段落ごと・`{date}` は未置換)。 */
 export interface AgreementNotice {
@@ -29,6 +42,8 @@ export interface AgreementNotice {
   readonly effectiveOn: string
   readonly ja: readonly string[]
   readonly en: readonly string[]
+  /** お知らせに選んだ改定の行(DB の `notice_doc`・`notice_version`)。列が無い・null なら null(枠を出さず、本文だけ出す)。 */
+  readonly revision: NoticeRevision | null
 }
 
 /** 画面が読む同意の状態。 */
@@ -61,7 +76,12 @@ export function parseAgreementState(data: unknown): AgreementState {
   }
   return {
     agreed: r.agreed,
-    notice: { effectiveOn: r.notice_effective_on, ja: r.notice_ja, en: r.notice_en },
+    notice: {
+      effectiveOn: r.notice_effective_on,
+      ja: r.notice_ja,
+      en: r.notice_en,
+      revision: r.notice_doc != null && r.notice_version != null ? { doc: r.notice_doc, version: r.notice_version } : null,
+    },
     listsOpen: r.lists_open,
   }
 }

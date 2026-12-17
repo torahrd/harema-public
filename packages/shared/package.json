@@ -14,6 +14,7 @@
     "./lists": "./lists/index.ts",
     "./share-url": "./share-url/index.ts",
     "./share-parse": "./share-parse/index.ts",
+    "./shared-list-confirm": "./shared-list-confirm/index.ts",
     "./ja-name": "./ja-name/index.ts"
   },
   "scripts": {

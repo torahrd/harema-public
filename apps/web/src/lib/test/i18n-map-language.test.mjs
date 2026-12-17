@@ -10,6 +10,8 @@ const SCREENS = {
   '地図': '../../app/map/map-screen.tsx',
   '一覧': '../../app/saved/saved-list-screen.tsx',
   '詳細': '../../app/places/[id]/place-detail-screen.tsx',
+  // 一時リストの作るシート(temp-list-unsaved): 店の検索のため、lists-screen の外のこの包みに APIProvider を置く。
+  '一時リストの作るシートの包み': '../../app/lists/shared/create-sheet-host.tsx',
 }
 
 describe('T6b 地図の表示の言語', () => {

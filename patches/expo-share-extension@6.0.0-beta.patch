@@ -25,7 +25,7 @@ index c1052fbc6adf6695e09ccad0e2a31413b3ec3894..e07e53417e77975f69b5b6f139cf5fa9
      PRODUCT_BUNDLE_IDENTIFIER: `"${bundleIdentifier}"`,
      PRODUCT_NAME: `"${targetName}"`,
 diff --git a/plugin/swift/ShareExtensionViewController.swift b/plugin/swift/ShareExtensionViewController.swift
-index af0012f8f27e17ecadfef5a29850e8fadb8a6bf9..e536de61084588e7945063fd4334cd14be67a5e6 100644
+index af0012f8f27e17ecadfef5a29850e8fadb8a6bf9..c1da07bab8f6c489a12d9187465fb15de7cec00e 100644
 --- a/plugin/swift/ShareExtensionViewController.swift
 +++ b/plugin/swift/ShareExtensionViewController.swift
 @@ -54,6 +54,10 @@ class ShareExtensionViewController: UIViewController {
@@ -139,7 +139,18 @@ index af0012f8f27e17ecadfef5a29850e8fadb8a6bf9..e536de61084588e7945063fd4334cd14
        reactNativeFactoryDelegate = ReactNativeDelegate()
        reactNativeFactoryDelegate!.dependencyProvider = RCTAppDependencyProvider()
        reactNativeFactory = ShareExtensionReactNativeFactory(delegate: reactNativeFactoryDelegate!)
-@@ -281,6 +362,51 @@ class ShareExtensionViewController: UIViewController {
+@@ -164,7 +245,9 @@ class ShareExtensionViewController: UIViewController {
+       )
+     } else {
+       rootView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+-      frame = screenBounds
++      // 高さの指定が無い時は、VC の view の見える範囲に合わせる(hareMa の patch)。
++      // 拡張の札は画面より低く、画面の高さの枠だと根が見える範囲より下にはみ出し、下に付くシートが切れる。
++      frame = view.bounds
+     }
+     rootView.frame = frame
+   }
+@@ -281,6 +364,51 @@ class ShareExtensionViewController: UIViewController {
      return UIColor(red: red / 255.0, green: green / 255.0, blue: blue / 255.0, alpha: alpha)
    }
    
@@ -191,7 +202,7 @@ index af0012f8f27e17ecadfef5a29850e8fadb8a6bf9..e536de61084588e7945063fd4334cd14
    private func getShareData(completion: @escaping ([String: Any]?) -> Void) {
      guard let extensionItems = extensionContext?.inputItems as? [NSExtensionItem] else {
        completion(nil)
-@@ -290,6 +416,7 @@ class ShareExtensionViewController: UIViewController {
+@@ -290,6 +418,7 @@ class ShareExtensionViewController: UIViewController {
      var sharedItems: [String: Any] = [:]
      
      let group = DispatchGroup()
@@ -199,7 +210,7 @@ index af0012f8f27e17ecadfef5a29850e8fadb8a6bf9..e536de61084588e7945063fd4334cd14
      
      let fileManager = FileManager.default
      
-@@ -613,6 +740,10 @@ class ShareExtensionViewController: UIViewController {
+@@ -613,6 +742,10 @@ class ShareExtensionViewController: UIViewController {
      }
      
      group.notify(queue: .main) {

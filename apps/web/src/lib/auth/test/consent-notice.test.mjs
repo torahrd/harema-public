@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 import { hasAgreedToCurrent, isConsentNoticeDue, readAgreementState, recordCurrentAgreement } from '../consent-notice.ts'
 import { noticeParagraphs } from '../../../../../../packages/shared/validations/agreement.ts'
+import { buildConsentNoticeContent } from '../consent-notice-content.ts'
 import { ja } from '../../../../../../packages/shared/i18n/ja.ts'
 import { en } from '../../../../../../packages/shared/i18n/en.ts'
 
@@ -52,7 +53,7 @@ describe('readAgreementState: DB の agreement_state の 1 行を、画面が読
     const s = await readAgreementState(fake({ agreement_state: state({ lists_open: false }) }))
     assert.deepEqual(s, {
       agreed: false,
-      notice: { effectiveOn: '2026.11.29', ja: NOTICE_JA, en: NOTICE_EN },
+      notice: { effectiveOn: '2026.11.29', ja: NOTICE_JA, en: NOTICE_EN, revision: null },
       listsOpen: false,
     })
   })
@@ -150,18 +151,55 @@ describe('recordCurrentAgreement: agree_current を引数なしで 1 回だけ�
   })
 })
 
+describe('T-W6 consent-notice-content: お知らせの中身(段落と枠の件)を組む', () => {
+  const notice = (revision) => ({ effectiveOn: '2026.12.15', ja: ['日本語 {date}', '二'], en: ['English {date}', 'Two'], revision })
+  const agreement = (revision) => ({ agreed: false, notice: notice(revision), listsOpen: true })
+  const NOW = Date.parse('2026-12-20T00:00:00Z')
+
+  it('お知らせが無い(notice が null)時は null', () => {
+    assert.equal(buildConsentNoticeContent({ agreed: true, notice: null, listsOpen: true }, 'ja', NOW), null)
+  })
+  it('段落は表示言語の文(日付は適用の日で埋める)・枠の件は agreement_state が選んだ改定の行(doc と version)で引く', () => {
+    const ja = buildConsentNoticeContent(agreement({ doc: 'privacy', version: 5 }), 'ja', NOW)
+    assert.deepEqual(ja.paragraphs, ['日本語 2026.12.15', '二'])
+    assert.equal(ja.news.title, 'プライバシーポリシーなどの改定')
+    const en = buildConsentNoticeContent(agreement({ doc: 'terms', version: 2 }), 'en', NOW)
+    assert.deepEqual(en.paragraphs, ['English 2026.12.15', 'Two'])
+    assert.equal(en.news.title, 'Privacy Policy and Terms update')
+    const previous = buildConsentNoticeContent(agreement({ doc: 'privacy', version: 4 }), 'ja', NOW)
+    assert.match(previous.news.texts[2], /本文に反映しています/)
+  })
+  it('行が無い(null)・件を持たない行の時は、枠を出さず(news は null)段落だけ出す', () => {
+    for (const revision of [null, { doc: 'privacy', version: 3 }, { doc: 'terms', version: 99 }]) {
+      const content = buildConsentNoticeContent(agreement(revision), 'ja', NOW)
+      assert.equal(content.news, null, JSON.stringify(revision))
+      assert.deepEqual(content.paragraphs, ['日本語 2026.12.15', '二'])
+    }
+  })
+  it('英語以外の言語は日本語の段落・日本語の件(matchLocale)', () => {
+    const content = buildConsentNoticeContent(agreement({ doc: 'privacy', version: 5 }), 'fr', NOW)
+    assert.deepEqual(content.paragraphs, ['日本語 2026.12.15', '二'])
+    assert.equal(content.news.title, 'プライバシーポリシーなどの改定')
+  })
+  it('置き方: @/ と server-only を import せず、時計(Date.now)を読まない', () => {
+    const body = code('../consent-notice-content.ts')
+    assert.doesNotMatch(body, /from '@\//)
+    assert.doesNotMatch(body, /server-only|Date\.now/)
+  })
+})
+
 describe('画面と配線(ソースを読む検査)', () => {
   const dialog = code('../../../app/map/consent-notice-dialog.tsx')
   const screen = code('../../../app/map/map-screen.tsx')
   const page = code('../../../app/(app)/map/page.tsx')
   const action = code('../../../app/map/consent-actions.ts')
 
-  it('page.tsx は同意の状態(agreement_state)を読み、お知らせの文(表示言語の段落)と枠の件の文と listsOpen を MapScreen へ渡す', () => {
+  it('T-W6 page.tsx は同意の状態(agreement_state)を読み、お知らせの中身は consent-notice-content の関数で組み(写しを持たない)、listsOpen と一緒に MapScreen へ渡す', () => {
     assert.match(page, /readAgreementState\(supabase\)/)
-    assert.match(page, /paragraphs: noticeParagraphs\(agreement\.notice, locale\)/)
-    // 枠の文: news.ts の notice を持つ件を適用の日で引き、LP と同じ切り替え(newsText)で選ぶ。時計は requestTime() だけ。件が無ければ news は null
-    assert.match(page, /noticeNewsItem\(agreement\.notice\.effectiveOn\)/)
-    assert.match(page, /news: item === null \? null : newsText\(item, matchLocale\(\[locale\]\), await requestTime\(\)\)/)
+    // 組み(段落・枠の件)は lib/auth/consent-notice-content.ts の 1 か所。時計は requestTime() だけ(サーバの時刻を渡す)
+    assert.match(page, /import \{ buildConsentNoticeContent \} from '@\/lib\/auth\/consent-notice-content'/)
+    assert.match(page, /const consentNotice = buildConsentNoticeContent\(agreement, await getLocale\(\), await requestTime\(\)\)/)
+    assert.doesNotMatch(page, /noticeParagraphs|noticeNewsItem|newsText|matchLocale/)
     assert.doesNotMatch(page, /Date\.now/)
     assert.match(page, /consentNotice=\{consentNotice\}/)
     assert.match(page, /listsOpen=\{listsOpen\}/)

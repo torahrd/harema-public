@@ -8,6 +8,12 @@ import {
 import { listNameSchema } from './list'
 import { savedPlaceIdSchema } from './saved-place'
 import { sharedListMemoSchema } from './shared-list-memo'
+import {
+  savedPlaceRefSchema,
+  sharedListPlaceRefKey,
+  sharedListPlaceRefSchema,
+  unsavedPlaceRefSchema,
+} from './shared-list-unsaved'
 
 /**
  * 共有のリスト(一時リスト)のリンクの値(`shared_lists.token`)。16 進(小文字)64 字だけ。DB の `shared_list_view`・`shared_list_vote_status`・
@@ -32,20 +38,26 @@ export const sharedListPositionSchema = z
   .max(SHARED_LIST_PLACES_MAX - 1)
 
 /**
- * 作る入力の店 1 つ。`savedPlaceId` は `saved_places.id`(自分の行を指すためだけ。持ち主の判定には使わない)。
+ * 作る入力の店 1 つ(`kind` で分ける判別の和・単位 temp-list-unsaved)。
+ * - `{ kind: 'saved', savedPlaceId }`: 保存した店。`savedPlaceId` は `saved_places.id`(自分の行を指すためだけ。持ち主の判定には使わない)。
+ *   DB の `create_shared_list` の `p_items` の 1 要素 `{ saved_place_id, memo }` に写す。
+ * - `{ kind: 'unsaved', googlePlaceId }`: 保存していない店(検索・共有から入れた店)。サーバが実在を確かめて places の行にし、
+ *   `{ place_id, memo }` に写す。
  * `memo` はこのリスト専用のメモ(任意)。文字を除き(`sanitizeSharedListMemo`)・前後の空白を除き・空なら `null`・500 字を超えれば拒む。
- * 出力の `memo` は `string | null`(送らなければ `null`)。DB の `create_shared_list` の `p_items` の 1 要素 `{ saved_place_id, memo }` に写す。
+ * 出力の `memo` は `string | null`(送らなければ `null`)。
  */
-export const sharedListItemSchema = z.object({
-  savedPlaceId: savedPlaceIdSchema,
-  memo: sharedListMemoSchema.nullish().transform((value) => value ?? null),
-})
+const sharedListItemMemo = sharedListMemoSchema.nullish().transform((value) => value ?? null)
+export const sharedListItemSchema = z.discriminatedUnion('kind', [
+  savedPlaceRefSchema.extend({ memo: sharedListItemMemo }),
+  unsavedPlaceRefSchema.extend({ memo: sharedListItemMemo }),
+])
 export type SharedListItem = z.infer<typeof sharedListItemSchema>
 
 /**
  * 共有のリストを作る入力。名前はリストの名前と同じ決まり(trim 後 1〜15 字・不可視文字は拒む)。
  * 日数は 1〜90(`sharedListDaysSchema`・UI の既定は `SHARED_LIST_DAYS_DEFAULT`)。
- * 店は 1〜`SHARED_LIST_PLACES_MAX` 個・店の重複なし(DB は `position` の CHECK と一意で同じ上限・重複を拒む)。順は配列の順(位置 0 から)。
+ * 店は 1〜`SHARED_LIST_PLACES_MAX` 個・店の重複なし(保存した店は `savedPlaceId`・保存していない店は `googlePlaceId` で数える。
+ * DB は `position` の CHECK と一意で同じ上限・重複を拒む)。順は配列の順(位置 0 から)。
  * 利用者の ID は入れない(サーバが検証済みの `sub` を使う)。余分な鍵は strip されて出力に残らない。
  */
 export const createSharedListInputSchema = z.object({
@@ -55,7 +67,7 @@ export const createSharedListInputSchema = z.object({
     .array(sharedListItemSchema)
     .min(1)
     .max(SHARED_LIST_PLACES_MAX)
-    .refine((items) => new Set(items.map((item) => item.savedPlaceId)).size === items.length),
+    .refine((items) => new Set(items.map((item) => sharedListPlaceRefKey(item))).size === items.length),
 })
 export type CreateSharedListInput = z.infer<typeof createSharedListInputSchema>
 
@@ -76,17 +88,18 @@ export const updateSharedListMemoInputSchema = z.object({
 export type UpdateSharedListMemoInput = z.infer<typeof updateSharedListMemoInputSchema>
 
 /**
- * 作った後に、保存した店を一時リストへ入れる入力(今の「リストに入れる」のシートの段・計画 §2.1 の 10)。
- * 入れる店は 1〜`SHARED_LIST_PLACES_MAX` 個・重複なし(合わせて 20 を超えるかは DB の位置の空きを見る核が決める)。入れた店のメモは空(後から直す)。
- * `savedPlaceIds` は `saved_places.id`(自分の行を指すためだけ。持ち主の判定には使わない)。
+ * 作った後に、店を一時リストへ入れる入力(今の「リストに入れる」のシートの段・保存した店の一覧の選ぶ形・「店を検索して入れる」・共有から入れる)。
+ * 入れる店は 1〜`SHARED_LIST_PLACES_MAX` 個・重複なし(保存した店は `savedPlaceId`・保存していない店は `googlePlaceId` で数える。
+ * 合わせて 20 を超えるかは DB の位置の空きを見る核が決める)。入れた店のメモは空(後から直す)。
+ * `savedPlaceId` は `saved_places.id`(自分の行を指すためだけ。持ち主の判定には使わない)。
  */
 export const addSharedListPlacesInputSchema = z.object({
   sharedListId: sharedListIdSchema,
-  savedPlaceIds: z
-    .array(savedPlaceIdSchema)
+  items: z
+    .array(sharedListPlaceRefSchema)
     .min(1)
     .max(SHARED_LIST_PLACES_MAX)
-    .refine((ids) => new Set(ids).size === ids.length),
+    .refine((items) => new Set(items.map((item) => sharedListPlaceRefKey(item))).size === items.length),
 })
 export type AddSharedListPlacesInput = z.infer<typeof addSharedListPlacesInputSchema>
 

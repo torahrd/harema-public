@@ -27,7 +27,12 @@ export function createSharedListDeps(supabase: SupabaseClient<Database>): Shared
         .rpc('create_shared_list', {
           p_name: name,
           p_days: days,
-          p_items: items.map((item) => ({ saved_place_id: item.savedPlaceId, memo: item.memo })),
+          // 保存した店は { saved_place_id, memo }・保存していない店は { place_id, memo }(places.id。核が実在を確かめた後の値)
+          p_items: items.map((item) =>
+            item.kind === 'saved'
+              ? { saved_place_id: item.savedPlaceId, memo: item.memo }
+              : { place_id: item.placeId, memo: item.memo },
+          ),
         })
         .abortSignal(timeout())
       if (error) return { ok: false, code: error.code ?? null }
@@ -88,7 +93,7 @@ export function createOwnerDeps(supabase: SupabaseClient<Database>): OwnerDeps {
       if (!list.data) return { ok: true, found: false, places: [] }
       const places = await supabase
         .from('shared_list_places')
-        .select('position, saved_place_id')
+        .select('position, saved_place_id, place_id')
         .eq('shared_list_id', sharedListId)
         .order('position')
         .abortSignal(timeout())
@@ -96,8 +101,22 @@ export function createOwnerDeps(supabase: SupabaseClient<Database>): OwnerDeps {
       return {
         ok: true,
         found: true,
-        places: places.data.map((row) => ({ position: row.position, savedPlaceId: row.saved_place_id })),
+        places: places.data.map((row) => ({
+          position: row.position,
+          savedPlaceId: row.saved_place_id,
+          placeId: row.place_id,
+        })),
       }
+    },
+    readSavedPlaceRefs: async ({ savedPlaceIds }) => {
+      // 自分の保存した店だけ返る(RLS)。places.id は重なりを除くためだけに使う
+      const { data, error } = await supabase
+        .from('saved_places')
+        .select('id, place_id')
+        .in('id', savedPlaceIds)
+        .abortSignal(timeout())
+      if (error) return { ok: false }
+      return { ok: true, refs: data.map((row) => ({ savedPlaceId: row.id, placeId: row.place_id })) }
     },
     insertPlaces: async ({ sharedListId, rows }) => {
       const { error } = await supabase
@@ -107,6 +126,8 @@ export function createOwnerDeps(supabase: SupabaseClient<Database>): OwnerDeps {
             shared_list_id: sharedListId,
             position: row.position,
             saved_place_id: row.savedPlaceId,
+            // 保存した店の行は保存した店の place_id(DB のトリガーが同じ値で上書きする)。保存していない店の行は核が確かめた places.id
+            place_id: row.placeId,
           })),
         )
         .abortSignal(timeout())
@@ -220,6 +241,20 @@ export async function readSharedListsOpen(client: Pick<SupabaseClient<Database>,
   }
 }
 
+/**
+ * この単位で足す入口(「+ 一時リストを作成する」の行・作成するシートと詳細の 2 行・保存した店の一覧の下書きの帯・「一時リストに入れる」)を
+ * 出してよいか(DB の `shared_lists_search_open()`。規約 3・ポリシー 6 が適用済みの時だけ真。本人の同意は見ない)。
+ * 失敗・拒否・形の違いは false(閉じる側)。投げない。web と iPhone は同じ門で出す(適用の日時ちょうどに開く)。
+ */
+export async function readSharedListsSearchOpen(client: Pick<SupabaseClient<Database>, 'rpc'>): Promise<boolean> {
+  try {
+    const { data, error } = await client.rpc('shared_lists_search_open').abortSignal(timeout())
+    return error === null && data === true
+  } catch {
+    return false
+  }
+}
+
 /** 店ごとの票の数と投票者のニックネーム(`shared_list_vote_counts`)。失敗は `ok: false`。投げない。持ち主でない・門が閉じている時は空の配列。 */
 export async function readVoteCounts(
   supabase: Pick<SupabaseClient<Database>, 'rpc'>,
@@ -285,20 +320,23 @@ export async function readOwnSharedLists(supabase: SupabaseClient<Database>): Pr
 /**
  * 一時リストの入口の状態(`/saved`・`/lists` の頁が読む)。リストの画面が閉じている(`listsOpen` が偽)・一時リストの門
  * (`shared_lists_open()`)が閉じている・自分の一時リストの読みの失敗は `open: false`(入口を出さない)。投げない。
+ * 開いている時は、この単位で足す入口の門(`shared_lists_search_open()`)を `searchOpen` に持つ(失敗は false。今の画面のまま)。
  */
 export async function readSharedListsState(
   supabase: SupabaseClient<Database>,
   listsOpen: boolean,
 ): Promise<SharedListsState> {
   if (!listsOpen || !(await readSharedListsOpen(supabase))) return { open: false }
-  return toSharedListsState(true, await readOwnSharedLists(supabase))
+  const [own, searchOpen] = await Promise.all([readOwnSharedLists(supabase), readSharedListsSearchOpen(supabase)])
+  return toSharedListsState(true, own, searchOpen)
 }
 
 export type OwnSharedListPlace = {
   position: number
   /** このリスト専用のメモ(無ければ null)。 */
   memo: string | null
-  savedPlaceId: string
+  /** 保存した店から入れた行だけ(保存していない店の行は null。`saved_places` に行が無い)。 */
+  savedPlaceId: string | null
   /** 店の名前を今の一覧と同じ読み方(Place Details)で引く時の鍵。 */
   googlePlaceId: string
   /** 保存した店の普段のメモ(メモのシートの灰色の字と「このメモを使う」。無ければ null)。作った人の画面にだけ渡す(見る画面には渡さない)。 */
@@ -319,7 +357,7 @@ export async function readOwnSharedListDetail(
     const { data, error } = await supabase
       .from('shared_lists')
       .select(
-        'id, name, token, expires_at, created_at, shared_list_places(position, memo, saved_place_id, saved_places(memo, places(google_place_id)))',
+        'id, name, token, expires_at, created_at, shared_list_places(position, memo, saved_place_id, places(google_place_id), saved_places(memo))',
       )
       .eq('id', sharedListId)
       .abortSignal(timeout())
@@ -328,7 +366,9 @@ export async function readOwnSharedListDetail(
     if (!data) return { ok: true, detail: null }
     const places: OwnSharedListPlace[] = []
     for (const row of data.shared_list_places) {
-      const googlePlaceId = row.saved_places?.places?.google_place_id
+      // 店の鍵は行の place_id(保存した店も保存していない店も同じ)から読む。保存した店のメモは computed relationship `saved_places`
+      // (保存した店の行は本物の行・保存していない店の行は作った 1 行で memo は null)から読む
+      const googlePlaceId = row.places?.google_place_id
       if (typeof googlePlaceId !== 'string') return { ok: false }
       const savedMemo = row.saved_places?.memo
       places.push({

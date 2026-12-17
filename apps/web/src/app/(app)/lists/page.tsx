@@ -1,11 +1,15 @@
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
+import { getLocale } from 'next-intl/server'
 import { createUserSupabase, getVerifiedUser } from '@/lib/auth/session'
 import { SessionEndedRedirect } from '@/app/login/session-ended-redirect'
+import { requestTime } from '@/app/_public/request-time'
 import { readAgreementState } from '@/lib/auth/consent-notice'
+import { buildConsentNoticeContent } from '@/lib/auth/consent-notice-content'
 import { parseListParam } from '@/lib/lists/list-filter-url'
 import { readListsWithMembers } from '@/lib/lists/list-read'
 import { withPlaceCounts } from '@/lib/lists/list-selection'
+import { hasSheetMark } from '@/lib/shared-lists/draft-flow'
 import { readSharedListsState } from '@/lib/shared-lists/share-deps'
 import { ListsScreen } from '@/app/lists/lists-screen'
 
@@ -40,7 +44,8 @@ export default async function ListsPage({ searchParams }: ListsPageProps) {
   }
 
   // 同意していない人には画面を出さず、同意の取り直しを出す地図へ送る。失敗は閉じる側。
-  const { listsOpen } = await readAgreementState(supabase)
+  const agreement = await readAgreementState(supabase)
+  const { listsOpen } = agreement
   if (!listsOpen) {
     redirect('/map')
   }
@@ -54,5 +59,18 @@ export default async function ListsPage({ searchParams }: ListsPageProps) {
   // 一時リストの段(`shared_lists_open()` が真の人にだけ・読みの失敗は出さない)。
   const sharedLists = await readSharedListsState(supabase, true)
 
-  return <ListsScreen lists={withPlaceCounts(lists, membership)} carriedListId={carriedListId} sharedLists={sharedLists} />
+  // 改定のお知らせ(同意の取り直し)の中身。保存していない店を含めて作る時に、画面が先に出す(出さない人は null)。組みは地図の頁と同じ関数。
+  const consentNotice = buildConsentNoticeContent(agreement, await getLocale(), await requestTime())
+
+  return (
+    <ListsScreen
+      lists={withPlaceCounts(lists, membership)}
+      carriedListId={carriedListId}
+      sharedLists={sharedLists}
+      userId={user.id}
+      consentNotice={consentNotice}
+      // 作成するシートを開く印(選ぶ形の帯が付ける `?sheet=create`)。無い時は下書きが在ってもシートを開かない。
+      openCreateSheet={hasSheetMark(params.sheet)}
+    />
+  )
 }

@@ -5,18 +5,16 @@ import { SAVED_PLACE_STATUSES, type SavedPlaceStatus } from '@harema/shared/cons
 import { refreshStalePlaces } from '@/lib/places/refresh-stale'
 import { refreshTargets } from '@/lib/places/refresh-stale-core'
 import { getLocale } from 'next-intl/server'
-import { noticeParagraphs } from '@harema/shared/validations'
-import { matchLocale } from '@harema/shared/i18n'
-import { noticeNewsItem, newsText } from '@/app/_public/news'
 import { requestTime } from '@/app/_public/request-time'
 import { readAgreementState } from '@/lib/auth/consent-notice'
+import { buildConsentNoticeContent } from '@/lib/auth/consent-notice-content'
 import { localeCookieWritable } from '@/i18n/locale-cookie'
 import { createUserSupabase, getVerifiedUser } from '@/lib/auth/session'
 import { SessionEndedRedirect } from '@/app/login/session-ended-redirect'
 import { readLists } from '@/lib/lists/list-read'
+import { readSharedListsState } from '@/lib/shared-lists/share-deps'
 import type { AccountSnapshot } from '@/app/account/drawer'
 import { MapScreen } from '@/app/map/map-screen'
-import type { ConsentNoticeContent } from '@/app/map/consent-notice-dialog'
 import type { SavedPlaceMarker } from '@/app/map/types'
 
 // もういい(no_thanks)は地図に出さない(spec §7)。表示する状態は生成 enum から導出し、
@@ -78,7 +76,9 @@ export default async function MapPage() {
   const listsOpen = agreement.listsOpen
 
   // 自分のリストの全行(失敗は投げる)。リストの絞りの札とピンのアイコンに使う。閉じている間は読まない。
+  // 一時リストの入口の状態(共有から開いた保存のシートの「一時リストに入れる」と、入れるリストを選ぶシートに使う。`open` が偽・読みの失敗の時は出さない)。
   const lists = listsOpen ? await readLists(supabase) : []
+  const sharedLists = await readSharedListsState(supabase, listsOpen)
 
   // 29 日を超えた(座標が消えた)行の取り直しは、応答を送出した後に走らせる(spec §4.3)。
   // その行はピンにせず、更新結果は次回の表示に出る。cookies() は getVerifiedUser() と createUserSupabase() が上で読み終えて
@@ -105,17 +105,9 @@ export default async function MapPage() {
 
   // 改定のお知らせ: 見ていないお知らせ付き(DB の notice)の改定が適用済みの人だけ。文は DB の行(表示言語の段落・{date} は適用の日で埋めた物)。
   // 適用の前は出ない。判定の失敗・文が無い時は「出さない」(地図を使えなくしない)。
-  // 枠の文は、その改定の LP の更新情報の 1 件(news.ts の `notice` が適用の日と同じ件)を、LP と同じ切り替え(`newsText`)で選ぶ。
-  // 件が無い時は枠を出さない(日付の文だけ)。時計は requestTime() だけが読む(request-time.ts)。
-  let consentNotice: ConsentNoticeContent | null = null
-  if (agreement.notice !== null) {
-    const locale = await getLocale()
-    const item = noticeNewsItem(agreement.notice.effectiveOn)
-    consentNotice = {
-      paragraphs: noticeParagraphs(agreement.notice, locale),
-      news: item === null ? null : newsText(item, matchLocale([locale]), await requestTime()),
-    }
-  }
+  // 枠の文は、その改定の LP の更新情報の 1 件(news.ts の `notice` が agreement_state() の選んだ改定の行と同じ件)を、LP と同じ切り替え(`newsText`)で選ぶ。
+  // 件が無い時は枠を出さない(段落だけ)。組みは `buildConsentNoticeContent`(一時リストの入口の頁と同じ関数)。時計は requestTime() だけが読む(request-time.ts)。
+  const consentNotice = buildConsentNoticeContent(agreement, await getLocale(), await requestTime())
 
   return (
     <MapScreen
@@ -123,6 +115,8 @@ export default async function MapPage() {
       account={account}
       lists={lists}
       listsOpen={listsOpen}
+      sharedLists={sharedLists}
+      userId={user.id}
       consentNotice={consentNotice}
       languageSwitch={localeCookieWritable()}
     />

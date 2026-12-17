@@ -1,10 +1,18 @@
 import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
+import { getLocale } from 'next-intl/server'
 import { sharedListIdSchema } from '@harema/shared/validations'
 import { createUserSupabase, getVerifiedUser } from '@/lib/auth/session'
 import { SessionEndedRedirect } from '@/app/login/session-ended-redirect'
+import { requestTime } from '@/app/_public/request-time'
 import { readAgreementState } from '@/lib/auth/consent-notice'
-import { readOwnSharedListDetail, readSharedListsOpen, readVoteCounts } from '@/lib/shared-lists/share-deps'
+import { buildConsentNoticeContent } from '@/lib/auth/consent-notice-content'
+import {
+  readOwnSharedListDetail,
+  readSharedListsOpen,
+  readSharedListsSearchOpen,
+  readVoteCounts,
+} from '@/lib/shared-lists/share-deps'
 import { SharedDetailScreen } from '@/app/lists/shared/shared-detail-screen'
 
 type SharedDetailPageProps = {
@@ -29,8 +37,8 @@ export default async function SharedDetailPage({ params }: SharedDetailPageProps
   const { data: profile } = await supabase.from('profiles').select('id').eq('id', user.id).maybeSingle()
   if (!profile) redirect('/onboarding')
 
-  const { listsOpen } = await readAgreementState(supabase)
-  if (!listsOpen) redirect('/map')
+  const agreement = await readAgreementState(supabase)
+  if (!agreement.listsOpen) redirect('/map')
   if (!(await readSharedListsOpen(supabase))) redirect('/lists')
 
   const { id } = await params
@@ -44,5 +52,17 @@ export default async function SharedDetailPage({ params }: SharedDetailPageProps
   const counts = await readVoteCounts(supabase, read.detail.id)
   if (!counts.ok) throw new Error('shared list vote counts read failed')
 
-  return <SharedDetailScreen detail={read.detail} counts={counts.counts} />
+  // 新しい入口(店の後の 2 行)の門(`shared_lists_search_open()`)・改定のお知らせの中身(保存していない店を入れる時に先に出す。出さない人は null)。
+  const searchOpen = await readSharedListsSearchOpen(supabase)
+  const consentNotice = buildConsentNoticeContent(agreement, await getLocale(), await requestTime())
+
+  return (
+    <SharedDetailScreen
+      detail={read.detail}
+      counts={counts.counts}
+      searchOpen={searchOpen}
+      userId={user.id}
+      consentNotice={consentNotice}
+    />
+  )
 }

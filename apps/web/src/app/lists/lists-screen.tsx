@@ -6,11 +6,17 @@ import { useState } from 'react'
 import { FullViewportShell } from '@/app/full-viewport-shell'
 import { pathWithList } from '@/lib/lists/list-filter-url'
 import { resolveSelectedList, type ListWithCount } from '@/lib/lists/list-selection'
+import { discardCreateDraft, putCreateDraft } from '@/lib/shared-lists/create-draft'
+import { newCreateDraft, startCreateOutcome } from '@/lib/shared-lists/draft-flow'
 import { formatSharedDate } from '@/lib/shared-lists/expiry-format'
 import type { SharedListsState } from '@/lib/shared-lists/summary'
+import { useIsClient } from '@/lib/shared-lists/use-create-draft'
+import { SharedToastSlot, useSharedToast } from '../shared-list/shared-toast'
 import { LABEL_JA, META, NUM, heading } from '../text-styles'
+import type { ConsentNoticeContent } from '../map/consent-notice-dialog'
 import { ListEditorSheet } from './list-editor-sheet'
 import { IconSlot, ROW_STYLE } from './list-sheet'
+import { CreateSheetHost } from './shared/create-sheet-host'
 import type { ListItem } from './types'
 
 /**
@@ -20,6 +26,10 @@ import type { ListItem } from './types'
  * 一番上が「+ 新しいリスト」の行、その下に自分のリストの行(作った順・最後の行だけ下に罫)。
  * 行を押すと名前とアイコンのシート(作る・更新する・削除する)。閉じるとこの画面に戻り、行の値はサーバの描き直し(Server Action の
  * `revalidatePath('/lists')`)で新しくなる(`router.refresh()` は呼ばない)。地図・Places は使わない。
+ * 一時リストの段は、入口の門(`searchOpen`)が真の時だけ、一時リストが 0 個でも出し、見出しの直下に「+ 一時リストを作成する」の行(値は「+ 新しいリスト」の行と同じ)を置く
+ * (単位 temp-list-unsaved・A1)。押すと 2 個ある時は知らせを出して止まり、そうでなければこの画面の上に作成するシート(`create-sheet-host.tsx`)を開く。
+ * シートは Places を使うので、地図の SDK を読む包み(APIProvider)はそちらにあり、この画面は開くだけでは読まない。
+ * 偽の時は今のまま(段は一時リストが 1 個以上の時だけ・作る行は無い)。
  * 本体は、行が画面に入りきらない時だけ縦に動く(頭は動かない)。
  * 単位 lists-screen(所有者の決定 2026-11-25 20:21 JST・harema#152 のコメント 7160942619)。
  */
@@ -30,16 +40,40 @@ type ListsScreenProps = {
   carriedListId: string | null
   /** 一時リストの段(門が開いていて、今ある一時リストが 1 個以上の時だけ出す。期限が過ぎた物は読みの段階で外れている)。 */
   sharedLists: SharedListsState
+  /** 検証済みの本人(`getVerifiedUser()` の `sub`)。作る途中の下書きが本人の物かを照らすためだけに使う。 */
+  userId: string
+  /** 改定のお知らせの中身(お知らせが要る人だけ。保存していない店を含めて作る時に先に出す)。 */
+  consentNotice: ConsentNoticeContent | null
+  /** 作成するシートを開く印(`?sheet=create`)。保存した店の一覧の選ぶ形の帯が付ける。無い時は下書きが在ってもシートを開かない。 */
+  openCreateSheet: boolean
 }
 
 const ARROW = '→'
 
-export function ListsScreen({ lists, carriedListId, sharedLists }: ListsScreenProps) {
+export function ListsScreen({ lists, carriedListId, sharedLists, userId, consentNotice, openCreateSheet }: ListsScreenProps) {
   const t = useTranslations('web.lists')
   const shared = useTranslations('web.sharedList')
   const saved = useTranslations('web.savedList')
   // 名前とアイコンのシート。list が無い = 作る。null = 閉じている。
   const [editor, setEditor] = useState<{ list?: ListItem } | null>(null)
+  // 作成するシート。null = 閉じている。`key` を替えて、押すたびに新しい下書きで開き直す。
+  const [createSheet, setCreateSheet] = useState<{ key: number } | null>(openCreateSheet ? { key: 0 } : null)
+  const toast = useSharedToast()
+  // 下書き(sessionStorage)を読むので、シートは最初の描画の後に描く(サーバの描画と食い違わせない)。
+  const isClient = useIsClient()
+  const searchOpen = sharedLists.open && sharedLists.searchOpen
+
+  // 「+ 一時リストを作成する」。2 個ある時はシートを開かず知らせを出す。そうでなければ前の下書きを捨てて新しく作り、シートを開く。
+  const startCreate = () => {
+    if (!sharedLists.open) return
+    if (startCreateOutcome(sharedLists.lists.length) === 'limit') {
+      toast.show('shared-count-limit')
+      return
+    }
+    discardCreateDraft()
+    putCreateDraft(userId, newCreateDraft())
+    setCreateSheet((current) => ({ key: (current?.key ?? 0) + 1 }))
+  }
 
   return (
     <FullViewportShell>
@@ -139,10 +173,30 @@ export function ListsScreen({ lists, carriedListId, sharedLists }: ListsScreenPr
         ))}
 
         {/* 一時リストの段(承認済みの画像 G-3)。見出し(11px の太字)は今のリストの行の下に間 24 で置く。行は 2 段(名前・{n} 件・{日時} まで)。
-            押すと詳細(`/lists/shared/[id]`)。0 個の時は段ごと出さない。 */}
-        {sharedLists.open && sharedLists.lists.length > 0 && (
+            押すと詳細(`/lists/shared/[id]`)。入口の門が偽の時は、0 個なら段ごと出さない(今の画面)。門が真の時は 0 個でも見出しと作る行を出す(A1)。 */}
+        {sharedLists.open && (searchOpen || sharedLists.lists.length > 0) && (
           <div data-testid="shared-lists-section" style={{ marginTop: 24 }}>
             <div style={{ ...LABEL_JA, padding: '0 0 6px' }}>{shared('title')}</div>
+            {searchOpen && (
+              <button
+                type="button"
+                data-testid="shared-create-row"
+                onClick={startCreate}
+                style={{
+                  ...ROW_STYLE,
+                  justifyContent: 'space-between',
+                  borderBottom: sharedLists.lists.length === 0 ? '1px solid var(--border-subtle)' : undefined,
+                }}
+              >
+                <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <span aria-hidden style={{ flex: 'none', width: 28, textAlign: 'center' }}>
+                    +
+                  </span>
+                  <span>{shared('create.button')}</span>
+                </span>
+                <span aria-hidden>{ARROW}</span>
+              </button>
+            )}
             {sharedLists.lists.map((list, index) => (
               <Link
                 key={list.id}
@@ -175,6 +229,20 @@ export function ListsScreen({ lists, carriedListId, sharedLists }: ListsScreenPr
       {editor !== null && (
         <ListEditorSheet zBase={20} list={editor.list} onClosed={() => setEditor(null)} />
       )}
+
+      {isClient && searchOpen && createSheet !== null && (
+        <CreateSheetHost
+          key={createSheet.key}
+          userId={userId}
+          consentNotice={consentNotice}
+          onToast={toast.show}
+          onClosed={(outcome) => {
+            setCreateSheet(null)
+            if (outcome.toast !== undefined) toast.show(outcome.toast)
+          }}
+        />
+      )}
+      <SharedToastSlot toast={toast.toast} visible={toast.visible} onDismiss={toast.dismiss} />
     </FullViewportShell>
   )
 }

@@ -227,23 +227,33 @@ export type Database = {
       shared_list_places: {
         Row: {
           memo: string | null
+          place_id: string
           position: number
-          saved_place_id: string
+          saved_place_id: string | null
           shared_list_id: string
         }
         Insert: {
           memo?: string | null
+          place_id: string
           position: number
-          saved_place_id: string
+          saved_place_id?: string | null
           shared_list_id: string
         }
         Update: {
           memo?: string | null
+          place_id?: string
           position?: number
-          saved_place_id?: string
+          saved_place_id?: string | null
           shared_list_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "shared_list_places_place_id_fkey"
+            columns: ["place_id"]
+            isOneToOne: false
+            referencedRelation: "places"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "shared_list_places_saved_place_id_fkey"
             columns: ["saved_place_id"]
@@ -372,10 +382,12 @@ export type Database = {
         Returns: {
           agreed: boolean
           lists_open: boolean
+          notice_doc: string
           notice_due: boolean
           notice_effective_on: string
           notice_en: string[]
           notice_ja: string[]
+          notice_version: number
         }[]
       }
       begin_withdrawal: { Args: never; Returns: string }
@@ -433,6 +445,26 @@ export type Database = {
       ogp_fetch_window: { Args: never; Returns: string }
       record_agreement: { Args: never; Returns: string }
       revoke_this_session: { Args: never; Returns: undefined }
+      saved_places: {
+        Args: { "": Database["public"]["Tables"]["shared_list_places"]["Row"] }
+        Returns: {
+          created_at: string
+          id: string
+          memo: string | null
+          place_id: string
+          source_text: string | null
+          source_title: string | null
+          status: Database["public"]["Enums"]["saved_place_status"]
+          updated_at: string
+          user_id: string
+        }[]
+        SetofOptions: {
+          from: "shared_list_places"
+          to: "saved_places"
+          isOneToOne: true
+          isSetofReturn: true
+        }
+      }
       session_is_valid: { Args: never; Returns: boolean }
       set_shared_list_expiry: {
         Args: { p_days: number; p_shared_list_id: string }
@@ -488,6 +520,7 @@ export type Database = {
         }[]
       }
       shared_lists_open: { Args: never; Returns: boolean }
+      shared_lists_search_open: { Args: never; Returns: boolean }
       upsert_place: {
         Args: {
           p_google_place_id: string

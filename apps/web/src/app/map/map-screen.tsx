@@ -43,6 +43,8 @@ import type { ListItem } from '../lists/types'
 import { CurrentLocationButton } from './current-location-button'
 import { CurrentLocationMarker } from './current-location-marker'
 import { ConsentNoticeDialog, type ConsentNoticeContent } from './consent-notice-dialog'
+import type { SharedListsState } from '@/lib/shared-lists/summary'
+import { SharedToast, isSharedToastVariant, type SharedToastVariant } from '../shared-list/shared-toast'
 import { HomeScreenDialog } from './home-screen-dialog'
 import { LocationPermissionBanner } from './location-permission-banner'
 import { MapChrome } from './map-chrome'
@@ -100,13 +102,26 @@ type MapScreenProps = {
   lists: ListItem[]
   /** リストを開いてよいか(ポリシー 4 回目の改定に同意した人だけ真)。判定は page.tsx(DB の agreement_state() の lists_open)。偽の間、リストの部品を描かない。 */
   listsOpen?: boolean
+  /** 一時リストの入口の状態(共有から開いた保存のシートの「一時リストに入れる」。`searchOpen` が真の時だけ出す)。省略 = 閉じている。 */
+  sharedLists?: SharedListsState
+  /** 検証済みの本人(`getVerifiedUser()` の `sub`)。一時リストの下書きが本人の物かを照らすためだけに使う。 */
+  userId?: string
   /** 「改定のお知らせ」の中身(日付の文の段落と、枠に出す更新情報の件の文)。出さない時は null。文と判定は page.tsx(DB の agreement_state())。 */
   consentNotice?: ConsentNoticeContent | null
   /** メニューの言語の切り替えの行を出すか(適用の日時より前は偽。page.tsx がサーバの時刻で決める)。 */
   languageSwitch?: boolean
 }
 
-export function MapScreen({ savedPlaces, account, lists, listsOpen = false, consentNotice = null, languageSwitch = true }: MapScreenProps) {
+export function MapScreen({
+  savedPlaces,
+  account,
+  lists,
+  listsOpen = false,
+  sharedLists = { open: false },
+  userId = '',
+  consentNotice = null,
+  languageSwitch = true,
+}: MapScreenProps) {
   // 地図の SDK の言語は表示言語に合わせる(地図の表記・店名の言語)。region は国の書式と順位の指定なので JP のまま。
   const locale = useLocale()
   return (
@@ -116,6 +131,8 @@ export function MapScreen({ savedPlaces, account, lists, listsOpen = false, cons
         account={account}
         lists={lists}
         listsOpen={listsOpen}
+        sharedLists={sharedLists}
+        userId={userId}
         consentNotice={consentNotice}
         languageSwitch={languageSwitch}
       />
@@ -128,6 +145,8 @@ function MapView({
   account,
   lists,
   listsOpen = false,
+  sharedLists = { open: false },
+  userId = '',
   consentNotice = null,
   languageSwitch = true,
 }: MapScreenProps) {
@@ -172,6 +191,15 @@ function MapView({
   const installPrompt = useInstallPrompt()
   // 改定のお知らせ(同意の取り直し)。出ている間は「ホーム画面に追加」の案内を出さない(同時に 2 つ出さない)。
   const [consentOpen, setConsentOpen] = useState(consentNotice !== null)
+  // 開いたままの間に新しい改定が適用された時、保存のシートの「一時リストに入れる」は `consent_required` を受けて頁を読み直す(`router.refresh()`・save-sheet.tsx)。
+  // 読み直しでお知らせが null → 有に変わった時だけ開き直す(`useState` の初期値は初回だけ効く)。「続ける」で閉じた後は、有のままでも開き直さない。
+  // 描画の中で前の値と比べて合わせる(React の公式の形。effect で setState しない)。
+  const hasConsentNotice = consentNotice !== null
+  const [prevHasConsentNotice, setPrevHasConsentNotice] = useState(hasConsentNotice)
+  if (hasConsentNotice !== prevHasConsentNotice) {
+    setPrevHasConsentNotice(hasConsentNotice)
+    if (hasConsentNotice) setConsentOpen(true)
+  }
   const [retryingLocation, setRetryingLocation] = useState(false)
   const retrySpinnerTimerRef = useRef<number | undefined>(undefined)
   // 連打ガード(in-flight)。解決前の再入を捨てる —— Place Details は 1 回ごとに課金される。
@@ -246,7 +274,7 @@ function MapView({
 
   const [toast, setToast] = useState<{
     nonce: number
-    variant: MapToastVariant
+    variant: MapToastVariant | SharedToastVariant
   } | null>(null)
   const [toastVisible, setToastVisible] = useState(false)
   const toastExitTimerRef = useRef<number | null>(null)
@@ -259,7 +287,7 @@ function MapView({
   }, [])
 
   const showToast = useCallback(
-    (variant: MapToastVariant) => {
+    (variant: MapToastVariant | SharedToastVariant) => {
       // 退場中のタイマーを止めてから出す(直後の新トーストを古い退場が消さないように)。
       clearToastExitTimer()
       setToast((prev) => ({ nonce: (prev?.nonce ?? 0) + 1, variant }))
@@ -587,6 +615,13 @@ function MapView({
     [openPlaceSheet],
   )
 
+  // 共有から開いた保存のシートで、一時リストに入れ終えた(2 つのシートは閉じ終えている)。保存はしていないので地図は描き直さない。
+  const handleSharedAdded = useCallback(() => {
+    setSource(sourceOnCloseSheet)
+    setSheetContext(null)
+    showToast('shared-added')
+  }, [showToast])
+
   const handleRetry = useCallback(() => {
     setOffline(!navigator.onLine)
   }, [])
@@ -717,13 +752,16 @@ function MapView({
         disabled={chromeDisabled}
         onMenuClick={() => setDrawerOpen(true)}
         toastSlot={
-          toast && (
+          toast &&
+          (isSharedToastVariant(toast.variant) ? (
+            <SharedToast variant={toast.variant} visible={toastVisible} onDismiss={dismissToast} />
+          ) : (
             <MapToast
               variant={toast.variant}
               visible={toastVisible}
               onDismiss={dismissToast}
             />
-          )
+          ))
         }
         // 検索を開いている間はサジェストがバナーの下に出るので、トーストを下げると候補を覆う。
         // それ以外(保存成功・地図の POI を押したときの失敗)はバナーの下に置く(D13 案 C)。
@@ -790,6 +828,11 @@ function MapView({
             onSaved={handleSaved}
             placesLibrary={places}
             defaultListId={activeListId}
+            sharedEntry={
+              sharedLists.open && sharedLists.searchOpen
+                ? { lists: sharedLists.lists, userId, onAdded: handleSharedAdded }
+                : undefined
+            }
           />
         </div>
       )}

@@ -216,6 +216,16 @@ export const en = {
           'You can have up to 2 temporary lists.',
           'Delete a temporary list you no longer need.',
         ],
+        pickSaved: 'Choose from saved places',
+        searchAdd: 'Search for a place to add',
+      },
+      pick: {
+        createEmpty: 'Create the temporary list without adding',
+        createWithCount: 'Add selected ({n}) and create the temporary list',
+        addToList: 'Add to temporary list',
+      },
+      share: {
+        notSaved: '* This won’t be added to your saved places.',
       },
       consent: {
         title: 'Before sharing',
@@ -244,6 +254,7 @@ export const en = {
         confirmTitle: 'Remove from this temporary list?',
         confirmBody:
           '“{name}” will be removed from this temporary list. Its vote count and note will be deleted too. It stays in your saved places.',
+        confirmBodyUnsaved: '“{name}” will be removed from this temporary list. Its vote count and note will be deleted too.',
         confirm: 'Remove',
         removed: 'Removed from the temporary list.',
       },
@@ -295,6 +306,10 @@ export const en = {
         deleteConfirmTitle: 'Delete this temporary list?',
         deleteConfirmBody:
           '“{name}” will be deleted. Anyone who opens the link won’t be able to see it, and its vote counts will be deleted too. This can’t be undone. The places in it won’t be deleted and stay in your saved places.',
+        deleteConfirmBodyMixed:
+          '“{name}” will be deleted. Anyone who opens the link won’t be able to see it, and its vote counts will be deleted too. This can’t be undone. The places from your saved places won’t be deleted and stay in your saved places.',
+        deleteConfirmBodyUnsavedOnly:
+          '“{name}” will be deleted. Anyone who opens the link won’t be able to see it, and its vote counts will be deleted too. This can’t be undone.',
       },
       notice: {
         unavailableTitle: ['This list', 'isn’t available'],
@@ -372,6 +387,12 @@ export const en = {
       loginOpen: 'Open hareMa',
       onboardingHeading: 'Sign-up isn’t finished.',
       onboardingBody: ['Open hareMa and finish signing up,', 'and you can finish saving this share.'],
+      consentHeading: 'Agree to continue.',
+      consentBody: [
+        'We’ve updated our Terms and Privacy Policy.',
+        'Open hareMa and agree,',
+        'and you can finish adding this place to your temporary list.',
+      ],
     },
   },
 } satisfies Messages

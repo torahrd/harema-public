@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type TouchEvent as ReactTouchEvent } from 
 import type { SignInProvider } from '@/lib/auth/core'
 import { ActionError } from '../_auth-ui/action-error'
 import { clearLpNotice, markLpNotice } from '@/lib/lp-notice'
+import { discardCreateDraft } from '@/lib/shared-lists/create-draft'
 import { signOut } from './actions'
 import { asLines } from '@/i18n/lines'
 import { GlobeIcon, LangSwitch } from '../_ui/lang-switch'
@@ -151,6 +152,8 @@ export function AccountDrawer({
     setLogoutFailed(false)
     // 成功はサーバが cookie を消して LP へ移す(actions.ts の redirect)。移った後では置けないので、印は呼ぶ前に置く。
     markLpNotice('logout')
+    // 作る途中の一時リストの下書き(同じタブの sessionStorage)は、ログアウトで捨てる(同じタブで別の人がログインしても前の人の下書きを出さない)。
+    discardCreateDraft()
     try {
       await signOut()
     } catch (error) {

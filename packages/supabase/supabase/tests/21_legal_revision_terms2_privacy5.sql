@@ -8,6 +8,9 @@
 begin;
 select plan(26);
 
+-- 33 本目(規約 3・ポリシー 6)の本物の行は消して、30 本目の 2 行だけで見る(19 が 30 本目の行を消すのと同じ。33 本目は 24 が見る)。
+delete from private.legal_revisions where (doc = 'terms' and version >= 3) or (doc = 'privacy' and version >= 6);
+
 create function public.zz_claims(p_sub text, p_age interval default interval '1 minute')
 returns text
 language sql

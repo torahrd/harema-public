@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { legalPath, matchLocale } from '@harema/shared/i18n'
 import { asLines } from '@/i18n/lines'
 import { clearLpNotice, markLpNotice } from '@/lib/lp-notice'
+import { discardCreateDraft } from '@/lib/shared-lists/create-draft'
 import { signOut } from '../account/actions'
 import { ActionError } from '../_auth-ui/action-error'
 import { JpText } from '../_ui/jp-text'
@@ -68,6 +69,8 @@ export function ConsentNoticeDialog({
     setError(null)
     // 今のログアウトと同じ(drawer.tsx): 成功はサーバが cookie を消して LP へ移すので、印は呼ぶ前に置く。
     markLpNotice('logout')
+    // 作る途中の一時リストの下書きも、ログアウトと同じく捨てる(「同意しないでログアウト」)。
+    discardCreateDraft()
     try {
       await signOut()
     } catch (e) {

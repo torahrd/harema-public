@@ -5,7 +5,7 @@
 -- shared_list_view・shared_list_vote_status・shared_list_vote は anon だけが実行できる(web の見る画面と投票は cookie を付けない anon の client で呼ぶ。
 -- authenticated に付けると 10_session_ok の「authenticated が実行できる関数に session_ok」の契約に当たる)。
 begin;
-select plan(407);
+select plan(411);
 
 create function public.zz_claims(p_sub text, p_age interval default interval '1 minute')
 returns text
@@ -236,7 +236,7 @@ select is(
 select is(
   (select array_agg(conname::text order by conname) from pg_constraint
     where conrelid = 'public.shared_list_places'::regclass and contype in ('p', 'u')),
-  array['shared_list_places_pkey', 'shared_list_places_shared_list_id_saved_place_id_key'], 'D1: 子の表の主キーと一意');
+  array['shared_list_places_pkey', 'shared_list_places_shared_list_id_place_id_key'], 'D1: 子の表の主キーと一意(32 本目で一意を (shared_list_id, place_id) に替えた)');
 select is(
   (select array_agg(a.attname::text || ':' || format_type(a.atttypid, a.atttypmod) || ':' || a.attnotnull::text order by a.attnum)
      from pg_attribute a where a.attrelid = 'public.shared_list_votes'::regclass and a.attnum > 0 and not a.attisdropped),
@@ -446,12 +446,17 @@ select throws_ok(
   $$insert into public.shared_list_places (shared_list_id, position, saved_place_id)
     select (select id from public.shared_lists where name = 'third'), 20, s.id from public.saved_places s where s.user_id = 'sh-lim'$$,
   '23514', null, 'D4: 21 店目(position 20)は CHECK で拒否');
-select throws_ok(
+-- 32 本目から、同じ保存した店を 2 回入れても 23505 にならない(BEFORE INSERT のトリガーが重なる行を飛ばし、1 行だけ入る)
+select lives_ok(
   $$insert into public.shared_list_places (shared_list_id, position, saved_place_id)
     select (select id from public.shared_lists where name = 'third'), 0, s.id from public.saved_places s where s.user_id = 'sh-lim'
     union all
     select (select id from public.shared_lists where name = 'third'), 1, s.id from public.saved_places s where s.user_id = 'sh-lim'$$,
-  '23505', null, 'D4: 同じ店を 2 回は入れられない(一意)');
+  'D4: 同じ店を 2 回入れても文は通る(重なる行はトリガーが飛ばす)');
+select is(
+  (select count(*)::int from public.shared_list_places where shared_list_id = (select id from public.shared_lists where name = 'third')),
+  1, 'D4: 同じ店を 2 回入れても 1 行だけ入る');
+select is(public.zz_rows($$delete from public.shared_list_places where shared_list_id = (select id from public.shared_lists where name = 'third')$$), 1, 'D4: (後始末)入った 1 行を外す');
 set local role postgres;
 select lives_ok(
   $$insert into public.shared_list_places (shared_list_id, position, saved_place_id)
@@ -542,9 +547,14 @@ select throws_ok(
 select throws_ok(
   $$select * from public.create_shared_list('cr-x', 30, jsonb_build_array(jsonb_build_object('saved_place_id', 'not-a-uuid', 'memo', null)))$$,
   '22P02', null, 'D4: uuid でない店は 22P02');
-select throws_ok(
-  $$select * from public.create_shared_list('cr-x', 30, jsonb_build_array(jsonb_build_object('saved_place_id', (select id from zz_sp where u = 'sh-cr' and g = 'seed_place_001'), 'memo', null), jsonb_build_object('saved_place_id', (select id from zz_sp where u = 'sh-cr' and g = 'seed_place_001'), 'memo', null)))$$,
-  '23505', null, 'D4: 同じ店を 2 回は 23505');
+-- 32 本目から、同じ保存した店を 2 回渡しても 23505 にならず、1 行だけ入る(トリガーが重なる行を飛ばす)
+select is(
+  (select count(*)::int from public.create_shared_list('cr-dup', 30, jsonb_build_array(jsonb_build_object('saved_place_id', (select id from zz_sp where u = 'sh-cr' and g = 'seed_place_001'), 'memo', null), jsonb_build_object('saved_place_id', (select id from zz_sp where u = 'sh-cr' and g = 'seed_place_001'), 'memo', null)))),
+  1, 'D4: 同じ店を 2 回渡しても create_shared_list は 1 行を返す(23505 にならない)');
+select is(
+  (select count(*)::int from public.shared_list_places where shared_list_id = (select id from public.shared_lists where name = 'cr-dup')),
+  1, 'D4: 同じ店を 2 回渡しても 1 行だけ入る');
+select is(public.zz_rows($$delete from public.shared_lists where name = 'cr-dup'$$), 1, 'D4: (後始末)cr-dup を止める');
 select throws_ok(
   $$select * from public.create_shared_list('cr-x', 30, jsonb_build_array(jsonb_build_object('saved_place_id', gen_random_uuid(), 'memo', null)))$$,
   '42501', null, 'D4: 自分の保存に無い店は 42501(RLS)');
