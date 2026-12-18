@@ -44,15 +44,16 @@ export type NewsItem = {
 
 /** 新しい順。 */
 export const NEWS: readonly NewsItem[] = [
-  // iPhone 2.3.0 の審査中の件(#429)。文は App Store の「このバージョンの最新情報」(2.3.0・所有者 2026-12-17 18:45 JST の決定カード「この 3 行で出す」・harema#418 のコメント 7801889019)の
-  // 日本語の 3 行と同じ。英語は同じ 3 行の英語。配信までは「審査中」の 1 件にまとめ(runbook R7「更新情報」)、配信の後に「公開」の件へ書き換える。
-  // from は改定の適用の日時(2.3.0 の審査への提出はその後なので、web の公開から適用の日時までの間に「審査中」を先に出さない)。
-  { date: '2026.12.18', targets: ['iPhone'], title: 'バージョン 2.3.0 を審査中', texts: [
+  // iPhone 2.3.0 の件(審査中の件は #429・配信後の書き換えは #437)。文は App Store の「このバージョンの最新情報」(2.3.0・所有者 2026-12-17 18:45 JST の決定カード「この 3 行で出す」・harema#418 のコメント 7801889019)の
+  // 日本語の 3 行と同じ。英語は同じ 3 行の英語。
+  // 2.3.0(14)は 2026-12-18 に審査を通り配信された(所有者 2026-12-18 09:41 JST「ios審査完了でリリース済み」)ので、「審査中」の件を「公開」の件に書き換えた(runbook R7「更新情報」)。
+  // from は改定の適用の日時(既に過ぎている)。
+  { date: '2026.12.18', targets: ['iPhone'], title: 'バージョン 2.3.0 を公開', texts: [
     '「リスト」の画面から、/一時リストを/作成できるようにしました。',
     '保存していない店も、/検索して/一時リストに/入れられるようにしました。',
     '他のアプリから共有した店を、/保存せずに/一時リストに/入れられるようにしました。',
   ],
-    en: { title: 'Version 2.3.0 in review', texts: [
+    en: { title: 'Version 2.3.0 released', texts: [
       'You can now create a temporary list from the “List” screen.',
       'You can now search for places you haven’t saved and add them to a temporary list.',
       'You can now add places shared from other apps to a temporary list without saving them.',
@@ -60,7 +61,7 @@ export const NEWS: readonly NewsItem[] = [
     from: '2026-12-17T15:00:00Z' },
   // 保存していない店を一時リストに入れる機能(#423)の Web と Android の件。iPhone 2.3.0 を審査に出す回に、改定と web の公開を一緒に出し、
   // web と Android はその時から使える(所有者 2026-12-17 23:59 JST「審査を出した時点でデプロイしているのだからwebとAndroidは先に触れるはず。」・harema#418 コメント 7810097289)。
-  // iPhone は審査中の件(配信の後に「公開」へ書き換える・runbook R7)。from は改定の適用の日時と同じ(既に過ぎているので、web の公開の時から出る。機能の門は 33 本目を当てた瞬間に開くので、公開の 1 通は web の公開 → 33 本目 → 点検 → 2.3.0 の提出を間を空けずに続けて行う)。
+  // iPhone は 2.3.0 の件(2026-12-18 に配信)。from は改定の適用の日時と同じ(既に過ぎているので、web の公開の時から出る。機能の門は 33 本目を当てた瞬間に開くので、公開の 1 通は web の公開 → 33 本目 → 点検 → 2.3.0 の提出を間を空けずに続けて行う)。
   // 文は、App Store の「このバージョンの最新情報」(2.3.0・所有者 2026-12-17 18:45 JST 決定カード「この 3 行で出す」)の 3 行と同じ(所有者 2026-12-17 23:59 JST「内容はこれでいい。」)。
   // 3 行目(他のアプリからの共有)は、web では Android の Chrome の共有(/share)の道(保存のシートの「一時リストに入れる」・save-sheet.tsx の showSharedEntry)。
   // web と iPhone で書き分ける決定は無い(所有者 2026-12-17 23:38 JST「共有から入れられるようになったことは？」)。
