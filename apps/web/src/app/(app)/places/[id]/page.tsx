@@ -5,6 +5,8 @@ import { createUserSupabase, getVerifiedUser } from '@/lib/auth/session'
 import { SessionEndedRedirect } from '@/app/login/session-ended-redirect'
 import { readAgreementState } from '@/lib/auth/consent-notice'
 import { readLists } from '@/lib/lists/list-read'
+import { PinSettingsProvider } from '@/lib/pin-settings/context'
+import { readPinSettings } from '@/lib/pin-settings/read'
 import { detailBack } from '@/app/map/detail-origin'
 import { PlaceDetailScreen } from '@/app/places/[id]/place-detail-screen'
 
@@ -88,26 +90,31 @@ export default async function PlaceDetailPage({ params, searchParams }: PlaceDet
   // 自分のリストの全行(失敗は投げる)。入っているリストの札と、保存のシートの「リスト」の行に使う。閉じている間は読まない。
   const lists = listsOpen ? await readLists(supabase) : []
 
+  // ピンの色とリストの分け方の設定(色のモードの時、入っているリストの色の丸と保存のシートに使う。失敗は閉じる側)。
+  const pinSettings = await readPinSettings(supabase)
+
   // Client へ渡すのはこのスライスの描画が要る値だけ(saved_places.id は渡さない)。
   // lat/lng は S1 起動コンテキスト(MapLaunchContext)用に select 済みで、「編集する」が
   // 開く編集シートへ渡すためだけにここで消費する(DB へは書き戻さない)。
   return (
-    <PlaceDetailScreen
-      back={detailBack(query.from)}
-      lists={lists}
-      listsOpen={listsOpen}
-      data={{
-        status: row.status,
-        memo: row.memo,
-        sourceText: row.source_text,
-        sourceTitle: row.source_title,
-        googlePlaceId: row.places.google_place_id,
-        listIds: listsOpen ? row.list_places.map((entry) => entry.list_id) : [],
-        location:
-          row.places.latitude !== null && row.places.longitude !== null
-            ? { lat: row.places.latitude, lng: row.places.longitude }
-            : null,
-      }}
-    />
+    <PinSettingsProvider value={pinSettings}>
+      <PlaceDetailScreen
+        back={detailBack(query.from)}
+        lists={lists}
+        listsOpen={listsOpen}
+        data={{
+          status: row.status,
+          memo: row.memo,
+          sourceText: row.source_text,
+          sourceTitle: row.source_title,
+          googlePlaceId: row.places.google_place_id,
+          listIds: listsOpen ? row.list_places.map((entry) => entry.list_id) : [],
+          location:
+            row.places.latitude !== null && row.places.longitude !== null
+              ? { lat: row.places.latitude, lng: row.places.longitude }
+              : null,
+        }}
+      />
+    </PinSettingsProvider>
   )
 }

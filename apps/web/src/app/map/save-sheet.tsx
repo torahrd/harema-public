@@ -2,7 +2,7 @@
 
 import { unstable_rethrow, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import {
   MEMO_MAX_LENGTH,
   SAVED_PLACE_STATUSES,
@@ -22,6 +22,7 @@ import { newCreateDraft, pickHref, startCreateOutcome } from '@/lib/shared-lists
 import type { SharedListSummary } from '@/lib/shared-lists/summary'
 import { setPlaceLists } from '../lists/list-actions'
 import { ListEditorSheet } from '../lists/list-editor-sheet'
+import { ListLabel } from '../lists/list-mark'
 import { ListSheet } from '../lists/list-sheet'
 import type { ListItem } from '../lists/types'
 import { addSharedListPlaces } from '../shared-list/actions'
@@ -847,9 +848,12 @@ export function SaveSheet({
                         textOverflow: 'ellipsis',
                       }}
                     >
-                      {listsOfPlace(listIds, allLists)
-                        .map((list) => (list.icon !== null ? `${list.icon} ${list.name}` : list.name))
-                        .join(lt('nameSeparator'))}
+                      {listsOfPlace(listIds, allLists).map((list, index) => (
+                        <Fragment key={list.id}>
+                          {index > 0 && lt('nameSeparator')}
+                          <ListLabel list={list} />
+                        </Fragment>
+                      ))}
                     </span>
                     <svg
                       width="18"

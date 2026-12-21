@@ -35,6 +35,7 @@ export const LEGAL_REVISIONS: { readonly terms: readonly LegalRevision[]; readon
     { version: 4, revisedOn: '2026.11.29', effectiveAt: '2026-11-28T15:00:00Z', notice: true },
     { version: 5, revisedOn: '2026.12.15', effectiveAt: '2026-12-15T04:00:00Z', notice: true },
     { version: 6, revisedOn: '2026.12.18', effectiveAt: '2026-12-17T15:00:00Z', notice: true },
+    { version: 7, revisedOn: '2026.12.22', effectiveAt: '2026-12-21T15:00:00Z', notice: true },
   ],
 }
 

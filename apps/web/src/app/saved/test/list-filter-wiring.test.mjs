@@ -17,10 +17,12 @@ describe('一覧の画面のリストの絞り', () => {
   it('filterByList の結果を、行と地図(markersForTab の入り口)の両方に渡す', () => {
     assert.ok(screen.includes('filterByList(rows, activeListId)'))
     assert.ok(screen.includes('filteredRows.filter((row) => row.status === status)'))
-    assert.match(screen, /<SavedListMap\s+rows=\{filteredRows\}/)
+    // 地図の行は、絞り通過後の行に listColor(番号のピンのリストの色・Q4 の案 B)を付けた mapRows
+    assert.ok(screen.includes('filteredRows.map((row) => {'))
+    assert.match(screen, /<SavedListMap\s+rows=\{mapRows\}/)
   })
-  it('行の絵は pinIconFor の値(絞り通過後の行)', () => {
-    assert.ok(screen.includes('icon={pinIconFor(row.listIds, lists, activeListId)}'))
+  it('行の絵は pinMarkFor の値(絞り通過後の行・アイコンのモードは pinIconFor と同じ答え)', () => {
+    assert.ok(screen.includes('mark={pinMarkFor(row.listIds, lists, activeListId, listMode)}'))
   })
   it('札を替えると、選びを外し・一覧を先頭へ即時に戻す', () => {
     const fn = screen.slice(screen.indexOf('const selectList = useCallback'))

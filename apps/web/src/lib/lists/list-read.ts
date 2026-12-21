@@ -2,24 +2,24 @@ import 'server-only'
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@harema/supabase/types'
-import { readListIcon } from '@harema/shared/validations'
+import { readListColor, readListIcon } from '@harema/shared/validations'
 import type { ListChoice } from './list-selection'
 
 /**
  * 自分のリストの全行(作った順)。**失敗は投げる**(0 件の正常画面に化けさせない。error boundary に拾わせる)。
- * `user_id` の条件は書かない(own-only の RLS が境界。3 つの page の先例)。アイコンは読みの入口(`readListIcon`)を通す。
- * client へ渡すのは `id`・`name`・`icon`・`created_at` だけ(`user_id` を渡さない)。
+ * `user_id` の条件は書かない(own-only の RLS が境界。3 つの page の先例)。アイコンは読みの入口(`readListIcon`)・色は `readListColor`(`#RRGGBB` を通らない値は null)を通す。
+ * client へ渡すのは `id`・`name`・`icon`・`color`・`created_at` だけ(`user_id` を渡さない)。
  */
 export async function readLists(supabase: SupabaseClient<Database>): Promise<ListChoice[]> {
   const { data, error } = await supabase
     .from('lists')
-    .select('id, name, icon, created_at')
+    .select('id, name, icon, color, created_at')
     .order('created_at')
     .order('id')
   if (error) {
     throw error
   }
-  return data.map((row) => ({ ...row, icon: readListIcon(row.icon) }))
+  return data.map((row) => ({ ...row, icon: readListIcon(row.icon), color: readListColor(row.color) }))
 }
 
 /**
@@ -32,7 +32,7 @@ export async function readListsWithMembers(
 ): Promise<{ lists: ListChoice[]; membership: ReadonlyMap<string, string[]> }> {
   const { data, error } = await supabase
     .from('lists')
-    .select('id, name, icon, created_at, list_places(saved_place_id)')
+    .select('id, name, icon, color, created_at, list_places(saved_place_id)')
     .order('created_at')
     .order('id')
   if (error) {
@@ -45,7 +45,13 @@ export async function readListsWithMembers(
       if (ids) ids.push(row.id)
       else membership.set(member.saved_place_id, [row.id])
     }
-    return { id: row.id, name: row.name, icon: readListIcon(row.icon), created_at: row.created_at }
+    return {
+      id: row.id,
+      name: row.name,
+      icon: readListIcon(row.icon),
+      color: readListColor(row.color),
+      created_at: row.created_at,
+    }
   })
   return { lists, membership }
 }

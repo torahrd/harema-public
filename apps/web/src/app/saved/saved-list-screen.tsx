@@ -17,7 +17,7 @@ import {
   SHARED_LIST_PLACES_MAX,
   type SavedPlaceStatus,
 } from '@harema/shared/constants'
-import { filterByList, pinIconFor } from '@harema/shared/lists'
+import { filterByList, pinMarkFor, type PinMark } from '@harema/shared/lists'
 import type { CreateDraftItem } from '@harema/shared/validations'
 import { FullViewportShell } from '@/app/full-viewport-shell'
 import { clientEnv } from '@/env/client'
@@ -54,7 +54,9 @@ import { useCreateDraft } from '@/lib/shared-lists/use-create-draft'
 import { BulkBar, PickBar } from '../lists/bulk-bar'
 import { BulkDeleteDialog } from '../lists/bulk-delete-dialog'
 import { changeListPlaces } from '../lists/list-actions'
+import { usePinSettings } from '@/lib/pin-settings/context'
 import { ListChips } from '../lists/list-chips'
+import { ColorDot } from '../lists/list-mark'
 import { ListEditorSheet } from '../lists/list-editor-sheet'
 import { ListSheet, useListSheetCover } from '../lists/list-sheet'
 import { CreateSharedSheet, type CreateSheetFields, type CreateSheetOutcome } from '../lists/shared/create-sheet'
@@ -169,6 +171,8 @@ function SavedListView({
   const t = useTranslations('web.savedList')
   const router = useRouter()
   const lt = useTranslations('web.lists')
+  // 色のモードの時、行の札はリストの色の丸(アイコンのモード・閉じている間は今のアイコン)。
+  const { listMode } = usePinSettings()
   const common = useTranslations('web.common')
   const statusNames = useTranslations('savedPlaceStatus')
   const places = useMapsLibrary('places')
@@ -656,6 +660,15 @@ function SavedListView({
 
   // 絞った後の行。行・ピンとも同じ絞りを通る(番号は絞った後の並びの 1 始まり)。
   const filteredRows = useMemo(() => filterByList(rows, activeListId), [rows, activeListId])
+  // 一覧の地図の番号のピンに渡す行。色のモードで色のリストの店は、行の札と同じ決まり(pinMarkFor)の mono の色を listColor に付ける。
+  const mapRows = useMemo(
+    () =>
+      filteredRows.map((row) => {
+        const mark = pinMarkFor(row.listIds, lists, activeListId, listMode)
+        return { ...row, listColor: mark.kind === 'mono' ? mark.color : null }
+      }),
+    [filteredRows, lists, activeListId, listMode],
+  )
   const statusRows = rows.filter((row) => row.status === status)
   const visibleRows = filteredRows.filter((row) => row.status === status)
   // タブの札の数。すべてならサーバの数、絞っている時は行・ピンと同じ絞りを通した数。
@@ -846,7 +859,7 @@ function SavedListView({
       >
         <div ref={mapBoxRef} style={{ position: 'absolute', inset: 0 }}>
           <SavedListMap
-            rows={filteredRows}
+            rows={mapRows}
             status={status}
             selectedId={selectedId}
             onSelect={selectRow}
@@ -889,7 +902,7 @@ function SavedListView({
                 display={displays.get(row.googlePlaceId)}
                 failed={mapsFailed || failed.has(row.googlePlaceId)}
                 onVisible={handleRowVisible}
-                icon={pinIconFor(row.listIds, lists, activeListId)}
+                mark={pinMarkFor(row.listIds, lists, activeListId, listMode)}
                 showIconSlot={listsOpen && lists.length > 0}
                 selecting={selectingNow}
                 checked={checkedIds.includes(row.id)}
@@ -1009,8 +1022,8 @@ type SavedRowProps = {
   display: PlaceDisplay | undefined
   failed: boolean
   onVisible: ((googlePlaceId: string) => void) | null
-  /** 行の左の絵(リストのアイコン)。絞っている時はそのリストの絵。 */
-  icon: string | null
+  /** 行の左の絵(リストのアイコン・色のモードでは色の丸)。絞っている時はそのリストの絵。 */
+  mark: PinMark
   /** リストを 1 つでも持つ人だけ、絵の枠(幅 16)を取る。持たない人の行は今のまま。 */
   showIconSlot: boolean
   /** 「選ぶ」の間。行を押すとチェックが付く(店舗詳細へは行かない)。 */
@@ -1039,7 +1052,7 @@ function SavedRow({
   display,
   failed,
   onVisible,
-  icon,
+  mark,
   showIconSlot,
   selecting,
   checked,
@@ -1111,9 +1124,17 @@ function SavedRow({
       {showIconSlot && (
         <span
           aria-hidden="true"
-          style={{ flex: 'none', width: 16, fontSize: 16, lineHeight: '24px', textAlign: 'center' }}
+          style={{
+            flex: 'none',
+            width: 16,
+            fontSize: 16,
+            lineHeight: '24px',
+            textAlign: 'center',
+            ...(mark.kind === 'mono' ? { display: 'flex', alignItems: 'center', justifyContent: 'center', height: 24 } : null),
+          }}
         >
-          {icon}
+          {mark.kind === 'icon' && mark.icon}
+          {mark.kind === 'mono' && <ColorDot color={mark.color} size={10} />}
         </span>
       )}
       <div style={{ flex: 1, minWidth: 0 }}>

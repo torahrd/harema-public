@@ -15,6 +15,7 @@ import { countryCodeOf } from '@harema/shared/ja-name'
 import { FullViewportShell } from '@/app/full-viewport-shell'
 import type { DetailBack } from '@/app/map/detail-origin'
 import { MapToast } from '@/app/map/map-toast'
+import { ListLabel } from '@/app/lists/list-mark'
 import type { ListItem } from '@/app/lists/types'
 import { listsOfPlace } from '@/lib/lists/list-selection'
 import { JapaneseNameSlot } from '@/app/map/japanese-name-slot'
@@ -425,7 +426,7 @@ function PlaceDetailView({ data, back, lists, listsOpen }: PlaceDetailScreenProp
                       overflowWrap: 'anywhere',
                     }}
                   >
-                    {list.icon !== null ? `${list.icon} ${list.name}` : list.name}
+                    <ListLabel list={list} />
                   </span>
                 ))}
               </div>

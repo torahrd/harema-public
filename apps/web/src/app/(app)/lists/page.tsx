@@ -8,6 +8,8 @@ import { readAgreementState } from '@/lib/auth/consent-notice'
 import { buildConsentNoticeContent } from '@/lib/auth/consent-notice-content'
 import { parseListParam } from '@/lib/lists/list-filter-url'
 import { readListsWithMembers } from '@/lib/lists/list-read'
+import { PinSettingsProvider } from '@/lib/pin-settings/context'
+import { readPinSettings } from '@/lib/pin-settings/read'
 import { withPlaceCounts } from '@/lib/lists/list-selection'
 import { hasSheetMark } from '@/lib/shared-lists/draft-flow'
 import { readSharedListsState } from '@/lib/shared-lists/share-deps'
@@ -55,6 +57,8 @@ export default async function ListsPage({ searchParams }: ListsPageProps) {
   const carriedListId = parseListParam(typeof rawList === 'string' ? rawList : null)
 
   const { lists, membership } = await readListsWithMembers(supabase)
+  // ピンの色とリストの分け方の設定(色のモードの時、リストの行の色の丸とリストの色の欄に使う。失敗は閉じる側)。
+  const pinSettings = await readPinSettings(supabase)
 
   // 一時リストの段(`shared_lists_open()` が真の人にだけ・読みの失敗は出さない)。
   const sharedLists = await readSharedListsState(supabase, true)
@@ -63,14 +67,16 @@ export default async function ListsPage({ searchParams }: ListsPageProps) {
   const consentNotice = buildConsentNoticeContent(agreement, await getLocale(), await requestTime())
 
   return (
-    <ListsScreen
-      lists={withPlaceCounts(lists, membership)}
-      carriedListId={carriedListId}
-      sharedLists={sharedLists}
-      userId={user.id}
-      consentNotice={consentNotice}
-      // 作成するシートを開く印(選ぶ形の帯が付ける `?sheet=create`)。無い時は下書きが在ってもシートを開かない。
-      openCreateSheet={hasSheetMark(params.sheet)}
-    />
+    <PinSettingsProvider value={pinSettings}>
+      <ListsScreen
+        lists={withPlaceCounts(lists, membership)}
+        carriedListId={carriedListId}
+        sharedLists={sharedLists}
+        userId={user.id}
+        consentNotice={consentNotice}
+        // 作成するシートを開く印(選ぶ形の帯が付ける `?sheet=create`)。無い時は下書きが在ってもシートを開かない。
+        openCreateSheet={hasSheetMark(params.sheet)}
+      />
+    </PinSettingsProvider>
   )
 }

@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { LIST_BULK_MAX, LIST_ICON_MAX_LENGTH, LIST_MAX_PER_USER, LIST_NAME_MAX_LENGTH } from '../constants'
 import { codePointLength } from './char-length'
 import { listIconSchema } from './list-icon'
+import { hexColorSchema } from './pin-color'
 import { googlePlaceIdSchema, savedPlaceIdSchema } from './saved-place'
 import { hasForbiddenUsernameCharacter } from './username'
 
@@ -36,22 +37,24 @@ export const listIconLengthSchema = z
 /**
  * リストを作る入力。利用者の ID は入れない(サーバが検証済みの `sub` を使う)。
  * 余分な鍵(`userId` など)は strip されて出力に残らない。
- * `icon` は 1 文字か null(`listIconSchema`)。
+ * `icon` は 1 文字か null(`listIconSchema`)。`color` は `#RRGGBB` か null(色なし。`hexColorSchema`・DB の CHECK と同じ式)。
  */
 export const createListInputSchema = z.object({
   name: listNameSchema,
   icon: listIconSchema.optional(),
+  color: hexColorSchema.nullable().optional(),
 })
 export type CreateListInput = z.infer<typeof createListInputSchema>
 
-/** リストの名前とアイコンを変える入力。変える項目を 1 つ以上要る。 */
+/** リストの名前・アイコン・色を変える入力。変える項目を 1 つ以上要る。 */
 export const updateListInputSchema = z
   .object({
     listId: listIdSchema,
     name: listNameSchema.optional(),
     icon: listIconSchema.optional(),
+    color: hexColorSchema.nullable().optional(),
   })
-  .refine((value) => value.name !== undefined || value.icon !== undefined)
+  .refine((value) => value.name !== undefined || value.icon !== undefined || value.color !== undefined)
 export type UpdateListInput = z.infer<typeof updateListInputSchema>
 
 /** リストを消す入力。 */

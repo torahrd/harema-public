@@ -12,6 +12,8 @@ import { localeCookieWritable } from '@/i18n/locale-cookie'
 import { createUserSupabase, getVerifiedUser } from '@/lib/auth/session'
 import { SessionEndedRedirect } from '@/app/login/session-ended-redirect'
 import { readLists } from '@/lib/lists/list-read'
+import { PinSettingsProvider } from '@/lib/pin-settings/context'
+import { readPinSettings } from '@/lib/pin-settings/read'
 import { readSharedListsState } from '@/lib/shared-lists/share-deps'
 import type { AccountSnapshot } from '@/app/account/drawer'
 import { MapScreen } from '@/app/map/map-screen'
@@ -78,6 +80,8 @@ export default async function MapPage() {
   // 自分のリストの全行(失敗は投げる)。リストの絞りの札とピンのアイコンに使う。閉じている間は読まない。
   // 一時リストの入口の状態(共有から開いた保存のシートの「一時リストに入れる」と、入れるリストを選ぶシートに使う。`open` が偽・読みの失敗の時は出さない)。
   const lists = listsOpen ? await readLists(supabase) : []
+  // ピンの色とリストの分け方の設定(`pin_settings_state()`・失敗は閉じる側 = 既定のピン・アイコンのモード・設定の入口なし)。
+  const pinSettings = await readPinSettings(supabase)
   const sharedLists = await readSharedListsState(supabase, listsOpen)
 
   // 29 日を超えた(座標が消えた)行の取り直しは、応答を送出した後に走らせる(spec §4.3)。
@@ -110,15 +114,17 @@ export default async function MapPage() {
   const consentNotice = buildConsentNoticeContent(agreement, await getLocale(), await requestTime())
 
   return (
-    <MapScreen
-      savedPlaces={savedPlaces}
-      account={account}
-      lists={lists}
-      listsOpen={listsOpen}
-      sharedLists={sharedLists}
-      userId={user.id}
-      consentNotice={consentNotice}
-      languageSwitch={localeCookieWritable()}
-    />
+    <PinSettingsProvider value={pinSettings}>
+      <MapScreen
+        savedPlaces={savedPlaces}
+        account={account}
+        lists={lists}
+        listsOpen={listsOpen}
+        sharedLists={sharedLists}
+        userId={user.id}
+        consentNotice={consentNotice}
+        languageSwitch={localeCookieWritable()}
+      />
+    </PinSettingsProvider>
   )
 }

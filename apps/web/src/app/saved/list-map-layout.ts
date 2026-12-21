@@ -46,6 +46,8 @@ export type ListMarkerRow<S extends string = string> = {
   id: string
   status: S
   position: ListPosition | null
+  /** 色のモードで、この行の店のピンに出すリストの色(`pinMarkFor` が mono の時の色)。無い・null = 出さない。 */
+  listColor?: string | null
 }
 
 export type ListMarker<S extends string = string> = {
@@ -54,6 +56,8 @@ export type ListMarker<S extends string = string> = {
   position: ListPosition
   /** そのタブの並び(保存日の新しい順)の 1 始まりの番号。行の左の札・ピンの中の数字。 */
   number: number
+  /** 番号のピンをリストの色で描く時の色。無い行は null(基本の色)。 */
+  listColor: string | null
 }
 
 /** そのタブの行のうち、座標を持つ行だけをピンにする。 */
@@ -67,7 +71,13 @@ export function markersForTab<S extends string>(
     if (row.status !== status) continue
     number += 1
     if (row.position === null) continue
-    markers.push({ id: row.id, status: row.status, position: row.position, number })
+    markers.push({
+      id: row.id,
+      status: row.status,
+      position: row.position,
+      number,
+      listColor: row.listColor ?? null,
+    })
   }
   return markers
 }

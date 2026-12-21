@@ -140,7 +140,7 @@ export function ListsScreen({ lists, carriedListId, sharedLists, userId, consent
             data-testid="list-row"
             onClick={() =>
               setEditor({
-                list: { id: list.id, name: list.name, icon: list.icon, created_at: list.created_at },
+                list: { id: list.id, name: list.name, icon: list.icon, color: list.color, created_at: list.created_at },
               })
             }
             style={{
@@ -150,7 +150,7 @@ export function ListsScreen({ lists, carriedListId, sharedLists, userId, consent
             }}
           >
             <span style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-              <IconSlot icon={list.icon} />
+              <IconSlot icon={list.icon} color={list.color} />
               <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{list.name}</span>
             </span>
             <span style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: 12 }}>

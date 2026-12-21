@@ -2,7 +2,7 @@ import 'server-only'
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@harema/supabase/types'
-import { readListIcon } from '@harema/shared/validations'
+import { readListColor, readListIcon } from '@harema/shared/validations'
 import type { ListDeps, ListRowData } from './list-core'
 
 /**
@@ -12,14 +12,14 @@ import type { ListDeps, ListRowData } from './list-core'
  */
 export function createListDeps(supabase: SupabaseClient<Database>): ListDeps {
   return {
-    insertList: async ({ userId, name, icon }) => {
+    insertList: async ({ userId, name, icon, color }) => {
       const { data, error } = await supabase
         .from('lists')
-        .insert({ user_id: userId, name, icon })
-        .select('id, name, icon, created_at')
+        .insert({ user_id: userId, name, icon, color })
+        .select('id, name, icon, color, created_at')
         .single()
       if (error) return { ok: false, code: error.code ?? null }
-      const row: ListRowData = { ...data, icon: readListIcon(data.icon) }
+      const row: ListRowData = { ...data, icon: readListIcon(data.icon), color: readListColor(data.color) }
       return { ok: true, row }
     },
     updateList: async ({ userId, listId, patch }) => {

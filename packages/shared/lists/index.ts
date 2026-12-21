@@ -25,6 +25,32 @@ function byOldest(a: ListIconSource, b: ListIconSource): number {
 }
 
 /**
+ * 店のピンに出すリストの値の取り方(アイコン・色の両方で同じ決め方)。
+ * - リストで絞っている時(`selectedListId` が有る)= そのリストの値。
+ * - 絞っていない時 = その店が入っているリストのうち、`created_at` が一番古い(同じなら `id` の小さい)リストから順に、
+ *   値が null でない最初のリストの値。
+ * - どのリストにも入っていない・どれも値なし = null。
+ */
+function pickListValue<T extends ListIconSource>(
+  listIds: readonly string[],
+  lists: readonly T[],
+  selectedListId: string | null,
+  valueOf: (list: T) => string | null,
+): string | null {
+  if (selectedListId !== null) {
+    const selected = lists.find((list) => list.id === selectedListId)
+    return selected === undefined ? null : valueOf(selected)
+  }
+  const member = new Set(listIds)
+  const candidates = lists.filter((list) => member.has(list.id)).sort(byOldest)
+  for (const list of candidates) {
+    const value = valueOf(list)
+    if (value !== null) return value
+  }
+  return null
+}
+
+/**
  * 店のピンに出すリストのアイコン(出さないときは null = 今のピンのまま)。
  * - リストで絞っている時(`selectedListId` が有る)= そのリストのアイコン。
  * - 絞っていない時 = その店が入っているリストのうち、`created_at` が一番古い(同じなら `id` の小さい)リストの
@@ -37,15 +63,36 @@ export function pinIconFor(
   lists: readonly ListIconSource[],
   selectedListId: string | null,
 ): string | null {
-  if (selectedListId !== null) {
-    return lists.find((list) => list.id === selectedListId)?.icon ?? null
+  return pickListValue(listIds, lists, selectedListId, (list) => list.icon)
+}
+
+/** ピンの頭の印を決めるのに要るリストの列。`color` は DB から読んで検証した後の値(色なしは null)。 */
+export type ListMarkSource = ListIconSource & { color: string | null }
+
+/**
+ * 店のピンの頭の印。`basic` = 今の基本のピン・`icon` = リストのアイコン・`mono` = モノトーンのピン(頭の丸にリストの色)。
+ */
+export type PinMark =
+  | { readonly kind: 'basic' }
+  | { readonly kind: 'icon'; readonly icon: string }
+  | { readonly kind: 'mono'; readonly color: string }
+
+/**
+ * 店のピンの頭の印。モードが `icon` の時は `pinIconFor` の答え(null なら basic)、`color` の時は同じ決め方で `color` を見る
+ * (絞っている時はそのリストの色・絞っていない時は古い順で最初の色ありのリスト。無ければ basic)。
+ */
+export function pinMarkFor(
+  listIds: readonly string[],
+  lists: readonly ListMarkSource[],
+  selectedListId: string | null,
+  mode: 'icon' | 'color',
+): PinMark {
+  if (mode === 'color') {
+    const color = pickListValue(listIds, lists, selectedListId, (list) => list.color)
+    return color === null ? { kind: 'basic' } : { kind: 'mono', color }
   }
-  const member = new Set(listIds)
-  const candidates = lists.filter((list) => member.has(list.id)).sort(byOldest)
-  for (const list of candidates) {
-    if (list.icon !== null) return list.icon
-  }
-  return null
+  const icon = pinIconFor(listIds, lists, selectedListId)
+  return icon === null ? { kind: 'basic' } : { kind: 'icon', icon }
 }
 
 /**

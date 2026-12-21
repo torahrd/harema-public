@@ -15,6 +15,8 @@ import { requestTime } from '@/app/_public/request-time'
 import { readAgreementState } from '@/lib/auth/consent-notice'
 import { buildConsentNoticeContent } from '@/lib/auth/consent-notice-content'
 import { readListsWithMembers } from '@/lib/lists/list-read'
+import { PinSettingsProvider } from '@/lib/pin-settings/context'
+import { readPinSettings } from '@/lib/pin-settings/read'
 import { parsePickParam } from '@/lib/shared-lists/draft-flow'
 import { readSharedListsState } from '@/lib/shared-lists/share-deps'
 import { toListPosition } from '@/app/saved/list-map-layout'
@@ -97,6 +99,9 @@ export default async function SavedPage({ searchParams }: SavedPageProps) {
     ? await readListsWithMembers(supabase)
     : { lists: [], membership: new Map<string, string[]>() }
 
+  // ピンの色とリストの分け方の設定(失敗は閉じる側 = 既定のピン・アイコンのモード)。
+  const pinSettings = await readPinSettings(supabase)
+
   // 一時リスト(リンクで共有するリスト)の入口。`shared_lists_open()` が真の人にだけ、今ある自分の一時リストを読む。
   // 偽・読みの失敗は入口を出さない(閉じる側)。
   const sharedLists = await readSharedListsState(supabase, listsOpen)
@@ -126,17 +131,19 @@ export default async function SavedPage({ searchParams }: SavedPageProps) {
   })
 
   return (
-    <SavedListScreen
-      rows={savedRows}
-      // 件数は DB の行そのものから数える(join の防御で落ちた行があっても真値を出す)。
-      counts={countByStatus(rows ?? [])}
-      initialStatus={initialStatus}
-      lists={lists}
-      listsOpen={listsOpen}
-      sharedLists={sharedLists}
-      userId={user.id}
-      consentNotice={consentNotice}
-      initialPick={initialPick}
-    />
+    <PinSettingsProvider value={pinSettings}>
+      <SavedListScreen
+        rows={savedRows}
+        // 件数は DB の行そのものから数える(join の防御で落ちた行があっても真値を出す)。
+        counts={countByStatus(rows ?? [])}
+        initialStatus={initialStatus}
+        lists={lists}
+        listsOpen={listsOpen}
+        sharedLists={sharedLists}
+        userId={user.id}
+        consentNotice={consentNotice}
+        initialPick={initialPick}
+      />
+    </PinSettingsProvider>
   )
 }

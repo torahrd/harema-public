@@ -24,3 +24,19 @@ describe('T-PW 一覧の地図の番号の字は行きたいの線の札', () =>
     assert.match(block, /number: 'var\(--pin-want-stroke\)'/)
   })
 })
+
+describe('W-10 一覧の地図の番号のピンのリストの色(Q4 の案 B)', () => {
+  it('ListPin は listColor を受け、リストの色を基本の色より先に使い、no_thanks では使わない', () => {
+    assert.match(src, /listColor: string \| null/)
+    assert.match(src, /status === 'no_thanks'\s*\?\s*null\s*:\s*\(listColor \?\? /)
+    // 基本の色(settings.*Color)は ?? の右側 = listColor が null の時だけ
+    assert.ok(src.indexOf('listColor ??') < src.indexOf('settings.wantToGoColor'))
+    assert.match(src, /customColors\(status, base, scheme\)/)
+  })
+  it('saved-list-screen.tsx の行の listColor は、行の札に渡す pinMarkFor(row.listIds, lists, activeListId, listMode) の mono の色から取る', () => {
+    const screen = readFileSync(new URL('../saved-list-screen.tsx', import.meta.url), 'utf8')
+    assert.match(screen, /pinMarkFor\(row\.listIds, lists, activeListId, listMode\)/)
+    assert.match(screen, /listColor: mark\.kind === 'mono' \? mark\.color : null/)
+    assert.match(screen, /rows=\{mapRows\}/)
+  })
+})

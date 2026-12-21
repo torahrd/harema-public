@@ -44,6 +44,56 @@ export type NewsItem = {
 
 /** 新しい順。 */
 export const NEWS: readonly NewsItem[] = [
+  // ピンの色とリストの色分け(harema#438)の Web と Android の件。iPhone の件(バージョン 2.4.0 を審査中)は下の 1 件。
+  // 機能の門(ピンの色の設定・リストの色)は、プライバシーポリシー 7 の適用の日時(2026-12-22 00:00 JST)と同じ瞬間に開く(35 本目を当てた瞬間。docs/specification.md)。from は適用の日時と同じ瞬間にする。公開が 0 時の後なので、件は web の公開の時から出て、門は 35 本目を当てた時に開く。web の公開の直後に 35 本目を当て、件が先に出る間を短くする。
+  // 文は所有者 2026-12-21 22:03 JST 決定カード「この文で出す(推す)」(harema#438 のコメント 7912897873)と、Gemini の直しを入れた 22:21 JST 決定カード「直した文で出す(推す)」。App Store の 2.4.0 の最新情報も同じ 4 行。
+  // 「表示の設定」は、アプリのメニューの行の名前(packages/shared/i18n の drawer.itemDisplay。英語は 'Display settings')。
+  { date: '2026.12.22', targets: ['Web', 'Android'], title: '機能の追加', texts: [
+    '「行きたい」と/「また行きたい」の/ピンの色を、/36 色の見本から/選べるようにしました。',
+    'リストを、/アイコンの代わりに/色で分けられるようにしました。',
+    '色で分けると、/リストに入れた店は/地図のピンに/リストの色が付きます。',
+    'ピンの色と/リストの分け方は、/メニューの/「表示の設定」から/変更できます。',
+  ],
+    en: { title: 'New features', texts: [
+      'You can now choose the color of the “Want to go” and “Would go back” pins from 36 colors.',
+      'You can now tell lists apart by color instead of by icon.',
+      'In color mode, the map pins of places in a list show the list’s color.',
+      'Change the pin colors and “How to group lists” in “Display settings” in the menu.',
+    ] },
+    from: '2026-12-21T15:00:00Z' },
+  // iPhone 2.4.0 の件(harema#438)。文は、App Store の「このバージョンの最新情報」(2.4.0)と同じ 4 行(所有者 2026-12-21 22:03 JST 決定カード「この文で出す(推す)」・22:21 JST「直した文で出す(推す)」の画像の印 2 と印 4)。
+  // 英語は同じ 4 行の英語。配信までは「審査中」の 1 件にまとめる(runbook R7「更新情報」)。配信されたら「公開」の件に書き換える。
+  // 2.4.0 を App Store Connect の審査に出すより前に web を公開する時は、この件を外して出し、審査に出した後の web の公開で戻す(所有者が承認した画像の印 2 の注記)。
+  { date: '2026.12.22', targets: ['iPhone'], title: 'バージョン 2.4.0 を審査中', texts: [
+    '「行きたい」と/「また行きたい」の/ピンの色を、/36 色の見本から/選べるようにしました。',
+    'リストを、/アイコンの代わりに/色で分けられるようにしました。',
+    '色で分けると、/リストに入れた店は/地図のピンに/リストの色が付きます。',
+    'ピンの色と/リストの分け方は、/メニューの/「表示の設定」から/変更できます。',
+  ],
+    en: { title: 'Version 2.4.0 in review', texts: [
+      'You can now choose the color of the “Want to go” and “Would go back” pins from 36 colors.',
+      'You can now tell lists apart by color instead of by icon.',
+      'In color mode, the map pins of places in a list show the list’s color.',
+      'Change the pin colors and “How to group lists” in “Display settings” in the menu.',
+    ] } },
+  // プライバシーポリシー 7 の改定の件(harema#438)。規約は改定しないので、notice はポリシー 7 だけ。改定のお知らせの枠は notice の行で引く(日付で引かない)。
+  // 題と文に適用の日を書かない(お知らせの枠は日付を出さないため)。after は持たない(適用の後の文を最初から出す。事前の掲示をしない改定)。
+  // date と from は、LEGAL_REVISIONS・migration 35 本目・docs の最終改定日と同じ適用の日時(2026-12-22 00:00 JST)。お知らせの枠は DB が notice_due を返した時(35 本目を当てた後)だけ出る。
+  { date: '2026.12.22', targets: ['Web', 'Android', 'iPhone'], title: 'プライバシーポリシーの改定', texts: [
+    'プライバシーポリシーを/改定しました。',
+    'ピンの色と/リストの色を/選べるようにするため、/地図の表示の設定と/リストの色の記録について/定めました。',
+    '改定後の内容は、/ご同意いただいた時から/適用します。',
+    '改定の内容は、/プライバシーポリシーの/ページの冒頭に/掲載しています。',
+  ],
+    en: { title: 'Privacy Policy update', texts: [
+      'The Privacy Policy was revised.',
+      'So that you can choose pin colors and list colors, we set out how your map display settings and list colors are recorded.',
+      'The revised policy applies from the time you consent.',
+      'The details of the revision are posted at the top of the Privacy Policy page.',
+    ] },
+    notice: [{ doc: 'privacy', version: 7 }],
+    // 適用の日時より前は出さない(DB の行・LEGAL_REVISIONS の最新の行と同じ瞬間)。
+    from: '2026-12-21T15:00:00Z' },
   // iPhone 2.3.0 の件(審査中の件は #429・配信後の書き換えは #437)。文は App Store の「このバージョンの最新情報」(2.3.0・所有者 2026-12-17 18:45 JST の決定カード「この 3 行で出す」・harema#418 のコメント 7801889019)の
   // 日本語の 3 行と同じ。英語は同じ 3 行の英語。
   // 2.3.0(14)は 2026-12-18 に審査を通り配信された(所有者 2026-12-18 09:41 JST「ios審査完了でリリース済み」)ので、「審査中」の件を「公開」の件に書き換えた(runbook R7「更新情報」)。
@@ -78,18 +128,19 @@ export const NEWS: readonly NewsItem[] = [
     from: '2026-12-17T15:00:00Z' },
   // 規約 3・ポリシー 6 の改定の件(harema#418)。iPhone 2.3.0 を組む前に入れ、改定のお知らせの枠は notice の行で引く(日付で引かない)。
   // 題と文に適用の日を書かない(お知らせの枠は日付を出さないため)。after は持たない(適用の後の文を最初から出す)。
+  // 4 文目は、ポリシーの頁の冒頭のお知らせを次の改定(ポリシー 7)で外したので、その改定の web の公開から「本文に反映しています」の形に畳んだ(2026.12.15 の件と同じ形)。
   // date と from は、LEGAL_REVISIONS・migration 33 本目・docs の最終改定日と同じ適用の日時(2026-12-18 00:00 JST)。お知らせの枠は DB が notice_due を返した時(33 本目を当てた後)だけ出る。
   { date: '2026.12.18', targets: ['Web', 'Android', 'iPhone'], title: 'プライバシーポリシーなどの改定', texts: [
     '利用規約と/プライバシーポリシーを/改定しました。',
     '保存していない店も、/検索や地図で選んで/一時リストに入れられるようにするため、/一時リストに入れる店の記録、/その店が実在するか/確かめるための/Google への送信、/他のアプリから共有して/一時リストに入れる時の/端末での扱いについて/定めました。',
     '改定後の内容は、/ご同意いただいた時から/適用します。',
-    '改定の内容は、/利用規約とプライバシーポリシーの/各ページの冒頭に/掲載しています。',
+    '改定後の内容は/利用規約とプライバシーポリシーの/本文に反映しています。',
   ],
     en: { title: 'Privacy Policy and Terms update', texts: [
       'The Terms of Use and the Privacy Policy were revised.',
       'So that you can also put places you have not saved into a temporary list by choosing them in search or on the map, we set out how places in a temporary list are recorded, what is sent to Google to check that a place exists, and how your device handles places shared from other apps into a temporary list.',
       'The revised terms apply from the time you consent.',
-      'The details of the revisions are posted at the top of the Terms of Use and Privacy Policy pages.',
+      'The revised content is reflected in the body of the Terms of Use and the Privacy Policy.',
     ] },
     notice: [{ doc: 'terms', version: 3 }, { doc: 'privacy', version: 6 }],
     // 適用の日時より前は出さない(DB の行・LEGAL_REVISIONS の最新の行と同じ瞬間)。

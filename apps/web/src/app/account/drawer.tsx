@@ -11,6 +11,8 @@ import { discardCreateDraft } from '@/lib/shared-lists/create-draft'
 import { signOut } from './actions'
 import { asLines } from '@/i18n/lines'
 import { GlobeIcon, LangSwitch } from '../_ui/lang-switch'
+import { usePinSettings } from '@/lib/pin-settings/context'
+import { DisplaySettingsDialog } from './display-settings-dialog'
 import { UsernameDialog } from './username-dialog'
 import { WithdrawDialog } from './withdraw-dialog'
 
@@ -29,7 +31,7 @@ export type AccountSnapshot = {
   provider: SignInProvider | null
 }
 
-type DialogKind = 'username' | 'withdraw' | null
+type DialogKind = 'username' | 'display' | 'withdraw' | null
 
 /** login-replace の FREEZE(compare-v3 ②④): 失敗の 2 文が 1 行ずつ収まる幅。 */
 const DRAWER_WIDTH = 320
@@ -69,6 +71,7 @@ export function AccountDrawer({
   const locale = matchLocale([useLocale()])
   const common = useTranslations('web.common')
   const listsT = useTranslations('web.lists')
+  const { pinOpen } = usePinSettings()
   const [dialog, setDialog] = useState<DialogKind>(null)
   useEffect(() => {
     onDialogChange?.(dialog !== null)
@@ -257,6 +260,18 @@ export function AccountDrawer({
             {t('itemUsername')}
             <span className="qs-ar">{'→'}</span>
           </button>
+          {/* 表示の設定(ピンの色・リストの分け方)。同意した人(`pinOpen`)にだけ出す。 */}
+          {pinOpen && (
+            <button
+              type="button"
+              disabled={pendingLogout}
+              onClick={() => closeAnd(() => setDialog('display'))}
+              className="qs-it"
+            >
+              {t('itemDisplay')}
+              <span className="qs-ar">{'→'}</span>
+            </button>
+          )}
           {onAddToHome && (
             <button
               type="button"
@@ -325,6 +340,7 @@ export function AccountDrawer({
       {dialog === 'username' && (
         <UsernameDialog currentUsername={account.username} onClose={() => setDialog(null)} />
       )}
+      {dialog === 'display' && <DisplaySettingsDialog onClose={() => setDialog(null)} />}
       {dialog === 'withdraw' && (
         <WithdrawDialog provider={account.provider} onCancel={() => setDialog(null)} />
       )}

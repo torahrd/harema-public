@@ -12,6 +12,7 @@
     "./current-location": "./current-location/index.ts",
     "./search-scope": "./search-scope/index.ts",
     "./lists": "./lists/index.ts",
+    "./pin-colors": "./pin-colors/index.ts",
     "./share-url": "./share-url/index.ts",
     "./share-parse": "./share-parse/index.ts",
     "./shared-list-confirm": "./shared-list-confirm/index.ts",

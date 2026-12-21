@@ -128,6 +128,7 @@ function SavedListMarkers({ rows, status, selectedId, onSelect }: SavedListMapPr
             status={marker.status}
             number={marker.number}
             selected={marker.id === selectedId}
+            listColor={marker.listColor}
           />
         </AdvancedMarker>
       ))}

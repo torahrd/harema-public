@@ -20,7 +20,7 @@ describe('lists-screen T3 行と開く先', () => {
     assert.match(listsScreen, /<FullViewportShell>/)
     assert.match(listsScreen, /import \{ IconSlot, ROW_STYLE \} from '\.\/list-sheet'/)
     assert.match(listsScreen, /\.\.\.ROW_STYLE/)
-    assert.match(listsScreen, /<IconSlot icon=\{list\.icon\} \/>/)
+    assert.match(listsScreen, /<IconSlot icon=\{list\.icon\} color=\{list\.color\} \/>/)
   })
   it('「+ 新しいリスト」の行がリストの行の map より前にある・題は label', () => {
     const newRow = listsScreen.indexOf("t('newList')")
@@ -106,5 +106,18 @@ describe('lists-screen T5 メニューと、編集の入口を外したこと', 
     const block = ja.slice(start, ja.indexOf('\n    },', start))
     assert.doesNotMatch(block, /\n\s+edit:|\n\s+editLabel:/)
     assert.match(block, /editTitle:/)
+  })
+})
+
+describe('W-9 リストの行の印(Q3 の案 B): 色のモードの IconSlot はモノトーンの行きたいのピン', () => {
+  const block = sheet.slice(sheet.indexOf('export function IconSlot'), sheet.indexOf('export const ROW_STYLE'))
+  it('色のモードで色があれば <Pin status="want_to_go" mark={{ kind: \'mono\', color }} />・色が無ければ空・アイコンのモードは今の icon', () => {
+    assert.match(block, /<Pin status="want_to_go" mark=\{\{ kind: 'mono', color/)
+    assert.match(block, /colorMode \? color !== null && <Pin /)
+    assert.match(block, /: icon\}/)
+  })
+  it('IconSlot で ColorDot を使わない', () => {
+    assert.ok(!block.includes('ColorDot'))
+    assert.ok(!sheet.includes('ColorDot'))
   })
 })

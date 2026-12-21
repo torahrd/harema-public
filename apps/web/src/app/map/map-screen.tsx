@@ -20,7 +20,7 @@ import {
   isFoodPlaceType,
 } from '@harema/shared/constants'
 import { countryCodeOf } from '@harema/shared/ja-name'
-import { filterByList, pinIconFor } from '@harema/shared/lists'
+import { filterByList, pinMarkFor } from '@harema/shared/lists'
 import { clientEnv } from '@/env/client'
 import {
   LIST_PARAM,
@@ -36,6 +36,7 @@ import {
 import { fetchPlaceFields, getPlaceDetails } from '@/lib/places/details-cache'
 import { installModalTiming } from '@/lib/install-prompt'
 import { takePendingShare } from '@/lib/share-pending'
+import { usePinSettings } from '@/lib/pin-settings/context'
 import { takePendingSharedListReturn } from '@/lib/shared-lists/pending-return'
 import { AccountDrawer, type AccountSnapshot } from '../account/drawer'
 import { ListChips } from '../lists/list-chips'
@@ -253,6 +254,8 @@ function MapView({
   // 店の無いリストで絞った時の知らせを × で閉じたリスト(絞りを替えるまで出さない)。
   const [emptyNoteDismissedFor, setEmptyNoteDismissedFor] = useState<string | null>(null)
   const listsText = useTranslations('web.lists')
+  // ピンの基本の色とリストの分け方(同意していない人・読みの失敗は既定のまま。page が読んだ値を `PinSettingsProvider` が渡す)。
+  const pinSettings = usePinSettings()
   // 絞った後の行だけをピンにする(ピンの描きは下の `savedPlaces.map`。名前は今の配線の検査と同じに保つ)。
   const savedPlaces = filterByList(allSavedPlaces, activeListId)
 
@@ -722,7 +725,11 @@ function MapView({
                 zIndex={marker.status === 'visit_again' ? 2 : 1}
                 onClick={() => openPlaceSheet(marker.googlePlaceId)}
               >
-                <Pin status={marker.status} icon={pinIconFor(marker.listIds, lists, activeListId)} />
+                <Pin
+                  status={marker.status}
+                  mark={pinMarkFor(marker.listIds, lists, activeListId, pinSettings.listMode)}
+                  base={marker.status === 'visit_again' ? pinSettings.visitAgainColor : pinSettings.wantToGoColor}
+                />
               </AdvancedMarker>
             ))}
           </Map>

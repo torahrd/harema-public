@@ -54,9 +54,19 @@ describe('ピンと範囲', () => {
   it('markersForTab はそのタブの行だけをピンにする', () => {
     assert.deepEqual(markersForTab(rows, 'want_to_go').map((m) => m.id), ['a', 'd'])
     assert.deepEqual(markersForTab(rows, 'visit_again'), [
-      { id: 'b', status: 'visit_again', position: { lat: 36, lng: 140 }, number: 1 },
+      { id: 'b', status: 'visit_again', position: { lat: 36, lng: 140 }, number: 1, listColor: null },
     ])
     assert.deepEqual(markersForTab(rows, 'no_thanks').map((m) => m.id), ['c'])
+  })
+  it('S-8 markersForTab は行の listColor を写し、無い行は null。番号は今と同じ', () => {
+    const colored = [
+      { id: 'a', status: 'want_to_go', position: { lat: 35, lng: 139 }, listColor: '#3B82C4' },
+      { id: 'b', status: 'want_to_go', position: { lat: 36, lng: 140 }, listColor: null },
+      { id: 'c', status: 'want_to_go', position: { lat: 37, lng: 141 } },
+    ]
+    const out = markersForTab(colored, 'want_to_go')
+    assert.deepEqual(out.map((m) => m.listColor), ['#3B82C4', null, null])
+    assert.deepEqual(out.map((m) => m.number), [1, 2, 3])
   })
   it('cameraForMarkers は 0 件・1 件・2 件以上を分ける', () => {
     const center = { lat: 1, lng: 2 }

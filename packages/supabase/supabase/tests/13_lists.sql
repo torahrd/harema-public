@@ -57,6 +57,7 @@ select is(
     'list_places.created_at:timestamp with time zone:NO',
     'list_places.list_id:uuid:NO',
     'list_places.saved_place_id:uuid:NO',
+    'lists.color:text:YES',
     'lists.created_at:timestamp with time zone:NO',
     'lists.icon:text:YES',
     'lists.id:uuid:NO',

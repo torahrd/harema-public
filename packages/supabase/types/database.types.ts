@@ -69,6 +69,7 @@ export type Database = {
       }
       lists: {
         Row: {
+          color: string | null
           created_at: string
           icon: string | null
           id: string
@@ -77,6 +78,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          color?: string | null
           created_at?: string
           icon?: string | null
           id?: string
@@ -85,6 +87,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          color?: string | null
           created_at?: string
           icon?: string | null
           id?: string
@@ -125,6 +128,41 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      pin_settings: {
+        Row: {
+          created_at: string
+          list_mode: string
+          updated_at: string
+          user_id: string
+          visit_again_color: string | null
+          want_to_go_color: string | null
+        }
+        Insert: {
+          created_at?: string
+          list_mode?: string
+          updated_at?: string
+          user_id: string
+          visit_again_color?: string | null
+          want_to_go_color?: string | null
+        }
+        Update: {
+          created_at?: string
+          list_mode?: string
+          updated_at?: string
+          user_id?: string
+          visit_again_color?: string | null
+          want_to_go_color?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pin_settings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       places: {
         Row: {
@@ -443,6 +481,15 @@ export type Database = {
         }[]
       }
       ogp_fetch_window: { Args: never; Returns: string }
+      pin_settings_state: {
+        Args: never
+        Returns: {
+          list_mode: string
+          pin_open: boolean
+          visit_again_color: string
+          want_to_go_color: string
+        }[]
+      }
       record_agreement: { Args: never; Returns: string }
       revoke_this_session: { Args: never; Returns: undefined }
       saved_places: {

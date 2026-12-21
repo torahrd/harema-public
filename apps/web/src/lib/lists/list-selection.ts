@@ -7,7 +7,7 @@ import { isAllowedStatusChange } from '@harema/shared/validations'
 
 /** 絞りの元になるリストの列。 */
 type ListLike = { id: string }
-export type ListChoice = { id: string; name: string; icon: string | null; created_at: string }
+export type ListChoice = { id: string; name: string; icon: string | null; color: string | null; created_at: string }
 
 /**
  * 持っている絞りの id を、今あるリストに照らして返す。リストが消えていれば null(= 「すべて」)。

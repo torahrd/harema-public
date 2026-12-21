@@ -105,7 +105,7 @@ describe('T-W3 DB の依存に渡る userId は getUser の返した id だけ',
   it('(a) insertList', async () => {
     const { env, calls } = makeEnv()
     await runCreateList({ ...valid.create, ...forged }, env)
-    assert.deepEqual(calls.db, [['insertList', { userId: 'user-from-token', name: 'ラーメン', icon: '🍜' }]])
+    assert.deepEqual(calls.db, [['insertList', { userId: 'user-from-token', name: 'ラーメン', icon: '🍜', color: null }]])
   })
   it('(b) updateList', async () => {
     const { env, calls } = makeEnv()

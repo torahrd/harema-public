@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef } from 'react'
 import { META } from '../text-styles'
+import { ListLabel } from './list-mark'
 import type { ListItem } from './types'
 
 /**
@@ -106,7 +107,7 @@ export function ListChips({ lists, selectedId, onSelect, variant }: ListChipsPro
           onClick={() => onSelect(list.id)}
           style={chipStyle(selectedId === list.id, floating)}
         >
-          {list.icon !== null ? `${list.icon} ${list.name}` : list.name}
+          <ListLabel list={list} />
         </button>
       ))}
     </div>

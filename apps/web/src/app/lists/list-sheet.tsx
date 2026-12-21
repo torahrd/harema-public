@@ -7,6 +7,8 @@ import { useSheetViewport } from '../map/use-sheet-viewport'
 import { BODY, LABEL_JA, META, NUM, heading } from '../text-styles'
 import { formatSharedDate } from '@/lib/shared-lists/expiry-format'
 import type { SharedListSummary } from '@/lib/shared-lists/summary'
+import { Pin } from '../map/pin'
+import { useColorMode } from './list-mark'
 import type { ListItem } from './types'
 
 /**
@@ -167,14 +169,26 @@ export function SheetFrame({
   )
 }
 
-/** 行の左のアイコンの枠(アイコンなしでも名前の左端をそろえる)。 */
-export function IconSlot({ icon }: { icon: string | null }) {
+/**
+ * 行の左のアイコンの枠(アイコンなしでも名前の左端をそろえる)。色のモードでは、アイコンの字の場所に、地図と同じモノトーンの
+ * 行きたいのピン(24×30・頭の丸がリストの色)を置く(所有者 2026-12-21 19:09 JST・比較画像 Q3 の案 B)。色なしのリストは空の枠。
+ * アイコンのモードは今のまま。
+ */
+export function IconSlot({ icon, color = null }: { icon: string | null; color?: string | null }) {
+  const colorMode = useColorMode()
   return (
     <span
       aria-hidden
-      style={{ flex: 'none', width: 28, fontSize: 20, lineHeight: '24px', textAlign: 'center' }}
+      style={{
+        flex: 'none',
+        width: 28,
+        fontSize: 20,
+        lineHeight: '24px',
+        textAlign: 'center',
+        ...(colorMode ? { display: 'flex', alignItems: 'center', justifyContent: 'center', height: 30 } : null),
+      }}
     >
-      {icon}
+      {colorMode ? color !== null && <Pin status="want_to_go" mark={{ kind: 'mono', color }} base={null} /> : icon}
     </span>
   )
 }
@@ -285,7 +299,7 @@ export function ListSheet({
             mode === 'check' ? (
               <label key={list.id} style={{ ...ROW_STYLE, justifyContent: 'space-between' }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-                  <IconSlot icon={list.icon} />
+                  <IconSlot icon={list.icon} color={list.color} />
                   <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{list.name}</span>
                 </span>
                 <input
@@ -309,7 +323,7 @@ export function ListSheet({
                 style={{ ...ROW_STYLE, justifyContent: 'space-between' }}
               >
                 <span style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-                  <IconSlot icon={list.icon} />
+                  <IconSlot icon={list.icon} color={list.color} />
                   <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{list.name}</span>
                 </span>
               </button>

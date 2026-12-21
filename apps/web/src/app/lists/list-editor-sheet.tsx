@@ -6,8 +6,10 @@ import { useState } from 'react'
 import { LIST_ICON_MAX_LENGTH, LIST_NAME_MAX_LENGTH } from '@harema/shared/constants'
 import { isListIcon, listNameSchema } from '@harema/shared/validations'
 import { LABEL_JA, META } from '../text-styles'
+import { SwatchPicker } from '@/app/_ui/swatch-picker'
 import { createList, deleteList, updateList } from './list-actions'
 import { ListDeleteDialog } from './list-delete-dialog'
+import { useColorMode } from './list-mark'
 import { SheetFrame, type SheetFrameApi } from './list-sheet'
 import type { ListItem } from './types'
 import { markSessionNotice } from '@/lib/session-notice'
@@ -46,7 +48,12 @@ export function ListEditorSheet({
   const t = useTranslations('web.lists')
   const sheet = useTranslations('web.saveSheet')
   const common = useTranslations('web.common')
+  const display = useTranslations('web.displaySettings')
+  const colorMode = useColorMode()
   const [name, setName] = useState(list?.name ?? '')
+  // 色のモードの時だけ、色を書く(アイコンのモードの保存は color を送らない = 色は触れず、同意していない人にも通る)。
+  // 初めの値は今のリストの色(色のリストでなければ null = どの札も選ばない。比較画像 Q6 の案 Q)。
+  const [color, setColor] = useState<string | null>(list?.color ?? null)
   const [iconText, setIconText] = useState(list?.icon ?? '')
   const [iconFocused, setIconFocused] = useState(false)
   const [iconComposing, setIconComposing] = useState(false)
@@ -61,7 +68,9 @@ export function ListEditorSheet({
   const icon = iconText === '' ? null : iconText
   // 変換中は判定せず補足のまま。確定の後に判定する。サーバが拒んだ時(ブラウザとサーバの判定が割れた時)も同じ文を出す。
   const showIconError = (!iconValid && !iconComposing) || iconRejected
-  const canSave = listNameSchema.safeParse(name).success && iconValid
+  // 新しく作る時だけ、色のモードで色を選ぶまで押せない(既存のリストの保存の働きは今のまま)。
+  const canSave =
+    listNameSchema.safeParse(name).success && iconValid && !(!list && colorMode && color === null)
   const editing = list !== undefined
 
   const submit = async (api: SheetFrameApi) => {
@@ -71,9 +80,9 @@ export function ListEditorSheet({
     setIconRejected(false)
     try {
       if (list) {
-        const result = await updateList({ listId: list.id, name, icon })
+        const result = await updateList({ listId: list.id, name, icon, ...(colorMode ? { color } : null) })
         if (result.ok) {
-          onUpdated?.({ ...list, name: name.trim(), icon })
+          onUpdated?.({ ...list, name: name.trim(), icon, color: colorMode ? color : list.color })
           api.close()
           return
         }
@@ -87,7 +96,7 @@ export function ListEditorSheet({
           return
         }
       } else {
-        const result = await createList({ name, icon })
+        const result = await createList({ name, icon, ...(colorMode ? { color } : null) })
         if (result.ok) {
           onCreated?.(result.list)
           api.close()
@@ -240,6 +249,23 @@ export function ListEditorSheet({
             }}
           />
           <p style={{ margin: '7px 0 0', ...META, color: 'var(--fg-2)' }}>{t('nameHelp')}</p>
+          {colorMode ? (
+            <div style={{ margin: '16px 0 12px' }}>
+              <div id="list-editor-color-label" style={{ ...LABEL_JA, margin: '0 0 8px' }}>
+                {display('listColor')}
+              </div>
+              <SwatchPicker
+                value={color}
+                label={display('listColor')}
+                disabled={busy}
+                onChange={(next) => {
+                  setColor(next)
+                  if (error !== null) setError(null)
+                }}
+              />
+            </div>
+          ) : (
+            <>
           <label
             htmlFor="list-editor-icon"
             style={{ display: 'block', ...LABEL_JA, margin: '16px 0 8px' }}
@@ -290,6 +316,8 @@ export function ListEditorSheet({
             <p role="alert" style={{ margin: '7px 0 12px', ...META, color: 'var(--akane-text)' }}>
               {t('iconError')}
             </p>
+          )}
+            </>
           )}
         </div>
       )}

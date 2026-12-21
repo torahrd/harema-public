@@ -18,18 +18,29 @@ import {
   updateListInputSchema,
 } from '@harema/shared/validations'
 
-export type ListRowData = { id: string; name: string; icon: string | null; created_at: string }
+export type ListRowData = {
+  id: string
+  name: string
+  icon: string | null
+  color: string | null
+  created_at: string
+}
 
 /** `lists` の insert の失敗。`code` は PostgREST の SQLSTATE(上限のトリガーは `54000`)。 */
 export type InsertListResult = { ok: true; row: ListRowData } | { ok: false; code: string | null }
 
 export type ListDeps = {
-  insertList: (args: { userId: string; name: string; icon: string | null }) => Promise<InsertListResult>
+  insertList: (args: {
+    userId: string
+    name: string
+    icon: string | null
+    color: string | null
+  }) => Promise<InsertListResult>
   /** 0 行 = `found: false`。 */
   updateList: (args: {
     userId: string
     listId: string
-    patch: { name?: string; icon?: string | null }
+    patch: { name?: string; icon?: string | null; color?: string | null }
   }) => Promise<{ ok: true; found: boolean } | { ok: false }>
   /** 0 行でも `ok`(既に無い)。 */
   deleteList: (args: { userId: string; listId: string }) => Promise<{ ok: boolean }>
@@ -77,6 +88,7 @@ export async function runCreateList(input: unknown, env: ListCoreEnv): Promise<C
     userId: user.id,
     name: parsed.data.name,
     icon: parsed.data.icon ?? null,
+    color: parsed.data.color ?? null,
   })
   if (!result.ok) {
     return { ok: false, reason: result.code === LIST_LIMIT_SQLSTATE ? 'limit' : 'failed' }

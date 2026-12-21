@@ -625,16 +625,12 @@ export const terms: LegalDocument = {
 }
 export const privacy: LegalDocument = {
   "title": "プライバシーポリシー",
-  "revisedOn": "2026.12.18",
+  "revisedOn": "2026.12.22",
   "preamble": [
-    "改定のお知らせ(2026.12.18)",
-    "2026.12.18 に、本ポリシーを次のとおり改定しました。本改定は、保存していない店も、検索や地図で選んで一時リストに入れられるようにするためのものです。一時リストに入れた店の記録に、検索や地図で選んで入れた店を加え、その店の実在を確認するための送信、削除の扱い、および共有の拡張から本体のアプリへ引き継いで一時リストに入れる時の端末での扱いについて追記しました。改定後の本ポリシーは、同意いただいた利用者に対し、同意の時点から適用します。検索や地図で選んだ店を一時リストに入れる際にも、同意をお願いします。",
-    "第 1 条(4)の一時リストに入れた店に、検索や地図で選んで入れた店を加え、その店を保存した店に加えない旨を明記します。",
-    "第 1 条(6)の共有から渡す情報(iOS アプリ)に、共有の拡張から本体のアプリへ引き継いで一時リストに入れる時に端末に置く情報、共有の拡張の中で一時リストに入れる時の経路、および保存せずに一時リストに入れた店の出典を(4)の記録にしないことを加えます。",
-    "第 3 条 10 項 3 号で、保存した店を削除した場合に一時リストから外す店を、保存した店から一時リストに入れた店とします。",
-    "第 4 条 8 項に、選んで一時リストに入れた店も第 1 条(4)の記録になる旨を加えます。",
-    "第 5 条 2 項で、本サービスのサーバーから Google Places API へ店の識別子を送る場合に、保存していない店を一時リストに入れる時の実在確認を加えます。",
-    "第 5 条 4 項の iOS アプリに関する段落で、本サービスのサーバーを通す処理に、保存していない店を一時リストに入れる時の実在確認を加えます。",
+    "改定のお知らせ(2026.12.22)",
+    "2026.12.22 に、本ポリシーを次のとおり改定しました。本改定は、地図のピンの色を選べるようにし、アイコンに代えて色でリストを分けられるようにするためのものです。保存する情報に、地図の表示の設定とリストの色を加えました。改定後の本ポリシーは、同意いただいた利用者に対し、同意の時点から適用します。ピンの色やリストの分け方を設定する際にも、同意をお願いします。",
+    "第 1 条(2)のプロフィールに、地図の表示の設定(ピンの色とリストの分け方)を加えます。",
+    "第 1 条(4)のリストに、リストの色を加えます。",
     "hareMa(以下「本サービス」)の運営者は、利用者の情報を次のとおり取り扱います。本ポリシーは利用規約の一部です。利用規約は https://harema.app/terms です。ログインでは、Apple・Google・Firebase と通信します。本ポリシーは、この通信や、公開ページ(一時リストのページを含みます)の閲覧および一時リストへの投票に伴う情報にも適用します。本ポリシーは、harema.app の web と、スマートフォンのアプリの両方に適用します。web とアプリで取り扱いが異なるところは、「web では」「iOS アプリでは」と書きます。"
   ],
   "articles": [
@@ -715,6 +711,12 @@ export const privacy: LegalDocument = {
                   "label": "表示言語",
                   "sentences": [
                     "日本語と英語に対応しています。端末やブラウザの言語に合わせて表示します。画面で選ぶこともできます。"
+                  ]
+                },
+                {
+                  "label": "地図の表示の設定",
+                  "sentences": [
+                    "地図のピンの色(「行きたい」と「また行きたい」それぞれの色)と、リストの分け方(アイコンで分けるか、色で分けるか)です。"
                   ]
                 },
                 {
@@ -802,7 +804,7 @@ export const privacy: LegalDocument = {
                 {
                   "label": "リスト",
                   "sentences": [
-                    "保存した店を分けるために本人が作るリストの、リストごとの識別子、アカウントの識別子、名前(15 文字まで)、アイコン(任意で 1 字)、作成・更新日時です。"
+                    "保存した店を分けるために本人が作るリストの、リストごとの識別子、アカウントの識別子、名前(15 文字まで)、アイコン(任意で 1 字)、色(任意)、作成・更新日時です。"
                   ]
                 },
                 {
@@ -2569,17 +2571,13 @@ export const termsEn: LegalDocument = {
 }
 export const privacyEn: LegalDocument = {
   "title": "Privacy Policy",
-  "revisedOn": "2026.12.18",
+  "revisedOn": "2026.12.22",
   "preamble": [
     "This is an English translation for reference. The Japanese version is the official version, and if there is any inconsistency between the two, the Japanese version prevails.",
-    "Notice of revision (2026.12.18)",
-    "On 2026.12.18, this Policy was revised as follows. This revision is so that places that are not saved can also be chosen by searching or on the map and put in a temporary list. Places chosen by searching or on the map have been added to the records of places in temporary lists, and the transmission for confirming that those places exist, how they are deleted, and how the device handles a place when the user continues from the share extension to the main app to put it in a temporary list have been described. The revised Policy applies to users who agree to it, from the time they agree. We also ask for your consent when you put a place chosen by searching or on the map in a temporary list.",
-    "In Article 1 (4), places chosen by searching or on the map are added to places in temporary lists, together with a statement that such places are not added to saved places.",
-    "In Article 1 (6), the following are added to “Information passed on from sharing (iOS app)”: the information kept on the device when the user continues from the share extension to the main app to put a place in a temporary list, the route used when a place is put in a temporary list within the share extension, and a statement that the source of a place put in a temporary list without being saved does not become a record in (4).",
-    "In Article 3, paragraph 10, item 3, the places removed from a temporary list when a saved place is deleted are limited to places put in the temporary list from that saved place.",
-    "In Article 4, paragraph 8, a statement is added that a place selected and put in a temporary list also becomes a record in Article 1 (4).",
-    "In Article 5, paragraph 2, confirming that a place exists when a place that is not saved is put in a temporary list is added to the cases in which the Service’s server sends the place identifier to the Google Places API.",
-    "In the paragraph on the iOS app in Article 5, paragraph 4, confirming that a place exists when a place that is not saved is put in a temporary list is added to the processing that goes through the Service’s server.",
+    "Notice of revision (2026.12.22)",
+    "On 2026.12.22, this Policy was revised as follows. This revision is so that users can choose the colors of the pins on the map and can sort lists by color instead of by icon. The map display settings and the color of each list have been added to the information stored. The revised Policy applies to users who agree to it, from the time they agree. We also ask for your agreement when you set the pin colors or how lists are sorted.",
+    "In Article 1 (2), the map display settings (the pin colors and how lists are sorted) are added to the profile.",
+    "In Article 1 (4), the color of the list is added to lists.",
     "The Operator of hareMa (the “Service”) handles users’ information as follows. This Policy is part of the Terms of Use. See the Terms of Use (https://harema.app/en/terms). When users log in, the Service communicates with Apple, Google, and Firebase. This Policy also applies to this communication and to information that arises when public pages (including temporary list pages) are viewed and when votes are cast on temporary lists. This Policy applies to both the web version at harema.app and the smartphone app. Where handling differs between the web and the app, this Policy says “on the web” or “in the iOS app”."
   ],
   "articles": [
@@ -2660,6 +2658,12 @@ export const privacyEn: LegalDocument = {
                   "label": "Display language",
                   "sentences": [
                     "Japanese and English are supported. The Service is displayed to match the language of the device or browser. You can also choose the language on the screen."
+                  ]
+                },
+                {
+                  "label": "Map display settings",
+                  "sentences": [
+                    "The colors of the pins on the map (a color for each of “Want to go” and “Would go back”) and how lists are sorted (by icon or by color)."
                   ]
                 },
                 {
@@ -2747,7 +2751,7 @@ export const privacyEn: LegalDocument = {
                 {
                   "label": "Lists",
                   "sentences": [
-                    "For each list that a user creates to sort saved places: an identifier for the list, the account identifier, the name (up to 15 characters), the icon (optional; one character), and the creation and update date and time."
+                    "For each list that a user creates to sort saved places: an identifier for the list, the account identifier, the name (up to 15 characters), the icon (optional; one character), the color (optional), and the creation and update date and time."
                   ]
                 },
                 {
@@ -5133,16 +5137,12 @@ export const termsPostingEn: LegalDocument = {
 }
 export const privacyPosting: LegalDocument = {
   "title": "プライバシーポリシー",
-  "revisedOn": "2026.12.18",
+  "revisedOn": "2026.12.22",
   "preamble": [
-    "改定のお知らせ(2026.12.18)",
-    "2026.12.18 に、本ポリシーを次のとおり改定しました。本改定は、保存していない店も、検索や地図で選んで一時リストに入れられるようにするためのものです。一時リストに入れた店の記録に、検索や地図で選んで入れた店を加え、その店の実在を確認するための送信、削除の扱い、および共有の拡張から本体のアプリへ引き継いで一時リストに入れる時の端末での扱いについて追記しました。改定後の本ポリシーは、同意いただいた利用者に対し、同意の時点から適用します。検索や地図で選んだ店を一時リストに入れる際にも、同意をお願いします。",
-    "第 1 条(4)の一時リストに入れた店に、検索や地図で選んで入れた店を加え、その店を保存した店に加えない旨を明記します。",
-    "第 1 条(6)の共有から渡す情報(iOS アプリ)に、共有の拡張から本体のアプリへ引き継いで一時リストに入れる時に端末に置く情報、共有の拡張の中で一時リストに入れる時の経路、および保存せずに一時リストに入れた店の出典を(4)の記録にしないことを加えます。",
-    "第 3 条 10 項 3 号で、保存した店を削除した場合に一時リストから外す店を、保存した店から一時リストに入れた店とします。",
-    "第 4 条 8 項に、選んで一時リストに入れた店も第 1 条(4)の記録になる旨を加えます。",
-    "第 5 条 2 項で、本サービスのサーバーから Google Places API へ店の識別子を送る場合に、保存していない店を一時リストに入れる時の実在確認を加えます。",
-    "第 5 条 4 項の iOS アプリに関する段落で、本サービスのサーバーを通す処理に、保存していない店を一時リストに入れる時の実在確認を加えます。",
+    "改定のお知らせ(2026.12.22)",
+    "2026.12.22 に、本ポリシーを次のとおり改定しました。本改定は、地図のピンの色を選べるようにし、アイコンに代えて色でリストを分けられるようにするためのものです。保存する情報に、地図の表示の設定とリストの色を加えました。改定後の本ポリシーは、同意いただいた利用者に対し、同意の時点から適用します。ピンの色やリストの分け方を設定する際にも、同意をお願いします。",
+    "第 1 条(2)のプロフィールに、地図の表示の設定(ピンの色とリストの分け方)を加えます。",
+    "第 1 条(4)のリストに、リストの色を加えます。",
     "hareMa(以下「本サービス」)の運営者は、利用者の情報を次のとおり取り扱います。本ポリシーは利用規約の一部です。利用規約は https://harema.app/terms です。ログインでは、Apple・Google・Firebase と通信します。本ポリシーは、この通信や、公開ページ(一時リストのページを含みます)の閲覧および一時リストへの投票に伴う情報にも適用します。本ポリシーは、harema.app の web と、スマートフォンのアプリの両方に適用します。web とアプリで取り扱いが異なるところは、「web では」「iOS アプリでは」と書きます。"
   ],
   "articles": [
@@ -5223,6 +5223,12 @@ export const privacyPosting: LegalDocument = {
                   "label": "表示言語",
                   "sentences": [
                     "日本語と英語に対応しています。端末やブラウザの言語に合わせて表示します。画面で選ぶこともできます。"
+                  ]
+                },
+                {
+                  "label": "地図の表示の設定",
+                  "sentences": [
+                    "地図のピンの色(「行きたい」と「また行きたい」それぞれの色)と、リストの分け方(アイコンで分けるか、色で分けるか)です。"
                   ]
                 },
                 {
@@ -5310,7 +5316,7 @@ export const privacyPosting: LegalDocument = {
                 {
                   "label": "リスト",
                   "sentences": [
-                    "保存した店を分けるために本人が作るリストの、リストごとの識別子、アカウントの識別子、名前(15 文字まで)、アイコン(任意で 1 字)、作成・更新日時です。"
+                    "保存した店を分けるために本人が作るリストの、リストごとの識別子、アカウントの識別子、名前(15 文字まで)、アイコン(任意で 1 字)、色(任意)、作成・更新日時です。"
                   ]
                 },
                 {
@@ -6456,17 +6462,13 @@ export const privacyPosting: LegalDocument = {
 }
 export const privacyPostingEn: LegalDocument = {
   "title": "Privacy Policy",
-  "revisedOn": "2026.12.18",
+  "revisedOn": "2026.12.22",
   "preamble": [
     "This is an English translation for reference. The Japanese version is the official version, and if there is any inconsistency between the two, the Japanese version prevails.",
-    "Notice of revision (2026.12.18)",
-    "On 2026.12.18, this Policy was revised as follows. This revision is so that places that are not saved can also be chosen by searching or on the map and put in a temporary list. Places chosen by searching or on the map have been added to the records of places in temporary lists, and the transmission for confirming that those places exist, how they are deleted, and how the device handles a place when the user continues from the share extension to the main app to put it in a temporary list have been described. The revised Policy applies to users who agree to it, from the time they agree. We also ask for your consent when you put a place chosen by searching or on the map in a temporary list.",
-    "In Article 1 (4), places chosen by searching or on the map are added to places in temporary lists, together with a statement that such places are not added to saved places.",
-    "In Article 1 (6), the following are added to “Information passed on from sharing (iOS app)”: the information kept on the device when the user continues from the share extension to the main app to put a place in a temporary list, the route used when a place is put in a temporary list within the share extension, and a statement that the source of a place put in a temporary list without being saved does not become a record in (4).",
-    "In Article 3, paragraph 10, item 3, the places removed from a temporary list when a saved place is deleted are limited to places put in the temporary list from that saved place.",
-    "In Article 4, paragraph 8, a statement is added that a place selected and put in a temporary list also becomes a record in Article 1 (4).",
-    "In Article 5, paragraph 2, confirming that a place exists when a place that is not saved is put in a temporary list is added to the cases in which the Service’s server sends the place identifier to the Google Places API.",
-    "In the paragraph on the iOS app in Article 5, paragraph 4, confirming that a place exists when a place that is not saved is put in a temporary list is added to the processing that goes through the Service’s server.",
+    "Notice of revision (2026.12.22)",
+    "On 2026.12.22, this Policy was revised as follows. This revision is so that users can choose the colors of the pins on the map and can sort lists by color instead of by icon. The map display settings and the color of each list have been added to the information stored. The revised Policy applies to users who agree to it, from the time they agree. We also ask for your agreement when you set the pin colors or how lists are sorted.",
+    "In Article 1 (2), the map display settings (the pin colors and how lists are sorted) are added to the profile.",
+    "In Article 1 (4), the color of the list is added to lists.",
     "The Operator of hareMa (the “Service”) handles users’ information as follows. This Policy is part of the Terms of Use. See the Terms of Use (https://harema.app/en/terms). When users log in, the Service communicates with Apple, Google, and Firebase. This Policy also applies to this communication and to information that arises when public pages (including temporary list pages) are viewed and when votes are cast on temporary lists. This Policy applies to both the web version at harema.app and the smartphone app. Where handling differs between the web and the app, this Policy says “on the web” or “in the iOS app”."
   ],
   "articles": [
@@ -6547,6 +6549,12 @@ export const privacyPostingEn: LegalDocument = {
                   "label": "Display language",
                   "sentences": [
                     "Japanese and English are supported. The Service is displayed to match the language of the device or browser. You can also choose the language on the screen."
+                  ]
+                },
+                {
+                  "label": "Map display settings",
+                  "sentences": [
+                    "The colors of the pins on the map (a color for each of “Want to go” and “Would go back”) and how lists are sorted (by icon or by color)."
                   ]
                 },
                 {
@@ -6634,7 +6642,7 @@ export const privacyPostingEn: LegalDocument = {
                 {
                   "label": "Lists",
                   "sentences": [
-                    "For each list that a user creates to sort saved places: an identifier for the list, the account identifier, the name (up to 15 characters), the icon (optional; one character), and the creation and update date and time."
+                    "For each list that a user creates to sort saved places: an identifier for the list, the account identifier, the name (up to 15 characters), the icon (optional; one character), the color (optional), and the creation and update date and time."
                   ]
                 },
                 {

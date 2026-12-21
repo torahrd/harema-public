@@ -40,6 +40,18 @@ export {
 } from './list'
 export { isListIcon, listIconSchema, readListIcon } from './list-icon'
 export {
+  hexColorSchema,
+  listModeSchema,
+  PIN_SETTINGS_CLOSED,
+  pinSettingsInputSchema,
+  readListColor,
+  pinSettingsStateRowSchema,
+  readPinSettingsState,
+  type ListMode,
+  type PinSettings,
+  type PinSettingsInput,
+} from './pin-color'
+export {
   addSharedListPlacesInputSchema,
   createSharedListInputSchema,
   deleteSharedListInputSchema,
