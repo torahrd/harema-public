@@ -44,7 +44,7 @@ export type NewsItem = {
 
 /** 新しい順。 */
 export const NEWS: readonly NewsItem[] = [
-  // ピンの色とリストの色分け(harema#438)の Web と Android の件。iPhone の件(バージョン 2.4.0 を審査中)は下の 1 件。
+  // ピンの色とリストの色分け(harema#438)の Web と Android の件。iPhone の件(バージョン 2.4.0 を公開)は下の 1 件。
   // 機能の門(ピンの色の設定・リストの色)は、プライバシーポリシー 7 の適用の日時(2026-12-22 00:00 JST)と同じ瞬間に開く(35 本目を当てた瞬間。docs/specification.md)。from は適用の日時と同じ瞬間にする。公開が 0 時の後なので、件は web の公開の時から出て、門は 35 本目を当てた時に開く。web の公開の直後に 35 本目を当て、件が先に出る間を短くする。
   // 文は所有者 2026-12-21 22:03 JST 決定カード「この文で出す(推す)」(harema#438 のコメント 7912897873)と、Gemini の直しを入れた 22:21 JST 決定カード「直した文で出す(推す)」。App Store の 2.4.0 の最新情報も同じ 4 行。
   // 「表示の設定」は、アプリのメニューの行の名前(packages/shared/i18n の drawer.itemDisplay。英語は 'Display settings')。
@@ -62,15 +62,15 @@ export const NEWS: readonly NewsItem[] = [
     ] },
     from: '2026-12-21T15:00:00Z' },
   // iPhone 2.4.0 の件(harema#438)。文は、App Store の「このバージョンの最新情報」(2.4.0)と同じ 4 行(所有者 2026-12-21 22:03 JST 決定カード「この文で出す(推す)」・22:21 JST「直した文で出す(推す)」の画像の印 2 と印 4)。
-  // 英語は同じ 4 行の英語。配信までは「審査中」の 1 件にまとめる(runbook R7「更新情報」)。配信されたら「公開」の件に書き換える。
-  // 2.4.0 を App Store Connect の審査に出すより前に web を公開する時は、この件を外して出し、審査に出した後の web の公開で戻す(所有者が承認した画像の印 2 の注記)。
-  { date: '2026.12.22', targets: ['iPhone'], title: 'バージョン 2.4.0 を審査中', texts: [
+  // 英語は同じ 4 行の英語。
+  // 2.4.0(15)は 2026-12-22 に審査を通り配信された(所有者 2026-12-22 18:13 JST「iosリリースされた」)ので、「審査中」の件を「公開」の件に書き換えた(runbook R7「更新情報」)。
+  { date: '2026.12.22', targets: ['iPhone'], title: 'バージョン 2.4.0 を公開', texts: [
     '「行きたい」と/「また行きたい」の/ピンの色を、/36 色の見本から/選べるようにしました。',
     'リストを、/アイコンの代わりに/色で分けられるようにしました。',
     '色で分けると、/リストに入れた店は/地図のピンに/リストの色が付きます。',
     'ピンの色と/リストの分け方は、/メニューの/「表示の設定」から/変更できます。',
   ],
-    en: { title: 'Version 2.4.0 in review', texts: [
+    en: { title: 'Version 2.4.0 released', texts: [
       'You can now choose the color of the “Want to go” and “Would go back” pins from 36 colors.',
       'You can now tell lists apart by color instead of by icon.',
       'In color mode, the map pins of places in a list show the list’s color.',
