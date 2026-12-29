@@ -2,7 +2,7 @@
 // 守る物: 見る画面の cookie・キャッシュ・検索・参照元・外のリンクの扱い(IMPL.md「画面の工程へのメモ」)・リンクの値(token)を一覧へ渡さない・
 // 入口は門が開いている時だけ・Google を呼ぶ画面(作る・詳細)は W-3 の対象の外に置く。
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, it } from 'node:test'
 
@@ -102,6 +102,14 @@ describe('入口の出し方', () => {
 
   it('ログインの後の戻り先(/s/<token>)を地図が読んで消す', () => {
     assert.match(read('app/map/map-screen.tsx'), /takePendingSharedListReturn\(\)/)
+  })
+
+  it('S-4 「共有の前に」の窓は 1 つのファイルだけに在り、作るシートと取り込みの画面が使う', () => {
+    const app = new URL('../../../app/', import.meta.url)
+    const files = readdirSync(app, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.tsx'))
+    const has = (text) => files.filter((f) => readFileSync(new URL(f, app), 'utf8').includes(text)).sort()
+    assert.deepEqual(has("'consent.submit'"), ['lists/shared/share-consent-window.tsx'])
+    assert.deepEqual(has('<ShareConsentWindow'), ['import/import-screen.tsx', 'lists/shared/create-sheet.tsx'])
   })
 
   it('作るシートと詳細は admin・service role・Supabase client を直接作らない(Server Action だけを呼ぶ)', () => {

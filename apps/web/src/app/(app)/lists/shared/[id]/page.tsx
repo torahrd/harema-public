@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation'
 import { getLocale } from 'next-intl/server'
 import { sharedListIdSchema } from '@harema/shared/validations'
 import { createUserSupabase, getVerifiedUser } from '@/lib/auth/session'
+import { HOME_PATH } from '@/lib/home-path'
 import { SessionEndedRedirect } from '@/app/login/session-ended-redirect'
 import { requestTime } from '@/app/_public/request-time'
 import { readAgreementState } from '@/lib/auth/consent-notice'
@@ -24,7 +25,7 @@ export const metadata: Metadata = { robots: { index: false, follow: false, nocac
 
 /**
  * 作った人の一時リストの詳細(Server Component・`/lists/shared/[id]`)。`(app)/lists/page.tsx` の鏡像でガードする:
- * `getVerifiedUser()`(無ければ `SessionEndedRedirect`)→ profiles(無ければ /onboarding)→ 同意の判定(`listsOpen` が偽は /map)→
+ * `getVerifiedUser()`(無ければ `SessionEndedRedirect`)→ profiles(無ければ /onboarding)→ 同意の判定(`listsOpen` が偽は最初の画面)→
  * 一時リストの門(`shared_lists_open()` が偽は /lists へ・入口を出さない)→ id の形(uuid でなければ 404)→
  * 詳細の読み(期限の残る自分の行だけ。無い・期限切れ・持ち主でないは区別せず 404)→ 票の数。読みの失敗は throw(error.tsx)。
  * リンクの値(token)はこの画面だけが client へ受ける(一覧には渡さない)。client は要求ごとに作る。admin client は使わない。
@@ -38,7 +39,7 @@ export default async function SharedDetailPage({ params }: SharedDetailPageProps
   if (!profile) redirect('/onboarding')
 
   const agreement = await readAgreementState(supabase)
-  if (!agreement.listsOpen) redirect('/map')
+  if (!agreement.listsOpen) redirect(HOME_PATH)
   if (!(await readSharedListsOpen(supabase))) redirect('/lists')
 
   const { id } = await params

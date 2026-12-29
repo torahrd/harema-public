@@ -10,6 +10,7 @@ import {
 import "../globals.css";
 import { THEME_COLOR } from "../theme-color";
 import { INSTALL_CAPTURE_SCRIPT } from "@/lib/install-capture";
+import { LOOK_HEAD_SCRIPT } from "@/lib/look";
 import { ja } from "@harema/shared/i18n";
 import { OG_IMAGE, SITE_ORIGIN } from "@/lib/site";
 import { requestNonce } from "@/lib/security/nonce";
@@ -85,9 +86,12 @@ export const rootViewport: Viewport = {
  */
 export async function RootShell({
   lang,
+  lookScript,
   children,
 }: Readonly<{
   lang: string;
+  /** 外観の選びを当てる script(lib/look.ts)。アプリの画面の layout だけが渡す(LP と規約の頁は端末の色のまま)。 */
+  lookScript?: string;
   children: React.ReactNode;
 }>) {
   // CSP の nonce(proxy.ts が要求のヘッダーに載せる)。読むので、この殻を使う全ての頁が要求ごとの描画になる。
@@ -96,11 +100,21 @@ export async function RootShell({
   return (
     <html
       lang={lang}
+      // 外観の script が、React の起動より前に <html> の style(color-scheme と、描き始めの地の色)を書く。渡さない頁では今のまま照らす。
+      suppressHydrationWarning={lookScript !== undefined}
       className={`${cormorant.variable} ${spaceGrotesk.variable} ${notoSerifJp.variable} ${notoSansJp.variable} ${notoSans.variable} ${sourceCodePro.variable} h-full antialiased`}
     >
+      {/* 描き始めの地の色だけを先に決める(lib/look.ts)。下の lookScript が外す。 */}
+      {lookScript !== undefined && (
+        <head>
+          <script nonce={nonce} dangerouslySetInnerHTML={{ __html: LOOK_HEAD_SCRIPT }} />
+        </head>
+      )}
       <body className="min-h-full flex flex-col">
         {/* ホーム画面に追加する案内の事件の捕まえ(lib/install-capture.ts)。素の inline script で、Server Component が HTML にそのまま出すので、パーサが body の先頭で同期に実行する(Next の Script の beforeInteractive は Next の起動の直前まで遅れる)。CSP の nonce を付ける(付けないと strict CSP が止める)。 */}
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: INSTALL_CAPTURE_SCRIPT }} />
+        {/* 外観の選び。描く前に色を決めるので、同じく body の先頭で同期に走らせる。 */}
+        {lookScript !== undefined && <script nonce={nonce} dangerouslySetInnerHTML={{ __html: lookScript }} />}
         <div className="edge-tint edge-tint-top" />
         <div className="edge-tint edge-tint-bottom" />
         {children}

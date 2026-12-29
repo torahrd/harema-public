@@ -23,7 +23,7 @@ import { createListDeps } from '@/lib/lists/list-deps'
  * 核(`lib/lists/list-core.ts`)が持つ。ここは核に依存を渡して結果を返すだけ。Supabase client は要求ごとに作る
  * (module scope に置かない)。admin client は使わない。結果は投げずに `{ ok, ... }` で返す。
  *
- * 取り直し: 作る・変える・消す・一括の 4 つは、成功の枝でだけ `revalidatePath`(`/map`・`/saved`・`/lists`)を呼ぶ(client は `router.refresh()` を呼ばない)。
+ * 取り直し: 作る・変える・消す・一括の 4 つは、成功の枝でだけ `revalidatePath`(`/memo`・`/map`・`/saved`・`/lists`)を呼ぶ(client は `router.refresh()` を呼ばない)。
  * `setPlaceLists` は呼ばない(保存の流れが今も行う `router.refresh()` 1 回に任せる)。
  */
 
@@ -48,6 +48,7 @@ function env(): ListCoreEnv {
 }
 
 function revalidateListPages(): void {
+  revalidatePath('/memo')
   revalidatePath('/map')
   revalidatePath('/saved')
   revalidatePath('/lists')

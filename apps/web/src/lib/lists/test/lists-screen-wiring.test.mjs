@@ -72,8 +72,8 @@ describe('lists-screen T4 頭と数の札が一覧と同じ値', () => {
       })
     }
   }
-  it('戻るは解決済みの絞りを付けた /map(消えたリスト・他人の id は引き継がない)', () => {
-    assert.match(listsScreen, /pathWithList\('\/map', resolveSelectedList\(carriedListId, lists\)\)/)
+  it('戻るは解決済みの絞りを付けた最初の画面(消えたリスト・他人の id は引き継がない)', () => {
+    assert.match(listsScreen, /pathWithList\(HOME_PATH, resolveSelectedList\(carriedListId, lists\)\)/)
   })
 })
 

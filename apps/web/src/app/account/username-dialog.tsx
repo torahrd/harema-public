@@ -8,9 +8,10 @@ import {
   usernameSchema,
 } from '@harema/shared/validations'
 import { asLines } from '@/i18n/lines'
+import { runAction } from '@/lib/action-hold'
 import { updateUsername } from './actions'
 import { BODY, LABEL_JA, META, heading } from '../text-styles'
-import { markSessionNotice } from '@/lib/session-notice'
+import { leaveToLogin } from '@/lib/session-ended'
 
 /**
  * E-1 ユーザー名変更ダイアログ(design `hareMa アカウントフロー.dc.html`・etag
@@ -24,9 +25,12 @@ import { markSessionNotice } from '@/lib/session-notice'
 export function UsernameDialog({
   currentUsername,
   onClose,
+  refresh,
 }: {
   currentUsername: string
   onClose: () => void
+  /** 通った後の読み直し。渡さなければ `router.refresh()`(`/memo` は、履歴の動きと重ならない自分の読み直しを渡す)。 */
+  refresh?: () => void
 }) {
   const router = useRouter()
   const t = useTranslations('web.drawer')
@@ -44,15 +48,15 @@ export function UsernameDialog({
     setPending(true)
     setError(null)
     try {
-      const result = await updateUsername({ username: value })
+      const result = await runAction(() => updateUsername({ username: value }))
       if (result.ok) {
-        router.refresh()
+        if (refresh === undefined) router.refresh()
+        else refresh()
         onClose()
         return
       }
       if (result.reason === 'unauthenticated') {
-        markSessionNotice()
-        router.replace('/login')
+        leaveToLogin()
         return
       }
       setError(common('actionError'))
@@ -85,6 +89,8 @@ export function UsernameDialog({
           position: 'absolute',
           left: 24,
           right: 24,
+          maxWidth: 354,
+          marginInline: 'auto',
           top: '50%',
           transform: 'translateY(-50%)',
           zIndex: 51,

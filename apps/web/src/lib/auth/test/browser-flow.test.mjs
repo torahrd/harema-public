@@ -27,7 +27,7 @@ function makeDeps(overrides = {}) {
     postSession: async (body) => {
       calls.push(`postSession:${body.idToken}:${body.refreshToken}`)
       bodies.push(body)
-      return { status: 200, next: '/map' }
+      return { status: 200, next: '/memo' }
     },
     revokeApple: async (token) => {
       calls.push(`revokeApple:${token}`)
@@ -57,7 +57,7 @@ describe('popup を閉じた・二重に開いた', () => {
 })
 
 describe('戻り先(クライアント側の念押し)', () => {
-  it('/ で始まる相対パスだけを使い、それ以外は /map', () => {
+  it('/ で始まる相対パスだけを使い、それ以外は /memo', () => {
     assert.equal(clientNextPath('/onboarding'), '/onboarding')
     assert.equal(clientNextPath('/places/abc?x=1'), '/places/abc?x=1')
     for (const bad of [undefined, null, 1, '', 'https://evil.example/', '//evil.example', '/\\evil.example', 'map']) {
@@ -71,7 +71,7 @@ describe('ログイン', () => {
     it(`正: ${provider} で入る → ID トークンと更新用の鍵を /auth/session へ 1 回 → SDK の状態を消す → 完了`, async () => {
       const { deps, calls } = makeDeps()
       const outcome = await runSsoLogin(provider, deps)
-      assert.deepEqual(outcome, { kind: 'done', next: '/map' })
+      assert.deepEqual(outcome, { kind: 'done', next: '/memo' })
       assert.deepEqual(calls, [`signIn:${provider}`, 'postSession:idt:rt', 'signOut'])
     })
   }
@@ -142,7 +142,7 @@ describe('ログイン', () => {
         throw new Error('signOut failed')
       },
     })
-    assert.deepEqual(await runSsoLogin('google', deps), { kind: 'done', next: '/map' })
+    assert.deepEqual(await runSsoLogin('google', deps), { kind: 'done', next: '/memo' })
   })
 })
 

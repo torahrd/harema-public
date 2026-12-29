@@ -49,11 +49,12 @@ describe('更新情報', () => {
     }
   })
 
-  it('説明は 1 文ずつで、句は印「/」の位置だけで切れる', () => {
+  it('説明は 1 つの項目に 2 文までで、句は印「/」の位置だけで切れる', () => {
     for (const item of NEWS) {
       assert.ok(item.texts.length > 0)
       for (const text of allJa(item)) {
-        assert.equal(text.split('。').length, 2, `「。」が末尾の 1 つだけでない: ${text}`)
+        const sentences = text.split('。').length - 1
+        assert.ok(sentences === 1 || sentences === 2, `1 つの項目に 3 文以上か、「。」が無い: ${text}`)
         assert.ok(text.endsWith('。'), text)
         const phrases = newsPhrases(text)
         phrases.forEach((p) => assert.ok(p.trim().length > 0, `空の句がある: ${text}`))
@@ -156,11 +157,11 @@ describe('更新情報の出す時刻(from)', async () => {
     const item = NEWS.find((n) => n.date === '2026.11.29')
     assert.equal(item?.from, '2026-11-28T15:00:00Z')
   })
-  it('規約・ポリシーの改定の件(notice を持つ最新の件)は、適用の日時(ポリシー 7 の 2026-12-21T15:00:00Z = 2026-12-22 0 時 JST)の 1 ミリ秒前は出ず、その瞬間から出る', () => {
+  it('規約・ポリシーの改定の件(notice を持つ最新の件)は、適用の日時(ポリシー 8 の 2026-12-28T15:00:00Z = 2026-12-29 0 時 JST)の 1 ミリ秒前は出ず、その瞬間から出る', () => {
     const latest = LEGAL_REVISIONS.privacy[LEGAL_REVISIONS.privacy.length - 1]
     const item = noticeNewsItem({ doc: 'privacy', version: latest.version })
     assert.ok(item, '最新の改定の件が無い')
-    assert.equal(latest.effectiveAt, '2026-12-21T15:00:00Z')
+    assert.equal(latest.effectiveAt, '2026-12-28T15:00:00Z')
     assert.equal(item.from, latest.effectiveAt)
     const at = Date.parse(latest.effectiveAt)
     assert.ok(!visibleNews(at - 1).includes(item))

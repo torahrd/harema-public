@@ -47,10 +47,10 @@ describe('一覧でシートが開いている間の地図の器', () => {
 })
 
 describe('一括の未ログインはログインへ送る', () => {
-  it('applyBulk は unauthenticated で router.replace(/login) を呼び、失敗の知らせを出さずに戻る', () => {
+  it('applyBulk は unauthenticated で leaveToLogin() を呼び、失敗の知らせを出さずに戻る', () => {
     const start = screen.indexOf('const applyBulk = useCallback')
     const body = screen.slice(start, screen.indexOf('[showToast, endSelecting, router]', start))
-    assert.match(body, /result\.reason === 'unauthenticated'\s*\)\s*\{\s*markSessionNotice\(\)\s*router\.replace\('\/login'\)\s*return/)
+    assert.match(body, /result\.reason === 'unauthenticated'\s*\)\s*\{\s*leaveToLogin\(\)\s*return/)
   })
 })
 
@@ -109,11 +109,11 @@ describe('T5 一括の「外す」「入れる」', () => {
 })
 
 describe('T5 一括の状態の変更・削除', () => {
-  it('状態と削除の handler は unauthenticated で router.replace(/login)', () => {
+  it('状態と削除の handler は unauthenticated で leaveToLogin()', () => {
     for (const name of ['changeStatus', 'deleteChecked']) {
       assert.match(
         callback(name),
-        /result\.reason === 'unauthenticated'\s*\)\s*\{\s*markSessionNotice\(\)\s*router\.replace\('\/login'\)\s*return/,
+        /result\.reason === 'unauthenticated'\s*\)\s*\{\s*leaveToLogin\(\)\s*return/,
       )
     }
   })
@@ -209,8 +209,8 @@ describe('lists-filter-carry 一覧の絞りの引き継ぎ', () => {
     assert.ok(body.includes('searchWithList(`?status=${next}`, activeListId)'))
     assert.ok(!body.includes("replaceState(null, '', `?status=${next}`)"))
   })
-  it('lists-filter-carry 一覧の戻るは解決済みの絞りを付ける', () => {
-    assert.ok(code.includes("href={pathWithList('/map', activeListId)}"))
+  it('lists-filter-carry 一覧の戻るは、解決済みの絞りを付けた最初の画面', () => {
+    assert.ok(code.includes("href={pathWithList(HOME_PATH, activeListId)}"))
     assert.ok(!code.includes('href="/map"'))
   })
   it('lists-filter-carry タブの札は countsForTabs の値', () => {

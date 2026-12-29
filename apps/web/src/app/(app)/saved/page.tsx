@@ -17,11 +17,11 @@ import { buildConsentNoticeContent } from '@/lib/auth/consent-notice-content'
 import { readListsWithMembers } from '@/lib/lists/list-read'
 import { PinSettingsProvider } from '@/lib/pin-settings/context'
 import { readPinSettings } from '@/lib/pin-settings/read'
+import { readPlaceImportState } from '@/lib/place-import/read-state'
 import { parsePickParam } from '@/lib/shared-lists/draft-flow'
 import { readSharedListsState } from '@/lib/shared-lists/share-deps'
-import { toListPosition } from '@/app/saved/list-map-layout'
 import { SavedListScreen } from '@/app/saved/saved-list-screen'
-import type { SavedListCounts, SavedListRow } from '@/app/saved/types'
+import { countByStatus, toSavedRows } from '@/app/saved/saved-rows'
 
 /**
  * 既定タブは 1 つ目の状態(spec §6.3)。状態値のリテラルを再宣言しないので、生成 enum
@@ -33,20 +33,6 @@ type SavedPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }
 
-/** 3 状態の件数を 1 度の走査で数える。追加クエリを撃たない(spec §4.2 に「件数」の行は無い)。 */
-function countByStatus(rows: readonly { status: SavedPlaceStatus }[]): SavedListCounts {
-  const tally = new Map<SavedPlaceStatus, number>()
-  for (const row of rows) {
-    tally.set(row.status, (tally.get(row.status) ?? 0) + 1)
-  }
-  const [first, second, third] = SAVED_PLACE_STATUSES
-  return {
-    [first]: tally.get(first) ?? 0,
-    [second]: tally.get(second) ?? 0,
-    [third]: tally.get(third) ?? 0,
-  }
-}
-
 // ログインの無い要求は 200 の中身の無い頁(`SessionEndedRedirect`)を返すので、検索に載せない(単位 web-session-notice)。
 export const metadata: Metadata = { robots: { index: false } }
 
@@ -54,9 +40,10 @@ export const metadata: Metadata = { robots: { index: false } }
  * 保存した店の一覧(⑤・Server Component)。map/page.tsx の鏡像でガードし(getVerifiedUser() で認証・
  * spec §11.1-4 / profiles 未作成 → /onboarding)、保存行を 1 クエリで取って client へ渡す。
  *
- * 本 WP は読み取りのみ。表示用の店名・住所は**サーバでは取らない** —— クライアント側で、
- * 画面に見えた行だけメモリキャッシュ経由で取る(spec §4.3・ユーザー裁定 2026-08-12)。
- * 座標は一覧の地図のピンのために select する(/map と同じ列の名前。自分の行だけ client へ渡す)。
+ * 本 WP は読み取りのみ。店名を自分で持つ行(`shop_name`)は、その名前と場所(`area`)を出す(harema#454)。無い行の
+ * 店名・住所は**サーバでは取らない** —— クライアント側で、画面に見えた行だけメモリキャッシュ経由で取る
+ * (spec §4.3・ユーザー裁定 2026-08-12)。Google の店と結べていない行(`places` が無い)は、この画面には出さない。
+ * 座標は一覧の地図のピンのために select する(/map と同じ列の名前。自分の行だけ client へ渡す)。`places` の座標が無い行は、本人の行の座標(店データ)で出す。
  * 地図画面は もういい を select しないので、もういいの座標の 30 日の取り直し(spec §4.3)は
  * ここで、もういいの行だけを応答の後に走らせる(行きたい・また行きたいは /map の担当)。
  */
@@ -83,7 +70,7 @@ export default async function SavedPage({ searchParams }: SavedPageProps) {
   // own-only RLS が境界を担保する(map/page.tsx と同じ前例)。
   const { data: rows, error } = await supabase
     .from('saved_places')
-    .select('id, status, created_at, places(google_place_id, latitude, longitude, cached_at)')
+    .select('id, status, created_at, shop_name, area, shop_latitude, shop_longitude, places(google_place_id, latitude, longitude, cached_at)')
     .order('created_at', { ascending: false })
   // 取得失敗を「保存 0 件の正常画面」に化けさせない。error boundary に拾わせる。
   if (error) {
@@ -106,6 +93,9 @@ export default async function SavedPage({ searchParams }: SavedPageProps) {
   // 偽・読みの失敗は入口を出さない(閉じる側)。
   const sharedLists = await readSharedListsState(supabase, listsOpen)
 
+  // 取り込みの入口は、保存が 1 件も無い人だけ(在る人には門を読まない)。失敗は閉じる側。
+  const importOpen = (rows ?? []).length === 0 && (await readPlaceImportState(supabase)).open
+
   // 選ぶ形の印(`?pick=create|add`。「リスト」の画面・詳細の「+ 保存した店から選ぶ」が付ける)。新しい入口の門(`searchOpen`)が偽の人には無いものとして扱う。
   const initialPick = sharedLists.open && sharedLists.searchOpen ? parsePickParam(params.pick) : null
 
@@ -116,26 +106,14 @@ export default async function SavedPage({ searchParams }: SavedPageProps) {
   // cookies() は上で読み終えている(Next.js の `after` の制約)。
   after(() => refreshStalePlaces(supabase, refreshTargets(rows ?? [], 'saved')))
 
-  const savedRows: SavedListRow[] = (rows ?? []).flatMap((row) => {
-    const place = row.places
-    if (!place) return []
-    return [
-      {
-        id: row.id,
-        status: row.status,
-        googlePlaceId: place.google_place_id,
-        position: toListPosition(row.status, place.latitude, place.longitude),
-        listIds: membership.get(row.id) ?? [],
-      },
-    ]
-  })
+  const savedRows = toSavedRows(rows ?? [], membership)
 
   return (
     <PinSettingsProvider value={pinSettings}>
       <SavedListScreen
         rows={savedRows}
-        // 件数は DB の行そのものから数える(join の防御で落ちた行があっても真値を出す)。
-        counts={countByStatus(rows ?? [])}
+        // 件数は、出している行から数える(`places` の無い行を数えると、札の数と並ぶ行の数が食い違う)。
+        counts={countByStatus(savedRows)}
         initialStatus={initialStatus}
         lists={lists}
         listsOpen={listsOpen}
@@ -143,6 +121,7 @@ export default async function SavedPage({ searchParams }: SavedPageProps) {
         userId={user.id}
         consentNotice={consentNotice}
         initialPick={initialPick}
+        importOpen={importOpen}
       />
     </PinSettingsProvider>
   )

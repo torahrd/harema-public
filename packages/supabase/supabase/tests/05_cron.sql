@@ -5,7 +5,7 @@
 -- 同意前のアカウントの掃除は Firebase 側の毎時の関数が行うため、DB の cron には無い
 -- (cleanup_pending_users の job と関数は login-replace の migration で撤去した)。
 begin;
-select plan(5);
+select plan(7);
 
 select is(
   (select count(*)::int from cron.job where jobname = 'cleanup_pending_users'),
@@ -28,6 +28,15 @@ select is(
 select is(
   (select schedule from cron.job where jobname = 'purge_stale_place_coordinates'),
   '17 * * * *', 'スケジュールは 17 * * * *(毎時。最長 29 日 + 1 時間で 30 日を越えない)'
+);
+
+select is(
+  (select count(*)::int from cron.job where jobname = 'cleanup_place_import_usage'),
+  1, 'cron.job に cleanup_place_import_usage が 1 行登録されている'
+);
+select is(
+  (select schedule from cron.job where jobname = 'cleanup_place_import_usage'),
+  '47 * * * *', 'スケジュールは 47 * * * *(毎時)'
 );
 
 select * from finish();

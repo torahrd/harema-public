@@ -55,6 +55,15 @@ describe('refreshTargets', () => {
       ['c'],
     )
   })
+  it('R map・saved は店データの座標が在っても対象のまま(今の画面と出回っているアプリのピンを保つ)', () => {
+    const rows = ROWS.map((r) => ({ ...r, shop_latitude: 35 }))
+    assert.deepEqual(refreshTargets(rows, 'map').map((p) => p.google_place_id), ['a', 'b'])
+    assert.deepEqual(refreshTargets(rows, 'saved').map((p) => p.google_place_id), ['c'])
+  })
+  it('R memo は全部の状態のうち、店データの座標の無い行だけ', () => {
+    const rows = [...ROWS, { ...row('want_to_go', 'own'), shop_latitude: 35.1 }, { ...row('visit_again', 'zero'), shop_latitude: 0 }, { ...row('no_thanks', 'none'), shop_latitude: null }]
+    assert.deepEqual(refreshTargets(rows, 'memo').map((p) => p.google_place_id), ['a', 'b', 'c', 'none'])
+  })
 })
 
 describe('runStaleRefresh', () => {

@@ -29,6 +29,7 @@ function env(): BulkCoreEnv {
 }
 
 function revalidateSavedPages(): void {
+  revalidatePath('/memo')
   revalidatePath('/map')
   revalidatePath('/saved')
 }

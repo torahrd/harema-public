@@ -119,10 +119,10 @@ describe('ソースの確かめ', () => {
     // 上の行の下端が領域の上端に接すると交差に数えられる(B4)。行の上端ちょうどへは動かさない。
     assert.match(src, /top: rowElement\.offsetTop \+ 1,/)
   })
-  it('一覧の select は /map と同じ座標の列だけを足す', () => {
+  it('一覧の select は、/map と同じ座標の列と、本人の行の店名・場所・座標だけ', () => {
     const src = read('../(app)/saved/page.tsx')
     const m = src.match(/\.from\('saved_places'\)\s*\.select\(\s*'([^']*)'/)
-    assert.equal(m?.[1], 'id, status, created_at, places(google_place_id, latitude, longitude, cached_at)')
+    assert.equal(m?.[1], 'id, status, created_at, shop_name, area, shop_latitude, shop_longitude, places(google_place_id, latitude, longitude, cached_at)')
     assert.equal(src.match(/\.eq\('user_id'/g)?.length ?? 0, 0)
     assert.ok((src.match(/refreshStalePlaces/g)?.length ?? 0) >= 1)
   })
@@ -139,7 +139,9 @@ describe('ソースの確かめ', () => {
     assert.equal(src.match(/<Map\s/g)?.length ?? 0, 1)
     assert.equal(src.match(/<Map\s[^>]*\bkey=/g)?.length ?? 0, 0)
     assert.equal(src.match(/mapId=\{clientEnv\.googleMapsMapId\}/g)?.length ?? 0, 1)
-    assert.equal(src.match(/colorScheme=\{ColorScheme\.FOLLOW_SYSTEM\}/g)?.length ?? 0, 1)
+    assert.equal(src.match(/colorScheme=\{mapColorScheme\}/g)?.length ?? 0, 1)
+    // 外観の選びはこの画面の中では替えられないので、居る間は変わらない。
+    assert.equal(src.match(/const mapColorScheme = useMapColorScheme\(\)/g)?.length ?? 0, 1)
     assert.equal(src.match(/renderingType/g)?.length ?? 0, 0)
   })
   it('一覧の地図は Places の取得口を使わない', () => {

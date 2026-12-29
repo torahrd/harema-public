@@ -4,6 +4,7 @@ import { NextIntlClientProvider, createTranslator } from 'next-intl'
 import { getLocale } from 'next-intl/server'
 import { legalPath, messages, type Locale } from '@harema/shared/i18n'
 import { getSessionState } from '@/lib/auth/session'
+import { HOME_PATH } from '@/lib/home-path'
 import { APP_VERSION } from '@/app/_public/content'
 import { BackToTop } from '@/app/_public/back-to-top'
 import { LangSwitch } from '@/app/_ui/lang-switch'
@@ -17,10 +18,10 @@ import { LoginSessionGate } from '@/app/login/login-session-gate'
  * Client の <LoginForm> に委ねる。メールのログインと旧コールバックの `?error=` は撤去した
  * (login-replace)。ボタンの動作とログイン失敗の表示は login-form.tsx(popup → `POST /auth/session`)。
  * hareMa と戻るは / へ(所有者 2026-11-04・login-back)。
- * ログイン済みの人が新しいタブで LP の「ログイン」から来たとき、もう一度ログインさせず /map へ送る。
+ * ログイン済みの人が新しいタブで LP の「ログイン」から来たとき、もう一度ログインさせず最初の画面(`HOME_PATH`)へ送る。
  * 判定は getSessionState()(getVerifiedUser() と同じ判定で、状態も返す・DB の失効まで見る)で行い、cookie の有無だけでは判定しない
- * (cookie だけで送ると、DB で失効した cookie が /map → /login → /map の輪を作る)。
- * 未ログイン・失効・確かめられないときは画面を出す。プロフィール未作成は /map のガードが /onboarding へ送る。
+ * (cookie だけで送ると、DB で失効した cookie が /memo → /login → /memo の輪を作る)。
+ * 未ログイン・失効・確かめられないときは画面を出す。プロフィール未作成は最初の画面のガードが /onboarding へ送る。
  * 状態(`absent`・`ended`・`unknown`)は、「ログアウトされました。」を出してよいかの真偽 1 つ(`eligible`)にだけ使う(認可には使わない)。
  * 出すのは cookie 無しか確定した無効の時だけで、確かめられない時(通信・時間切れ・DB の一時の失敗)は出さない。
  * 合図(ガードと操作が置く sessionStorage の 1 回の合図)があるかは Client の LoginSessionGate が読む(単位 web-session-notice)。
@@ -31,7 +32,7 @@ import { LoginSessionGate } from '@/app/login/login-session-gate'
  */
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ lang?: string | string[] }> }) {
   const { user, state } = await getSessionState()
-  if (user) redirect('/map')
+  if (user) redirect(HOME_PATH)
   const chosen = parseLoginLang((await searchParams).lang)
   const locale: Locale = chosen ?? ((await getLocale()) as Locale)
   const messagesForLocale = messages[locale]

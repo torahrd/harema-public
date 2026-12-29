@@ -30,7 +30,7 @@ export type SignOutResult = { ok: false; reason: 'failed' }
 /**
  * D1 ユーザー名変更。クライアント入力をサーバ側で usernameSchema(trim・不可視文字拒否・1〜15
  * コードポイント)で再検証し(spec §8)、本人の profiles 行だけを UPDATE する。UNIQUE なし = 重複許容。
- * 成功時は /map を revalidate し、ドロワーの「現在」が次の描画で新しい値になる。
+ * 成功時は /memo と /map を revalidate し、ドロワーの「現在」が次の描画で新しい値になる。
  */
 export async function updateUsername(
   input: { username: string },
@@ -54,6 +54,7 @@ export async function updateUsername(
     return { ok: false, reason: 'failed' }
   }
 
+  revalidatePath('/memo')
   revalidatePath('/map')
   return { ok: true }
 }

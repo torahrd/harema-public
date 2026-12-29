@@ -3,7 +3,6 @@
 import {
   AdvancedMarker,
   APILoadingStatus,
-  ColorScheme,
   Map,
   useApiLoadingStatus,
   useMap,
@@ -16,6 +15,7 @@ import {
 } from '@harema/shared/constants'
 import { clientEnv } from '@/env/client'
 import { MapsLoadFailCard } from '../map/maps-load-fail-card'
+import { useMapColorScheme } from '../map/use-color-scheme'
 import { useMapsAuthFailure } from '../map/use-maps-auth-failure'
 import { ListPin } from './list-pin'
 import {
@@ -44,12 +44,13 @@ type SavedListMapProps = {
 
 /**
  * 一覧の上の地図(Issue 37)。`<Map>` は 1 つで key を持たず、作り直しの props
- * (id・mapId・colorScheme)は定数 —— タブを替えても地図を作り直さない(Map loads を増やさない)。
+ * (id・mapId・colorScheme)は、この画面に居る間は変わらない —— タブを替えても地図を作り直さない(Map loads を増やさない)。
  * ピンは DB の座標だけで描き、Places は呼ばない。
  */
 export function SavedListMap({ rows, status, selectedId, onSelect, onClear }: SavedListMapProps) {
   const apiStatus = useApiLoadingStatus()
   const mapsAuthFailed = useMapsAuthFailure()
+  const mapColorScheme = useMapColorScheme()
 
   if (apiStatus === APILoadingStatus.FAILED || mapsAuthFailed) {
     // Maps JS 本体が読めない、または鍵が拒否された(gm_authFailure)。地図は 1 枚も描けないので下地を出さず、地図画面と同じカードを出す。
@@ -65,7 +66,7 @@ export function SavedListMap({ rows, status, selectedId, onSelect, onClear }: Sa
     <Map
       id={SAVED_MAP_INSTANCE_ID}
       mapId={clientEnv.googleMapsMapId}
-      colorScheme={ColorScheme.FOLLOW_SYSTEM}
+      colorScheme={mapColorScheme}
       defaultCenter={DEFAULT_MAP_CENTER}
       defaultZoom={DEFAULT_MAP_ZOOM}
       disableDefaultUI

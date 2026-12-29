@@ -1,7 +1,7 @@
 -- 構造検証:enum / テーブル・カラム型 / index / 関数 / トリガー / 非存在
 -- supabase test db が pgtap を注入し search_path=public,extensions を設定する。
 begin;
-select plan(80);
+select plan(101);
 
 -- ===== enum =====
 select has_type('public', 'saved_place_status', 'enum saved_place_status が存在する');
@@ -76,7 +76,7 @@ select col_default_is('public', 'saved_places', 'id', 'gen_random_uuid()', 'save
 select col_type_is('public', 'saved_places', 'user_id', 'text', 'saved_places.user_id text(Firebase の uid)');
 select col_not_null('public', 'saved_places', 'user_id', 'saved_places.user_id NOT NULL');
 select col_type_is('public', 'saved_places', 'place_id', 'uuid', 'saved_places.place_id uuid');
-select col_not_null('public', 'saved_places', 'place_id', 'saved_places.place_id NOT NULL');
+select col_is_null('public', 'saved_places', 'place_id', 'saved_places.place_id nullable(38 本目。Google と結べていない店)');
 select col_type_is('public', 'saved_places', 'status', 'public.saved_place_status', 'saved_places.status is enum');
 select col_not_null('public', 'saved_places', 'status', 'saved_places.status NOT NULL');
 select col_type_is('public', 'saved_places', 'memo', 'text', 'saved_places.memo text');
@@ -87,6 +87,21 @@ select col_type_is('public', 'saved_places', 'source_title', 'text', 'saved_plac
 select col_is_null('public', 'saved_places', 'source_title', 'saved_places.source_title nullable');
 select col_type_is('public', 'saved_places', 'created_at', 'timestamp with time zone', 'saved_places.created_at timestamptz');
 select col_type_is('public', 'saved_places', 'updated_at', 'timestamp with time zone', 'saved_places.updated_at timestamptz');
+-- 38 本目で足した 7 列(どれも null 可)
+select col_type_is('public', 'saved_places', 'shop_id', 'bigint', 'saved_places.shop_id bigint');
+select col_is_null('public', 'saved_places', 'shop_id', 'saved_places.shop_id nullable');
+select col_type_is('public', 'saved_places', 'shop_name', 'text', 'saved_places.shop_name text');
+select col_is_null('public', 'saved_places', 'shop_name', 'saved_places.shop_name nullable');
+select col_type_is('public', 'saved_places', 'genre', 'text', 'saved_places.genre text');
+select col_is_null('public', 'saved_places', 'genre', 'saved_places.genre nullable');
+select col_type_is('public', 'saved_places', 'area', 'text', 'saved_places.area text');
+select col_is_null('public', 'saved_places', 'area', 'saved_places.area nullable');
+select col_type_is('public', 'saved_places', 'shop_latitude', 'numeric(10,7)', 'saved_places.shop_latitude numeric(10,7)');
+select col_is_null('public', 'saved_places', 'shop_latitude', 'saved_places.shop_latitude nullable');
+select col_type_is('public', 'saved_places', 'shop_longitude', 'numeric(10,7)', 'saved_places.shop_longitude numeric(10,7)');
+select col_is_null('public', 'saved_places', 'shop_longitude', 'saved_places.shop_longitude nullable');
+select col_type_is('public', 'saved_places', 'google_checked_at', 'timestamp with time zone', 'saved_places.google_checked_at timestamp with time zone');
+select col_is_null('public', 'saved_places', 'google_checked_at', 'saved_places.google_checked_at nullable');
 
 -- ===== username に UNIQUE 制約が無い =====
 select is(
@@ -97,31 +112,50 @@ select is(
   0, 'profiles に UNIQUE 制約が無い(username は重複可)'
 );
 
--- ===== saved_places に状態遷移 CHECK が無い(長さ CHECK のみ)=====
+-- ===== saved_places に状態遷移 CHECK が無い(長さ・範囲・組の CHECK のみ)=====
 select is(
   (select count(*)::int
      from pg_constraint c
      join pg_class t on t.oid = c.conrelid
     where t.relname = 'saved_places' and c.contype = 'c'),
-  3, 'saved_places の CHECK は 3 本(memo/source_text/source_title の長さのみ)'
+  11, 'saved_places の CHECK は 11 本(memo/source_text/source_title の長さと、38 本目の shop_id/shop_name/genre/area/shop_latitude/shop_longitude の範囲・place_id か名前が在る・座標の組)'
+);
+select is(
+  (select count(*)::int
+     from pg_constraint c
+     join pg_class t on t.oid = c.conrelid
+    where t.relname = 'saved_places' and c.contype = 'c' and pg_get_constraintdef(c.oid) ~ '\mstatus\M'),
+  0, 'saved_places の CHECK に status を見る物は無い(状態遷移は DB で課さない)'
 );
 
--- ===== index(5 本)=====
+-- ===== index(5 本と、38 本目の部分の一意)=====
 select has_index('public', 'places', 'idx_places_lat_lng', 'idx_places_lat_lng が存在する');
 select has_index('public', 'places', 'idx_places_cached_at', 'idx_places_cached_at が存在する');
 select has_index('public', 'saved_places', 'idx_saved_places_user_status', 'idx_saved_places_user_status が存在する');
 select has_index('public', 'saved_places', 'idx_saved_places_user', 'idx_saved_places_user が存在する');
 select has_index('public', 'saved_places', 'idx_saved_places_place', 'idx_saved_places_place が存在する');
+select index_is_unique('public', 'saved_places', 'saved_places_user_shop_key', 'saved_places_user_shop_key(利用者 × 店データの番号)は一意');
 
 -- ===== 関数 =====
 select has_function('public', 'set_updated_at', '{}'::name[], 'set_updated_at が存在する');
 select hasnt_function('public', 'cleanup_pending_users', '{}'::name[], 'cleanup_pending_users は撤去済み(同意前の掃除は Firebase 側の関数が行う)');
 select has_function('public', 'upsert_place', ARRAY['text','numeric','numeric']::name[], 'upsert_place が存在する');
 
--- ===== トリガー(3 本)=====
+-- ===== トリガー(updated_at の 3 本と、38 本目の門・数の上限)=====
 select has_trigger('public', 'profiles', 'trg_profiles_updated_at', 'trg_profiles_updated_at が存在する');
 select has_trigger('public', 'places', 'trg_places_updated_at', 'trg_places_updated_at が存在する');
 select has_trigger('public', 'saved_places', 'trg_saved_places_updated_at', 'trg_saved_places_updated_at が存在する');
+select has_trigger('public', 'saved_places', 'trg_saved_places_shop_gate', 'trg_saved_places_shop_gate が存在する');
+select has_trigger('public', 'saved_places', 'trg_saved_places_shop_limit_insert', 'trg_saved_places_shop_limit_insert が存在する');
+select has_trigger('public', 'saved_places', 'trg_saved_places_shop_limit_update', 'trg_saved_places_shop_limit_update が存在する');
+select is(
+  (select pg_get_triggerdef(oid) from pg_trigger where tgrelid = 'public.saved_places'::regclass and tgname = 'trg_saved_places_shop_limit_insert'),
+  'CREATE TRIGGER trg_saved_places_shop_limit_insert BEFORE INSERT ON public.saved_places FOR EACH ROW WHEN ((new.place_id IS NULL)) EXECUTE FUNCTION private.enforce_saved_shop_limit()',
+  '数の上限(insert)は place_id の無い行だけで動く');
+select is(
+  (select pg_get_triggerdef(oid) from pg_trigger where tgrelid = 'public.saved_places'::regclass and tgname = 'trg_saved_places_shop_limit_update'),
+  'CREATE TRIGGER trg_saved_places_shop_limit_update BEFORE UPDATE ON public.saved_places FOR EACH ROW WHEN (((new.place_id IS NULL) AND (old.place_id IS NOT NULL))) EXECUTE FUNCTION private.enforce_saved_shop_limit()',
+  '数の上限(update)は place_id を null にする時だけ動く');
 
 -- ===== 非存在アサーション =====
 select hasnt_trigger('auth', 'users', 'on_auth_user_created', 'on_auth_user_created トリガーは存在しない');

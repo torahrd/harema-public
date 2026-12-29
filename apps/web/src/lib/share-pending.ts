@@ -5,9 +5,9 @@ import {
   type ShareHandoff,
 } from '@harema/shared/validations/share-handoff'
 
-// 共有の受け口(/share)から地図(/map)へ渡す中身(sessionStorage・同じタブの中だけ)。
+// 共有の受け口(/share)から共有の地図(/map?share=1)へ渡す中身(sessionStorage・同じタブの中だけ)。
 // lp-notice.ts と同じ作り: 置く → 読んだら必ず消す → 期限(iOS と同じ 10 分・1 分先まで)。
-// ログイン・登録の道はどれも同じタブの中で最後は /map に着くので、置いておけば続きから始まる。
+// ログイン・登録の道はどれも同じタブの中で最後は最初の画面(/memo)に着き、そこが `hasPendingShare` を見て共有の地図へ送るので、置いておけば続きから始まる。
 // 相対 import・package import だけ(`@/`・`server-only` を持たない)。
 export const SHARE_PENDING_KEY = 'harema:share-pending'
 
@@ -54,6 +54,19 @@ export function takePendingShare(
   } catch {
     return null
   }
+  return parsePendingShare(raw, now)
+}
+
+/** 共有の続きが在るか。読むだけで消さない(受け取るのは共有の地図の `takePendingShare`)。在ると言う条件は `takePendingShare` と同じ。 */
+export function hasPendingShare(getStorage: GetStorage = defaultStorage, now: number = Date.now()): boolean {
+  try {
+    return parsePendingShare(getStorage().getItem(SHARE_PENDING_KEY), now) !== null
+  } catch {
+    return false
+  }
+}
+
+function parsePendingShare(raw: string | null, now: number): { query: string; sourceText: string | null } | null {
   if (raw === null) return null
   let json: unknown
   try {

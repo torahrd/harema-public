@@ -16,7 +16,7 @@ export type NewsItem = {
   targets: readonly NewsTarget[]
   /** 太字の 1 行(機能の名前) */
   title: string
-  /** 説明の文(1 文ずつ)。2 文以上は箇条書きで出る(所有者 2026-11-12「複数内容なら箇条書きにすべき」)。同じ日・同じ対象の組の変更は 1 件にまとめる(所有者 2026-11-12)。ただし iPhone は、版の件(「バージョン …」)とアプリの更新が不要な件を分ける(所有者 2026-12-15 20:58)。「/」は折ってよい位置の印(画面には出ない)。行を折るための「、」は入れない(所有者 2026-11-12「句読点がおかしい」) */
+  /** 説明の文(1 つの項目に 1 文。続けて読む補いの文があれば 2 文まで)。2 文以上は箇条書きで出る(所有者 2026-11-12「複数内容なら箇条書きにすべき」)。同じ日・同じ対象の組の変更は 1 件にまとめる(所有者 2026-11-12)。ただし iPhone は、版の件(「バージョン …」)とアプリの更新が不要な件を分ける(所有者 2026-12-15 20:58)。「/」は折ってよい位置の印(画面には出ない)。行を折るための「、」は入れない(所有者 2026-11-12「句読点がおかしい」) */
   texts: readonly string[]
   /** 英語の更新情報(/en と /en/news)。題と文の数は日本語と同じ。日本語と同じ事実だけを書き、新機能と不具合の修正を書き分ける。英語の文には「/」の印を入れない(英語は語の間で折れる)。 */
   en: { title: string; texts: readonly string[] }
@@ -44,6 +44,95 @@ export type NewsItem = {
 
 /** 新しい順。 */
 export const NEWS: readonly NewsItem[] = [
+  // メモ型のアプリ(harema#454)と、表示の設定の直し(harema#438・#447)の Web と Android の件。同じ日と同じ札の件は 1 件にまとめる(所有者 2026-11-12)。
+  { date: '2026.12.29', targets: ['Web', 'Android'], title: '画面構成の変更と機能の改善', texts: [
+    'アプリを開くと、/保存した店の一覧が/最初に表示されます。',
+    '店の名前を/入力すると/候補が表示され、/選ぶと保存できます。',
+    '候補に無い店も、/入力した名前のまま/保存できます。',
+    '一覧は、/新しい順・/古い順・/近い順・/場所ごと・/ジャンルごとに/並べ替えられます。/ジャンルを選んで/絞り込むことも/できます。',
+    '店の名前・/ジャンル・/場所・/メモは、/店の画面で/その文字を押すと/編集できます。',
+    '地図では、/歩いて 15 分以内の/店だけを/表示できます。',
+    '店の画面の/「シェア」から、/店の名前と/ Google マップの/リンクを/送れます。',
+    'これまでに/保存した店にも、/公開されている/店のデータから、/名前・ジャンル・場所を/順に付けます。/見つからない店は、/これまでどおり/ Google の店名を/表示します。',
+    'パソコンなどの/広い画面では、/一覧・店の画面・地図が/横に並びます。',
+    '「設定」で、/外観を/「端末と同じ」/「明るい」/「暗い」から/選べます。',
+    '「表示の設定」の/「既定の色に戻す」で、/「行きたい」と/「また行きたい」のうち、/選んでいる方の/ピンの色だけが/戻るようにしました。',
+    'パソコンなどの/広い画面で、/「表示の設定」と/「ユーザー名変更」の画面が/横に広がりすぎないように/しました。',
+    '暗い外観のとき、/「表示の設定」などの/切り替えで、/選んでいる項目を/見分けやすくしました。',
+  ],
+    en: { title: 'New layout and improvements', texts: [
+      'The app now opens to the list of places you saved.',
+      'Type a place name to see suggestions, then choose one to save it.',
+      'You can also save a place that isn’t in the suggestions, using the name you typed.',
+      'Sort the list by newest, oldest, distance, area, or genre. You can also filter by genre.',
+      'On a place’s screen, tap its name, genre, area, or notes to edit them.',
+      'On the map, you can show only places within a 15-minute walk.',
+      'From “Share” on a place’s screen, you can send the place’s name and its Google Maps link.',
+      'Places you saved earlier also get a name, genre, and area, added gradually from published place data. If a place isn’t found, its name from Google is shown as before.',
+      'On wide screens such as computers, the list, the place, and the map appear side by side.',
+      'In “Settings”, choose the appearance: “Same as device”, “Light”, or “Dark”.',
+      '“Reset to default colors” in “Display settings” now resets only the pin color you have selected, “Want to go” or “Would go back”.',
+      'On wide screens such as computers, the “Display settings” and “Change username” screens no longer stretch too wide.',
+      'In dark appearance, the selected option is now easier to see in switches such as those in “Display settings”.',
+    ] } },
+  // iPhone 3.0.0 の件(harema#454・#451)。文は、App Store の「このバージョンの最新情報」(3.0.0)と同じ。配信までは「審査中」の 1 件(runbook R7「更新情報」)。配信されたら「公開」の件に書き換える。
+  { date: '2026.12.29', targets: ['iPhone'], title: 'バージョン 3.0.0 を審査中', texts: [
+    '画面を/新しくしました。',
+    'アプリを開くと、/保存した店の一覧が/最初に表示されます。',
+    '店の名前を/入力すると/候補が表示され、/選ぶと保存できます。',
+    '候補に無い店も、/入力した名前のまま/保存できます。',
+    '一覧は、/新しい順・/古い順・/近い順・/場所ごと・/ジャンルごとに/並べ替えられます。/ジャンルを選んで/絞り込むことも/できます。',
+    '店の名前・/ジャンル・/場所・/メモは、/店の画面で/その文字を押すと/編集できます。',
+    '地図では、/歩いて 15 分以内の/店だけを/表示できます。',
+    '店の画面の/「シェア」から、/店の名前と/ Google マップの/リンクを/送れます。',
+    'これまでに/保存した店にも、/公開されている/店のデータから、/名前・ジャンル・場所を/順に付けます。/見つからない店は、/これまでどおり/ Google の店名を/表示します。',
+    '法令が求める場合に、/年齢の区分を確認し、/13 歳未満の方の利用を/止めるようにしました。',
+    '「設定」で、/外観を/「端末と同じ」/「明るい」/「暗い」から/選べます。',
+    '「表示の設定」の/「既定の色に戻す」で、/「行きたい」と/「また行きたい」のうち、/選んでいる方の/ピンの色だけが/戻るようにしました。',
+    '暗い外観のとき、/「表示の設定」などの/切り替えで、/選んでいる項目を/見分けやすくしました。',
+  ],
+    en: { title: 'Version 3.0.0 in review', texts: [
+      'The app has a new design.',
+      'The app now opens to the list of places you saved.',
+      'Type a place name to see suggestions, then choose one to save it.',
+      'You can also save a place that isn’t in the suggestions, using the name you typed.',
+      'Sort the list by newest, oldest, distance, area, or genre. You can also filter by genre.',
+      'On a place’s screen, tap its name, genre, area, or notes to edit them.',
+      'On the map, you can show only places within a 15-minute walk.',
+      'From “Share” on a place’s screen, you can send the place’s name and its Google Maps link.',
+      'Places you saved earlier also get a name, genre, and area, added gradually from published place data. If a place isn’t found, its name from Google is shown as before.',
+      'Where required by law, the app now checks your age range and stops people under 13 from using it.',
+      'In “Settings”, choose the appearance: “Same as device”, “Light”, or “Dark”.',
+      '“Reset to default colors” in “Display settings” now resets only the pin color you have selected, “Want to go” or “Would go back”.',
+      'In dark appearance, the selected option is now easier to see in switches such as those in “Display settings”.',
+    ] } },
+  // 規約 4・ポリシー 8 の改定の件(harema#451)。改定のお知らせの枠は notice の行で引く(日付で引かない)。
+  // 文は所有者が承認した(2026-12-28・harema#451 のコメント 8138425865)。日付と from は公開の予定の日で、LEGAL_REVISIONS・migration 41 本目・docs の最終改定日と同じ適用の日時(2026-12-29 00:00 JST)。公開が日をまたぐ時は、41 本目を当てる前に一緒に直す。
+  // 題と文に適用の日を書かない(お知らせの枠は日付を出さないため)。after は持たない(適用の後の文を最初から出す。事前の掲示をしない改定)。
+  // 4 文目(保存した店の名前など)は harema#454 の分で、所有者が 2026-12-29 09:45 JST に承認した(harema#454 のコメント 8169531652)。6・7 文目は、5 文目(同意の時から適用)の例外。ポリシーの冒頭のお知らせの「ただし」「また」の文と同じ事実。押した回数の件は harema#452。
+  { date: '2026.12.29', targets: ['Web', 'Android', 'iPhone'], title: 'プライバシーポリシーなどの改定', texts: [
+    '利用規約と/プライバシーポリシーを/改定しました。',
+    '利用者の年齢の確認を求める/法令に対応するため、/その対象となる場合に/ iPhone のアプリで/年齢の区分を確認し、/13 歳未満の方の/アプリの利用を/止めることについて/定めました。',
+    '公開ページの/ボタンやリンクを/押した回数を/数えることについても/定めました。',
+    '保存した/店の名前などの記録、/店の検索に/入力した文字列の/取り扱い、/現在地の使い方についても/定めました。',
+    '改定後の内容は、/ご同意いただいた時から/適用します。',
+    'ログインしていない方の/年齢の区分は、/法令が求める場合に、/ご同意の前でも/確認します。',
+    'ログインしていない方が、/ログインの画面へ進む/ボタンやリンクを/押した回数は、/改定した日から/数えます。',
+    '改定の内容は、/利用規約とプライバシーポリシーの/各ページの冒頭に/掲載しています。',
+  ],
+    en: { title: 'Privacy Policy and Terms update', texts: [
+      'The Terms of Use and the Privacy Policy were revised.',
+      'To comply with laws that require confirmation of users’ ages, we set out that, where required by law, the iPhone app checks the user’s age range and stops people under 13 from using the app.',
+      'We also set out that we count how many times buttons and links on public pages are pressed.',
+      'We also set out how we keep records such as the names of the places you save, how we handle the text you type to search for places, and how we use your current location.',
+      'The revised terms apply from the time you consent.',
+      'For users who are not logged in, the age range is checked where required by law, even before they consent.',
+      'For users who are not logged in, we count presses of buttons and links that lead to the login screen from the date of the revision.',
+      'The details of the revisions are posted at the top of the Terms of Use and Privacy Policy pages.',
+    ] },
+    notice: [{ doc: 'terms', version: 4 }, { doc: 'privacy', version: 8 }],
+    // 適用の日時より前は出さない(DB の行・LEGAL_REVISIONS の最新の行と同じ瞬間)。
+    from: '2026-12-28T15:00:00Z' },
   // ピンの色とリストの色分け(harema#438)の Web と Android の件。iPhone の件(バージョン 2.4.0 を公開)は下の 1 件。
   // 機能の門(ピンの色の設定・リストの色)は、プライバシーポリシー 7 の適用の日時(2026-12-22 00:00 JST)と同じ瞬間に開く(35 本目を当てた瞬間。docs/specification.md)。from は適用の日時と同じ瞬間にする。公開が 0 時の後なので、件は web の公開の時から出て、門は 35 本目を当てた時に開く。web の公開の直後に 35 本目を当て、件が先に出る間を短くする。
   // 文は所有者 2026-12-21 22:03 JST 決定カード「この文で出す(推す)」(harema#438 のコメント 7912897873)と、Gemini の直しを入れた 22:21 JST 決定カード「直した文で出す(推す)」。App Store の 2.4.0 の最新情報も同じ 4 行。
@@ -78,18 +167,19 @@ export const NEWS: readonly NewsItem[] = [
     ] } },
   // プライバシーポリシー 7 の改定の件(harema#438)。規約は改定しないので、notice はポリシー 7 だけ。改定のお知らせの枠は notice の行で引く(日付で引かない)。
   // 題と文に適用の日を書かない(お知らせの枠は日付を出さないため)。after は持たない(適用の後の文を最初から出す。事前の掲示をしない改定)。
+  // 4 文目は、ポリシーの頁の冒頭のお知らせを次の改定(ポリシー 8)で外したので、その改定の web の公開から「本文に反映しています」の形に畳んだ(2026.12.18 の件と同じ形)。
   // date と from は、LEGAL_REVISIONS・migration 35 本目・docs の最終改定日と同じ適用の日時(2026-12-22 00:00 JST)。お知らせの枠は DB が notice_due を返した時(35 本目を当てた後)だけ出る。
   { date: '2026.12.22', targets: ['Web', 'Android', 'iPhone'], title: 'プライバシーポリシーの改定', texts: [
     'プライバシーポリシーを/改定しました。',
     'ピンの色と/リストの色を/選べるようにするため、/地図の表示の設定と/リストの色の記録について/定めました。',
     '改定後の内容は、/ご同意いただいた時から/適用します。',
-    '改定の内容は、/プライバシーポリシーの/ページの冒頭に/掲載しています。',
+    '改定後の内容は/プライバシーポリシーの/本文に反映しています。',
   ],
     en: { title: 'Privacy Policy update', texts: [
       'The Privacy Policy was revised.',
       'So that you can choose pin colors and list colors, we set out how your map display settings and list colors are recorded.',
       'The revised policy applies from the time you consent.',
-      'The details of the revision are posted at the top of the Privacy Policy page.',
+      'The revised content is reflected in the body of the Privacy Policy.',
     ] },
     notice: [{ doc: 'privacy', version: 7 }],
     // 適用の日時より前は出さない(DB の行・LEGAL_REVISIONS の最新の行と同じ瞬間)。

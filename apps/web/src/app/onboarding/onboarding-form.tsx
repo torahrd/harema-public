@@ -12,7 +12,9 @@ import {
 import { abortOnboarding, completeOnboarding } from './actions'
 import { asLines } from '@/i18n/lines'
 import { ActionError } from '../_auth-ui/action-error'
-import { holdSessionNotice, markSessionNotice, releaseSessionNotice } from '@/lib/session-notice'
+import { HOME_PATH } from '@/lib/home-path'
+import { leaveToLogin } from '@/lib/session-ended'
+import { holdSessionNotice, releaseSessionNotice } from '@/lib/session-notice'
 
 /**
  * M1(ユーザー名の入力・登録・中止)の 1 段。同意はログイン画面の 2 つのチェック(harema#7 2026-11-02)。
@@ -93,12 +95,11 @@ export function OnboardingForm() {
     try {
       const result = await completeOnboarding({ username })
       if (result.ok) {
-        router.replace('/map')
+        router.replace(HOME_PATH)
         return
       }
       if (result.reason === 'unauthenticated') {
-        markSessionNotice()
-        router.replace('/login')
+        leaveToLogin()
         return
       }
       setActionError(common('actionError'))
@@ -126,13 +127,12 @@ export function OnboardingForm() {
       }
       releaseSessionNotice()
       if (result.reason === 'unauthenticated') {
-        markSessionNotice()
-        router.replace('/login')
+        leaveToLogin()
         return
       }
       if (result.reason === 'onboarded') {
-        // 登録が済んでいた(別のタブで先に完了していた)。何も消されていないので /map へ
-        router.replace('/map')
+        // 登録が済んでいた(別のタブで先に完了していた)。何も消されていないので最初の画面へ
+        router.replace(HOME_PATH)
         return
       }
       setAbortFailed(true)

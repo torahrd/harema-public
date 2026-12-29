@@ -72,6 +72,29 @@ export function MapToast({
         ? lists('toastRemoved')
         : sheet(variant === 'save-created' ? 'toastCreated' : 'toastUpdated')
 
+  return error ? (
+    <ToastFrame tone="error" body={error.body} tail={error.tail} visible={visible} onDismiss={onDismiss} />
+  ) : (
+    <ToastFrame tone="done" body={successMessage ?? ''} visible={visible} onDismiss={onDismiss} />
+  )
+}
+
+/** 知らせの器(成功 = 素のチェック・失敗 = 円で受けた記号)。文は呼ぶ側が辞書から渡す。 */
+function ToastFrame({
+  tone,
+  body,
+  tail = '',
+  visible,
+  onDismiss,
+}: {
+  tone: 'done' | 'error'
+  body: string
+  /** 失敗の次の一手(薄い字)。 */
+  tail?: string
+  visible: boolean
+  onDismiss: () => void
+}) {
+  const error = tone === 'error'
   return (
     <div
       // 成功は割り込みではないので status。失敗は直前の操作の結果なので alert のまま。
@@ -125,16 +148,16 @@ export function MapToast({
       >
         {error ? (
           <>
-            <JpText text={error.body} />
-            {error.tail !== '' && (
+            <JpText text={body} />
+            {tail !== '' && (
               <>
                 {' '}
-                <span style={{ color: 'var(--fg-whisper)' }}><JpText text={error.tail} /></span>
+                <span style={{ color: 'var(--fg-whisper)' }}><JpText text={tail} /></span>
               </>
             )}
           </>
         ) : (
-          successMessage
+          body
         )}
       </p>
     </div>

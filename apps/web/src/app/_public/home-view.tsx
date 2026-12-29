@@ -78,18 +78,19 @@ export function HomeView({ locale, now }: { locale: PublicLocale; now: number })
   const mailLink = (label: string) => <a className="x-ul" href={CONTACT_MAILTO}>{label}</a>
   const act = (
     <div className="act">
-      <Link className="cta" href="/login" prefetch={false}>{h.cta}</Link>
+      <Link className="cta" href="/login" prefetch={false} data-ga-event="click_start_bottom">{h.cta}</Link>
       <p className="act-note"><Rich text={h.actNote} /></p>
       <p className="act-note">{h.actFree}</p>
     </div>
   )
   return (
+<>
 <div className="lp bw qf">
 <header className="lp-head lp-in">
 <span className="wordmark">hareMa</span>
 <nav className="lp-nav" aria-label={c.nav.pageLabel}>
 <a href="#about">{c.nav.about}</a>
-<Link href="/login" prefetch={false}>{c.nav.login}</Link>
+<Link href="/login" prefetch={false} data-ga-event="click_login_header">{c.nav.login}</Link>
 </nav>
 </header>
 {locale === 'ja' && <LpNotice />}
@@ -101,7 +102,7 @@ export function HomeView({ locale, now }: { locale: PublicLocale; now: number })
 <h1 className="h1 hd" id="w-h1"><Rich text={h.h1} /></h1>
 <p className="lead hd">{h.lead.map((line) => <span className="lb" key={line}><Rich text={line} /></span>)}</p>
 <div className="act">
-<Link className="cta" href="/login" prefetch={false}>{h.cta}</Link>
+<Link className="cta" href="/login" prefetch={false} data-ga-event="click_start_top">{h.cta}</Link>
 <p className="act-note"><Rich text={h.actNote} /></p>
 <p className="act-note">{h.actFree}</p>
 <AppStoreBadge className="app-badge app-badge-s1" alt={h.appStoreAlt} locale={locale} />
@@ -168,7 +169,8 @@ export function HomeView({ locale, now }: { locale: PublicLocale; now: number })
 <span className="lp-copy">© hareMa</span>
 <p className="lp-credit"><Rich text={h.credit} /></p>
 </footer>
-<SiteAnalytics />
 </div>
+<SiteAnalytics />
+</>
   )
 }

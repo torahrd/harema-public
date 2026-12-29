@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next'
+import { HOME_PATH } from '../lib/home-path'
 import { SHARE_TARGET_ACTION, SHARE_TARGET_PARAMS } from '../lib/share-target'
 import { THEME_COLOR } from './theme-color'
 
@@ -10,7 +11,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'hareMa',
     short_name: 'hareMa',
     id: '/',
-    start_url: '/map',
+    start_url: HOME_PATH,
     scope: '/',
     // 今の iPhone の振る舞い(minimal-ui)を保ち、display_override を読む Chrome だけ standalone にする。
     display: 'minimal-ui',

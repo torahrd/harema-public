@@ -18,7 +18,7 @@ describe('検索エンジン向けの公開の道', () => {
     assert.equal(lpOnlyRedirected('/login'), true)
   })
   it('サイトマップに載せる道は、LP を先に出す間も送られない公開ページだけ', () => {
-    assert.deepEqual([...PUBLIC_INDEXABLE_PATHS], ['/', '/terms', '/privacy', '/news', '/en', '/en/terms', '/en/privacy', '/en/news'])
+    assert.deepEqual([...PUBLIC_INDEXABLE_PATHS], ['/', '/terms', '/privacy', '/news', '/licenses', '/en', '/en/terms', '/en/privacy', '/en/news', '/en/licenses'])
     for (const p of PUBLIC_INDEXABLE_PATHS) assert.equal(lpOnlyRedirected(p), false, p)
   })
   it('計測の道は索引の道をすべて含む', () => {
@@ -26,11 +26,11 @@ describe('検索エンジン向けの公開の道', () => {
   })
 })
 
-const JA_EN = [['/', '/en'], ['/news', '/en/news'], ['/terms', '/en/terms'], ['/privacy', '/en/privacy']]
+const JA_EN = [['/', '/en'], ['/news', '/en/news'], ['/terms', '/en/terms'], ['/privacy', '/en/privacy'], ['/licenses', '/en/licenses']]
 const readApp = (rel) => readFileSync(new URL(`../../app/${rel}`, import.meta.url), 'utf8')
 
 describe('公開ページの言語の対(切り替えのリンクと hreflang)', () => {
-  it('相手の言語の URL は 4 組を両向きに返す', () => {
+  it('相手の言語の URL は 5 組を両向きに返す', () => {
     for (const [ja, en] of JA_EN) {
       assert.equal(otherLanguagePath(ja), en)
       assert.equal(otherLanguagePath(en), ja)
@@ -39,7 +39,7 @@ describe('公開ページの言語の対(切り替えのリンクと hreflang)',
   it('対に無い道は null(外のサイトへ飛ばす道を作らない)', () => {
     for (const p of ['/about', '/coming-soon', '/share', '/login', '//evil.example', '/en/../x', 'https://evil.example', '/en/about', '/en/', '', '/terms/', '/EN']) assert.equal(otherLanguagePath(p), null, p)
   })
-  it('8 道のそれぞれで canonical は自分の道・languages は ja・en・x-default(日本語の道)', () => {
+  it('10 道のそれぞれで canonical は自分の道・languages は ja・en・x-default(日本語の道)', () => {
     for (const [ja, en] of JA_EN) {
       for (const path of [ja, en]) {
         assert.deepEqual(publicAlternates(path), { canonical: path, languages: { ja, en, 'x-default': ja } }, path)
@@ -49,8 +49,8 @@ describe('公開ページの言語の対(切り替えのリンクと hreflang)',
   it('対に無い道の alternates は投げる(頁の書き間違いで build が止まる)', () => {
     for (const p of ['/about', '/login', '/en/about']) assert.throws(() => publicAlternates(p), p)
   })
-  it('公開 8 頁の page.tsx は自分の道を publicAlternates に渡し、canonical・languages を直書きしない', () => {
-    const pages = [['(site)/page.tsx', '/'], ['(site)/news/page.tsx', '/news'], ['(site)/terms/page.tsx', '/terms'], ['(site)/privacy/page.tsx', '/privacy'], ['en/page.tsx', '/en'], ['en/news/page.tsx', '/en/news'], ['en/terms/page.tsx', '/en/terms'], ['en/privacy/page.tsx', '/en/privacy']]
+  it('公開 10 頁の page.tsx は自分の道を publicAlternates に渡し、canonical・languages を直書きしない', () => {
+    const pages = [['(site)/page.tsx', '/'], ['(site)/news/page.tsx', '/news'], ['(site)/terms/page.tsx', '/terms'], ['(site)/privacy/page.tsx', '/privacy'], ['(site)/licenses/page.tsx', '/licenses'], ['en/page.tsx', '/en'], ['en/news/page.tsx', '/en/news'], ['en/terms/page.tsx', '/en/terms'], ['en/privacy/page.tsx', '/en/privacy'], ['en/licenses/page.tsx', '/en/licenses']]
     for (const [page, path] of pages) {
       const src = readApp(page)
       assert.ok(src.includes(`publicAlternates('${path}')`), `${page} が publicAlternates('${path}') を呼んでいない`)

@@ -220,10 +220,17 @@ export type Database = {
       }
       saved_places: {
         Row: {
+          area: string | null
           created_at: string
+          genre: string | null
+          google_checked_at: string | null
           id: string
           memo: string | null
-          place_id: string
+          place_id: string | null
+          shop_id: number | null
+          shop_latitude: number | null
+          shop_longitude: number | null
+          shop_name: string | null
           source_text: string | null
           source_title: string | null
           status: Database["public"]["Enums"]["saved_place_status"]
@@ -231,10 +238,17 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          area?: string | null
           created_at?: string
+          genre?: string | null
+          google_checked_at?: string | null
           id?: string
           memo?: string | null
-          place_id: string
+          place_id?: string | null
+          shop_id?: number | null
+          shop_latitude?: number | null
+          shop_longitude?: number | null
+          shop_name?: string | null
           source_text?: string | null
           source_title?: string | null
           status: Database["public"]["Enums"]["saved_place_status"]
@@ -242,10 +256,17 @@ export type Database = {
           user_id: string
         }
         Update: {
+          area?: string | null
           created_at?: string
+          genre?: string | null
+          google_checked_at?: string | null
           id?: string
           memo?: string | null
-          place_id?: string
+          place_id?: string | null
+          shop_id?: number | null
+          shop_latitude?: number | null
+          shop_longitude?: number | null
+          shop_name?: string | null
           source_text?: string | null
           source_title?: string | null
           status?: Database["public"]["Enums"]["saved_place_status"]
@@ -437,10 +458,29 @@ export type Database = {
           cached_title: string
         }[]
       }
+      claim_place_import: {
+        Args: { p_count: number }
+        Returns: {
+          granted: number
+          reason: string | null
+          resets_at: string
+        }[]
+      }
       claim_place_refresh_batch: {
         Args: { p_limit: number }
         Returns: {
           google_place_id: string
+        }[]
+      }
+      claim_shop_name_checks: {
+        Args: never
+        Returns: {
+          google_place_id: string
+          latitude: number
+          longitude: number
+          saved_place_id: string
+          shop_id: number
+          shop_name: string
         }[]
       }
       cleanup_ogp_fetch_attempts: { Args: never; Returns: undefined }
@@ -472,7 +512,21 @@ export type Database = {
           notice_due: boolean
         }[]
       }
+      finish_shop_name_check: {
+        Args: { p_saved_place_id: string; p_shop_id: number | null }
+        Returns: boolean
+      }
       finish_withdrawal: { Args: never; Returns: undefined }
+      get_shop: {
+        Args: { p_shop_id: number }
+        Returns: {
+          area: string
+          genre: string | null
+          latitude: number
+          longitude: number
+          shop_name: string
+        }[]
+      }
       import_shared_list: {
         Args: { p_token: string }
         Returns: {
@@ -490,15 +544,62 @@ export type Database = {
           want_to_go_color: string
         }[]
       }
+      place_import_state: {
+        Args: never
+        Returns: {
+          all_day_left: number
+          all_total_left: number
+          import_open: boolean
+          resets_at: string
+          user_day_left: number
+          user_total_left: number
+        }[]
+      }
       record_agreement: { Args: never; Returns: string }
       revoke_this_session: { Args: never; Returns: undefined }
+      save_imported_places: {
+        Args: { p_places: Json; p_target: Json }
+        Returns: {
+          new_place_ids: string[]
+          shared_place_ids: string[]
+          target: Json
+        }[]
+      }
+      save_memo_shop: {
+        Args: {
+          p_area: string | null
+          p_genre: string | null
+          p_id: string | null
+          p_list_ids: string[]
+          p_memo: string | null
+          p_place_id: string | null
+          p_shop_id: number | null
+          p_shop_latitude: number | null
+          p_shop_longitude: number | null
+          p_shop_name: string | null
+          p_source_text: string | null
+          p_source_title: string | null
+          p_status: Database["public"]["Enums"]["saved_place_status"]
+        }
+        Returns: {
+          outcome: string
+          saved_place_id: string
+        }[]
+      }
       saved_places: {
         Args: { "": Database["public"]["Tables"]["shared_list_places"]["Row"] }
         Returns: {
+          area: string | null
           created_at: string
+          genre: string | null
+          google_checked_at: string | null
           id: string
           memo: string | null
-          place_id: string
+          place_id: string | null
+          shop_id: number | null
+          shop_latitude: number | null
+          shop_longitude: number | null
+          shop_name: string | null
           source_text: string | null
           source_title: string | null
           status: Database["public"]["Enums"]["saved_place_status"]
@@ -512,6 +613,7 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      search_shops: { Args: { p_query: string }; Returns: Json }
       session_is_valid: { Args: never; Returns: boolean }
       set_shared_list_expiry: {
         Args: { p_days: number; p_shared_list_id: string }
@@ -568,6 +670,7 @@ export type Database = {
       }
       shared_lists_open: { Args: never; Returns: boolean }
       shared_lists_search_open: { Args: never; Returns: boolean }
+      shop_fields_open: { Args: never; Returns: boolean }
       upsert_place: {
         Args: {
           p_google_place_id: string

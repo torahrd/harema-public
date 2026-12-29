@@ -26,7 +26,7 @@ const listsPage = read('(app)/lists/page.tsx')
 const savedPage = read('(app)/saved/page.tsx')
 const detailPage = read('(app)/lists/shared/[id]/page.tsx')
 const mapPage = read('(app)/map/page.tsx')
-const drawer = read('account/drawer.tsx')
+const logout = read('account/use-logout.ts')
 const consentDialog = read('map/consent-notice-dialog.tsx')
 const withdraw = read('account/withdraw-dialog.tsx')
 const useDraft = readLib('use-create-draft.ts')
@@ -126,17 +126,17 @@ describe('T-W11 下書きは本人の sub で照らして読み、ログアウ�
     assert.match(lib, /parsed\.data\.sub !== sub/)
     assert.match(lib, /if \(draft === null\) discardCreateDraft\(getStorage\)/)
   })
-  it('ログアウト(drawer)は印を置く直後に discardCreateDraft()', () => {
-    assert.match(drawer, /import \{ discardCreateDraft \} from '@\/lib\/shared-lists\/create-draft'/)
-    assert.match(drawer, /markLpNotice\('logout'\)[\s\S]{0,200}?discardCreateDraft\(\)/)
+  it('ログアウト(use-logout)は印を置く直後に discardCreateDraft()', () => {
+    assert.match(logout, /import \{ discardCreateDraft \} from '@\/lib\/shared-lists\/create-draft'/)
+    assert.match(logout, /markLpNotice\('logout'\)[\s\S]{0,200}?discardCreateDraft\(\)/)
   })
   it('「同意しないでログアウト」(consent-notice-dialog)も discardCreateDraft()', () => {
     assert.match(consentDialog, /import \{ discardCreateDraft \} from '@\/lib\/shared-lists\/create-draft'/)
     assert.match(consentDialog, /markLpNotice\('logout'\)[\s\S]{0,200}?discardCreateDraft\(\)/)
   })
-  it('退会(withdraw-dialog)は done の枝で discardCreateDraft()(router.replace の後・return の前)', () => {
+  it('退会(withdraw-dialog)は done の枝で discardCreateDraft()(トップページへ移る前)', () => {
     assert.match(withdraw, /import \{ discardCreateDraft \} from '@\/lib\/shared-lists\/create-draft'/)
-    assert.match(withdraw, /outcome\.kind === 'done'\) \{[\s\S]*?router\.replace\('\/'\)\s*discardCreateDraft\(\)\s*return/)
+    assert.match(withdraw, /outcome\.kind === 'done'\) \{[\s\S]*?discardCreateDraft\(\)\s*leaveToTop\(\)\s*return/)
     assert.equal(withdraw.split('discardCreateDraft()').length - 1, 1)
   })
 })
@@ -341,10 +341,10 @@ describe('T-W12b 一時リストの行を押す: 保存せずに入れ、2 つ�
     assert.match(fn, /addSharedListPlaces\(\{\s*sharedListId: list\.id,\s*items: \[\{ kind: 'unsaved', googlePlaceId: context\.googlePlaceId \}\],\s*\}\)/)
     assert.doesNotMatch(fn, /savePlace\(/)
   })
-  it('成功したら outcome を shared にして閉じる(beginClose)・未ログインは markSessionNotice の後に /login・失敗は知らせ', () => {
+  it('成功したら outcome を shared にして閉じる(beginClose)・未ログインは leaveToLogin()・失敗は知らせ', () => {
     const fn = saveSheet.slice(at(saveSheet, 'const addToSharedList = async'), at(saveSheet, 'const startSharedCreate'))
     assert.match(fn, /outcomeRef\.current = 'shared'\s*beginClose\(\)/)
-    assert.match(fn, /markSessionNotice\(\)\s*router\.replace\('\/login'\)/)
+    assert.match(fn, /leaveToLogin\(\)/)
     assert.match(fn, /sharedToast\.show\(/)
   })
   it('consent_required は知らせを出さず router.refresh() で頁を読み直し(地図を開いた時のお知らせに任せる)、shared-error にしない', () => {

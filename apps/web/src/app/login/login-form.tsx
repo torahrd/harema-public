@@ -2,10 +2,10 @@
 
 import { Fragment, useEffect, useState } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { legalPath, matchLocale } from '@harema/shared/i18n'
 import type { SsoProvider } from '@/lib/auth/browser-flow'
+import { tellOtherTabs } from '@/lib/session-ended'
 import { ActionError } from '../_auth-ui/action-error'
 import { SsoButton } from '../_auth-ui/sso-button'
 import { loginWithSso, prepareLogin } from './login-client'
@@ -23,7 +23,6 @@ import { asLineGroups, asLines } from '@/i18n/lines'
  * popup を閉じただけなら何も出さずに押せる状態に戻す。それ以外の失敗は結果の行(× + 2 文)をボタンの下に出す。
  */
 export function LoginForm({ chosenLocale }: { chosenLocale?: string }) {
-  const router = useRouter()
   const t = useTranslations('web.login')
   const common = useTranslations('web.common')
   // 規約とポリシーの頁は表示言語に従う(legalPath が唯一の決め手)。
@@ -52,8 +51,10 @@ export function LoginForm({ chosenLocale }: { chosenLocale?: string }) {
     loginWithSso(provider, chosenLocale)
       .then((outcome) => {
         if (outcome.kind === 'done') {
-          // 遷移を待つ間はボタンを二度押させない(busy のまま)
-          router.replace(outcome.next)
+          // 遷移を待つ間はボタンを二度押させない(busy のまま)。
+          // 頁ごと移る: `router.replace` だと、このタブに残った前の人の頁(Next.js のメモリ)が「戻る」で出る。`next` は同じ origin のパスだけ(clientNextPath)。
+          tellOtherTabs()
+          window.location.replace(outcome.next)
           return
         }
         setBusyProvider(null)

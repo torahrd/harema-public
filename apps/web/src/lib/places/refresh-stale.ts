@@ -66,7 +66,15 @@ export async function refreshStalePlaces(
 export function createMobileRefreshStaleDeps(supabase: SupabaseClient<Database>): MobileRefreshStaleDeps {
   return {
     // user_id の絞りは書かない(own-only RLS が境界。web の /map・/saved と同じ前例)。
-    readRows: async () => {
+    readRows: async (scope) => {
+      // 店データの座標の列は `memo` の時だけ読む(今の画面と出回っているアプリの道は、列が無い DB でも動く)
+      if (scope === 'memo') {
+        const { data, error } = await supabase
+          .from('saved_places')
+          .select('status, shop_latitude, places(google_place_id, cached_at)')
+        if (error) throw error
+        return data ?? []
+      }
       const { data, error } = await supabase
         .from('saved_places')
         .select('status, places(google_place_id, cached_at)')

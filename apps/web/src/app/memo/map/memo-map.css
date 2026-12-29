@@ -1,0 +1,215 @@
+/*
+ * メモの地図。色・字・組みは memo.css、下の一覧の行と空の文は memo-list.css を使い、ここには地図だけの寸法を置く。
+ * 値の正本は @harema/shared の memo(`MEMO_MAP`)と memo-map(`MEMO_MAP_PIN`・`MEMO_MAP_NAME`)。test/map-css.test.mjs が照らす。
+ */
+/* 重なりの順を中で閉じる(帯とカードが、下の帯と重なる画面より上に出ない) */
+.mm {
+  --mm-h: min(330px, 37svh);
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+
+/* 下の一覧。箱の下の端は、下の帯の下へ 40 入れる(現れる間に箱が 40 上から動いても、帯との間が空かない) */
+.mm-list {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--memo-sa) + 108px + var(--mm-h));
+  bottom: calc(var(--memo-bar-h) - 42px);
+}
+/* 一覧の画面のための決まり(memo-list.css)を、`.mm` を頭に付けて上書きする */
+.mm .ml-page {
+  /* 頁の上の端が画面の上の端でないので、見えた行を数える時に安全域を足さない */
+  --memo-sa: 0px;
+  padding: 0 0 78px;
+}
+.mm .ml-row > .ml-shop {
+  justify-self: stretch;
+}
+.mm .ml-row[data-mark]::before {
+  animation: none;
+}
+
+.mm-map {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--memo-sa) + 78px);
+  z-index: 1;
+  height: var(--mm-h);
+  overflow: hidden;
+  background: var(--memo-bg);
+}
+.mm-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+/* ジャンルの印と「徒歩圏内だけ」 */
+.mm-ct {
+  --ml-chip-line: 44px;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--memo-sa) + 78px + var(--mm-h));
+  z-index: 4;
+  display: grid;
+  grid-template-columns: var(--memo-left) minmax(0, 1fr);
+  column-gap: var(--memo-gap);
+  height: 44px;
+  padding-right: var(--memo-right);
+  background: var(--memo-bg);
+  color: var(--memo-sub);
+}
+.mm-walk {
+  position: absolute;
+  right: calc(var(--memo-right) - 12px);
+  top: 0;
+  padding: 0 12px;
+  font-size: 14px;
+  line-height: 44px;
+  white-space: nowrap;
+  color: var(--memo-sub);
+}
+.mm-walk::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 33px;
+  height: 1px;
+  background: var(--memo-ul);
+}
+.mm-walk[aria-pressed='true'] {
+  color: var(--memo-ink);
+}
+.mm-walk[aria-pressed='true']::after {
+  height: 3px;
+  background: var(--memo-ink);
+}
+.mm .ml-dd {
+  top: calc(var(--memo-sa) + 122px + var(--mm-h));
+  bottom: calc(var(--memo-sb) + 78px);
+}
+
+/* ピン。箱は絵と同じ 24 × 30 */
+.mm-pin {
+  position: relative;
+  display: block;
+  width: 24px;
+  height: 30px;
+}
+.mm-pin::before {
+  content: '';
+  position: absolute;
+  inset: -8px -10px;
+}
+.mm-pin-mark {
+  position: relative;
+  display: block;
+  transform-origin: 50% 95%;
+  transition: transform 0.2s ease;
+}
+.mm-pin[data-selected] > .mm-pin-mark {
+  transform: scale(1.4);
+}
+/* ピンの先(12, 29)から、横に 22・上に 38。地図の中の字は Google の決まりに替わるので、字体を直に決める */
+.mm-pin-name {
+  --mm-land: #ffffff;
+  position: absolute;
+  top: -9px;
+  left: 34px;
+  box-sizing: content-box;
+  /* 縁が切れないための空き */
+  margin: -6px;
+  padding: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 18px/28px var(--memo-font);
+  color: var(--memo-ink);
+  text-shadow:
+    0 0 3px var(--mm-land),
+    0 0 3px var(--mm-land),
+    0 0 5px var(--mm-land);
+  pointer-events: none;
+}
+.mm-pin-name[data-side='left'] {
+  left: auto;
+  right: 34px;
+}
+/* 左右が決まるまで出さない。決まった後は何も付けない(隠した画面に写らないように) */
+.mm-pin-name:not([data-side]) {
+  visibility: hidden;
+}
+@media (prefers-color-scheme: dark) {
+  .mm-pin-name {
+    --mm-land: #182634;
+  }
+}
+
+/* 位置の帯・通信なし・読めない時のカード */
+.mm-notice {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--memo-sa) + 78px);
+  z-index: 10;
+  height: var(--mm-h);
+  pointer-events: none;
+  /* 今の部品の文は、頁全体の折り方で組んである */
+  word-break: keep-all;
+  line-break: strict;
+}
+.mm-notice > * {
+  pointer-events: auto;
+}
+.mm-banner {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 8px;
+}
+/* 地図の枠が、カードの高さ(236)より低い画面 */
+@media (max-height: 637px) {
+  .mm-notice {
+    height: auto;
+    bottom: calc(var(--memo-bar-h) - 2px);
+  }
+}
+@media (max-width: 359px) {
+  .mm .memo-place {
+    font-size: 12px;
+  }
+}
+
+/* 広い画面(memo.css の末尾)。枠いっぱいの地図と「徒歩圏内だけ」だけを出す。下の一覧は、送った所を失わないよう `display` では消さない */
+@media (min-width: 800px) {
+  .mm-list,
+  .mm .memo-tabs,
+  .mm .ml-chip,
+  .mm .ml-dd {
+    visibility: hidden;
+  }
+  .mm-map,
+  .mm-notice {
+    top: 0;
+    bottom: var(--memo-bar-h);
+    height: auto;
+  }
+  /* 「徒歩圏内だけ」の字を「設定」と同じ高さに置く */
+  .mm-ct {
+    top: auto;
+    bottom: calc(var(--memo-sb) + 22px);
+  }
+  /* 帯とカードは、電話の幅のまま */
+  .mm-banner {
+    right: auto;
+    width: 369px;
+  }
+  .mm-notice > [role='alert'] {
+    max-width: 325px;
+    margin-inline: auto;
+  }
+}

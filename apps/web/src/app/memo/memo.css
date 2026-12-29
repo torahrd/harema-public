@@ -1,0 +1,756 @@
+/*
+ * メモの画面(一覧・地図・店・書く所)の色・字・組み。値の正本は @harema/shared/memo の layout.ts(iPhone と同じ値)。
+ * ここの数を変える時は layout.ts も変える(memo/test/memo-css.test.mjs が照らす)。
+ * 今のアプリの部品(メニュー・リストの編集・知らせ)に効かないよう、`.memo` の中の要素の名前だけでは選ばない。
+ */
+/* 色は body でも決める(画面の上下の縁の `.edge-tint` が `.memo` の外に在るため) */
+.memo,
+body:has(.memo) {
+  --memo-bg: #ffffff;
+  --memo-ink: #262626;
+  --memo-sub: #6b6b6b;
+  --memo-ul: #b4b4b4;
+  --memo-hair: #d9d9d9;
+}
+.memo {
+  --memo-left: 104px;
+  --memo-gap: 22px;
+  --memo-right: 26px;
+  --memo-line: 19.5px;
+  --memo-tab-gap: 26px;
+  --memo-bar-left: 30px;
+  --memo-sa: env(safe-area-inset-top, 0px);
+  --memo-sb: env(safe-area-inset-bottom, 0px);
+  --memo-bar-h: calc(var(--memo-sb) + 82px);
+  /* 送った時・地図の時に、タブと「＋」が寄る動き */
+  --memo-tight: 0.28s cubic-bezier(0.3, 0.05, 0.1, 1);
+  --memo-font: var(--font-memo-garamond), var(--font-memo-mincho), 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  overflow: clip;
+  background: var(--memo-bg);
+  color: var(--memo-ink);
+  font: 400 18px/28px var(--memo-font);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  /* 頁全体の keep-all は、長い店名と文の「、」「。」だけを次の行の頭へ落とす */
+  word-break: normal;
+  line-break: auto;
+}
+/* 頁全体の、触れると金色で太い下線になる決まりを、メモの画面では使わない */
+.memo a:hover {
+  color: inherit;
+  text-decoration-thickness: 1px;
+}
+@media (prefers-color-scheme: dark) {
+  .memo,
+  body:has(.memo) {
+    --memo-bg: #000000;
+    --memo-ink: #eeeeee;
+    --memo-sub: #a0a0a0;
+    --memo-ul: #5c5c5c;
+    --memo-hair: #3a3a3a;
+  }
+}
+body:has(.memo) .edge-tint {
+  background: var(--memo-bg);
+}
+@media (max-width: 359px) {
+  .memo {
+    --memo-left: 88px;
+    --memo-gap: 20px;
+    --memo-right: 20px;
+    --memo-tab-gap: 20px;
+    --memo-bar-left: 14px;
+  }
+}
+/* 欄の見本の字。ここ 1 か所で決め、欄の側では色を付けない */
+.memo ::placeholder {
+  color: var(--memo-sub);
+  opacity: 0.8;
+}
+.memo-press {
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.memo-press:active {
+  opacity: 0.55;
+}
+.memo-press:focus-visible {
+  outline: 1px solid var(--memo-sub);
+  outline-offset: -2px;
+}
+.memo-view {
+  position: absolute;
+  inset: 0;
+}
+.memo-view[data-off] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/*
+ * 一覧と地図が替わる動き。外枠(memo-app.tsx の `MemoSwitch`)が、前に出る方に `data-enter`、去る地図に `data-leave` を付け、始めの位置と濃さを変数で渡す。
+ * `to` を書かないので、終わりは各画面の今の値になる(途中でタブが寄っても合う)
+ */
+.memo-view[data-enter] .memo-enter-rows {
+  animation: memo-enter-rows 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.memo-view[data-enter] .memo-tabs {
+  animation:
+    memo-enter-tabs var(--memo-tight),
+    memo-enter-tabs-fade 0.2s;
+}
+.memo-view[data-enter] .memo-tabs-mark {
+  animation: memo-enter-mark 0.2s;
+}
+.memo-view[data-enter] .memo-enter-controls {
+  animation:
+    memo-enter-controls var(--memo-tight),
+    memo-enter-controls-fade 0.2s;
+}
+.memo-view[data-enter] .memo-enter-map {
+  animation: memo-enter-map 0.3s;
+}
+.memo-view[data-leave] {
+  visibility: hidden;
+  pointer-events: none;
+}
+.memo-view[data-leave] .memo-enter-map {
+  visibility: visible;
+  animation: memo-leave-map 0.3s forwards;
+}
+@keyframes memo-enter-rows {
+  from {
+    translate: 0 var(--memo-from-rows);
+    opacity: 0.2;
+  }
+}
+@keyframes memo-enter-tabs {
+  from {
+    padding-top: var(--memo-from-tabs);
+  }
+}
+@keyframes memo-enter-tabs-fade {
+  from {
+    opacity: var(--memo-from-tabs-opacity);
+  }
+}
+@keyframes memo-enter-mark {
+  from {
+    opacity: var(--memo-from-mark);
+  }
+}
+@keyframes memo-enter-controls {
+  from {
+    translate: 0 var(--memo-from-controls);
+  }
+}
+@keyframes memo-enter-controls-fade {
+  from {
+    opacity: var(--memo-from-controls-opacity);
+  }
+}
+@keyframes memo-enter-map {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes memo-leave-map {
+  to {
+    opacity: 0;
+  }
+}
+
+/* アイコン(Phosphor light)。塗りは今の字の色 */
+.memo-icon {
+  display: inline-block;
+  flex: none;
+  fill: currentColor;
+}
+
+/* 「Google Maps」の印。右の列の左端。上下の空きは置く側が付ける */
+.memo-google {
+  display: block;
+  padding-left: calc(var(--memo-left) + var(--memo-gap));
+  padding-right: var(--memo-right);
+}
+.memo-google > img {
+  display: block;
+  width: auto;
+  height: 16px;
+}
+
+/* 場所の前の線。複数のリストは 1 本を等分する */
+.memo-line {
+  display: flex;
+  flex: none;
+  width: var(--memo-line);
+  height: 1px;
+}
+.memo-line > i {
+  flex: 1;
+  background: var(--memo-line-color, var(--memo-sub));
+}
+
+/* 店の 1 行(左の列 = ジャンル、右の列 = 店名と、線・場所)。押せる範囲は一覧と地図がそれぞれ付ける */
+.memo-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--memo-left) minmax(0, 1fr);
+  column-gap: var(--memo-gap);
+  align-items: baseline;
+  width: 100%;
+  padding: 13px var(--memo-right) 0 0;
+  text-align: left;
+}
+.memo-row-side {
+  text-align: right;
+  font-size: 14px;
+  color: var(--memo-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.memo-row-main {
+  min-width: 0;
+  padding-bottom: 12px;
+}
+.memo-name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.memo-place {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-height: 20px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--memo-sub);
+}
+.memo-place::after {
+  content: '\200b';
+}
+.memo-place > .memo-line {
+  transform: translateY(-4px);
+}
+.memo-place-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.memo-place-walk {
+  flex: none;
+  margin-left: 5px;
+  white-space: nowrap;
+}
+/* 選んだ行・書いたばかりの行の、字の左の縦棒 */
+.memo-row[data-mark]::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--memo-left) + 6px);
+  top: 19px;
+  width: 5px;
+  height: 17px;
+  background: var(--memo-ink);
+}
+
+/* 上のタブ */
+.memo-tabs {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 5;
+  padding-top: calc(var(--memo-sa) + 26px);
+  background: var(--memo-bg);
+  transition: padding-top var(--memo-tight);
+}
+.memo-tabs[data-tight] {
+  padding-top: calc(var(--memo-sa) - 10px);
+}
+.memo-tabs[data-fade]::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 14px;
+  background: linear-gradient(var(--memo-bg), transparent);
+  pointer-events: none;
+}
+.memo-tabs-row {
+  position: relative;
+  display: flex;
+  gap: var(--memo-tab-gap);
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 26px var(--memo-right) 14px calc(var(--memo-left) + var(--memo-gap));
+  white-space: nowrap;
+}
+.memo-tabs-row::-webkit-scrollbar {
+  display: none;
+}
+.memo-tab {
+  position: relative;
+  flex: none;
+  height: 48px;
+  line-height: 48px;
+  color: var(--memo-sub);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.memo-tab:focus-visible {
+  outline: 1px solid var(--memo-sub);
+  outline-offset: -2px;
+}
+.memo-tab::before {
+  content: '';
+  position: absolute;
+  /* 押せる幅は、隣との間の半分ずつ(隣と重ねない) */
+  inset: 0 calc(var(--memo-tab-gap) / -2);
+}
+.memo-tab::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 7px;
+  width: min(100%, var(--memo-line));
+  height: 1px;
+  background: var(--memo-line-color, var(--memo-ink));
+}
+.memo-tab[aria-selected='true'] {
+  color: var(--memo-ink);
+}
+.memo-tabs[data-tight] .memo-tab[aria-selected='true']::after {
+  bottom: 5px;
+  width: 100%;
+  height: 3px;
+}
+.memo-tabs-mark {
+  position: absolute;
+  left: 0;
+  top: 2px;
+  width: 5px;
+  height: 17px;
+  background: var(--memo-ink);
+  transition: opacity 0.2s;
+}
+.memo-tabs[data-tight] .memo-tabs-mark {
+  opacity: 0;
+}
+
+/* 下の帯 */
+.memo-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  z-index: 6;
+  display: flex;
+  align-items: flex-start;
+  height: var(--memo-bar-h);
+  padding: 12px var(--memo-right) 0 var(--memo-bar-left);
+  background: var(--memo-bg);
+  transition: opacity 0.2s;
+}
+.memo-bar[data-off] {
+  opacity: 0;
+  pointer-events: none;
+}
+.memo-bar-item {
+  position: relative;
+  flex: none;
+  height: 48px;
+  padding: 0 12px;
+  font-size: 17px;
+  line-height: 48px;
+  color: var(--memo-sub);
+  white-space: nowrap;
+}
+.memo-bar-item[aria-current] {
+  color: var(--memo-ink);
+}
+.memo-bar-item[aria-current]::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: 16px;
+  width: 4px;
+  height: 16px;
+  background: var(--memo-ink);
+}
+.memo-bar-pen {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 48px;
+  margin-left: auto;
+  padding-left: 14px;
+  color: var(--memo-ink);
+}
+.memo-bar-pen > svg {
+  margin-right: -3px;
+}
+.memo-bar-pen::after {
+  content: '';
+  position: absolute;
+  inset: -4px -20px -4px -14px;
+}
+@media (max-width: 359px) {
+  .memo-bar-item {
+    padding: 0 9px;
+  }
+  .memo-bar-pen {
+    padding-left: 9px;
+  }
+}
+
+/* 重なる画面(店・保存の前の詳細・設定・リスト)。右から 28(リストは下から 20)だけ動いて現れる。閉じる時は動かない */
+.memo-over {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  overflow-y: auto;
+  scrollbar-width: none;
+  background: var(--memo-bg);
+  animation: memo-in 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.memo-over::-webkit-scrollbar {
+  display: none;
+}
+@keyframes memo-in {
+  from {
+    transform: translateX(28px);
+    opacity: 0;
+  }
+}
+.memo-over[data-up] {
+  animation-name: memo-up;
+}
+@keyframes memo-up {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+}
+
+/* 「戻る」と題の行(設定・リスト) */
+.memo-head {
+  display: grid;
+  grid-template-columns: var(--memo-left) minmax(0, 1fr);
+  column-gap: var(--memo-gap);
+  align-items: center;
+  padding-right: var(--memo-right);
+}
+.memo-head-back {
+  justify-self: end;
+  height: 48px;
+  padding-left: 24px;
+  font-size: 14px;
+  line-height: 48px;
+  color: var(--memo-sub);
+  white-space: nowrap;
+}
+.memo-head-back > svg {
+  display: inline;
+  margin-right: 7px;
+  vertical-align: -1px;
+}
+
+/* 設定 */
+.memo-settings {
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--memo-sa) + 46px) 0 calc(var(--memo-sb) + 14px);
+  /* 文字だけを拡大した時に、左の列を一番長い字(5 字)に合わせて広げる。em は使う所(どれも 18px)で決まる */
+  --memo-settings-left: max(var(--memo-left), 4em);
+  overflow-wrap: anywhere;
+}
+.memo-settings > * {
+  --memo-left: var(--memo-settings-left);
+  flex: none;
+}
+.memo-settings-title {
+  margin: 0;
+  font: 400 22px/28px var(--memo-font);
+  letter-spacing: normal;
+  color: var(--memo-ink);
+}
+.memo-settings-section {
+  margin-top: 34px;
+}
+.memo-settings-row {
+  display: grid;
+  grid-template-columns: var(--memo-left) minmax(0, 1fr);
+  column-gap: var(--memo-gap);
+  align-items: baseline;
+  padding-right: var(--memo-right);
+  line-height: 46px;
+}
+.memo-settings-side {
+  text-align: right;
+  font-size: 14px;
+  color: var(--memo-sub);
+  white-space: nowrap;
+}
+.memo-settings-list {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  text-align: left;
+}
+.memo-settings-list > .memo-line {
+  position: absolute;
+  left: 0;
+  bottom: 7px;
+}
+.memo-settings-add {
+  color: var(--memo-sub);
+}
+.memo-settings-looks {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 22px;
+}
+.memo-settings-look {
+  position: relative;
+  max-width: 100%;
+  min-height: 46px;
+  text-align: left;
+  color: var(--memo-sub);
+}
+.memo-settings-look[aria-pressed='true'] {
+  color: var(--memo-ink);
+}
+.memo-settings-look::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 7px;
+  width: min(100%, var(--memo-line));
+  height: 1px;
+  background: var(--memo-ink);
+  transform: scaleX(0);
+  transform-origin: 0 0;
+  transition: transform 0.22s;
+}
+.memo-settings-look[aria-pressed='true']::after {
+  transform: none;
+}
+/* 下線の付く行。長い字は折れて、行ごと伸びる */
+.memo-settings-link {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 46px;
+  padding: 9px 0;
+  text-align: left;
+  line-height: max(28px, 1.25em);
+  color: inherit;
+  text-decoration: underline 1px var(--memo-ul);
+  text-underline-offset: 7px;
+}
+/* 往復の間の輪は、行の右の端 */
+.memo-settings-busy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.memo-settings-busy .spinner {
+  display: block;
+  color: var(--qs-fg2);
+}
+.memo-settings-error {
+  padding: 8px 0 12px;
+  /* ここまで送る時の、上と下の空き。下は「設定」の一番下の空きと同じ */
+  scroll-margin: var(--memo-sa) 0 calc(var(--memo-sb) + 14px);
+}
+/* 退会。画面が余れば一番下、余らなければ 40 空ける。左の列に入らない字は、右の字を押し出す */
+.memo-settings-withdraw {
+  display: grid;
+  grid-template-columns: minmax(calc(var(--memo-left) + var(--memo-gap)), max-content) minmax(0, 1fr);
+  align-items: baseline;
+  margin-top: auto;
+  padding: 40px var(--memo-right) 0 0;
+  line-height: 48px;
+  color: var(--memo-sub);
+}
+.memo-settings-withdraw > button {
+  min-height: 48px;
+  padding: 0 8px 0 30px;
+  text-align: left;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.memo-settings-withdraw > span {
+  justify-self: start;
+  font-size: 13px;
+}
+
+/* リストを作る・直す。1 列に積み、「決定」は下へ寄せる(低い画面では重ならずに伸びて送れる) */
+.memo-list-edit {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: calc(var(--memo-sa) + 46px) 0 calc(var(--memo-sb) + 20px);
+}
+.memo-list-edit > * {
+  flex: none;
+}
+.memo-list-name {
+  position: relative;
+}
+.memo-list-name > input {
+  display: block;
+  width: 100%;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: none;
+  font: 400 22px/32px var(--memo-font);
+  color: var(--memo-ink);
+  caret-color: var(--memo-ink);
+}
+.memo-list-name > .memo-line {
+  position: absolute;
+  left: 0;
+  bottom: 7px;
+}
+.memo-swatches {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin-top: 20px;
+  padding: 0 var(--memo-right) 0 30px;
+}
+.memo-swatch {
+  display: grid;
+  place-items: center;
+  height: 48px;
+}
+.memo-swatch > i {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--memo-line-color);
+}
+.memo-swatch[aria-checked='true'] > i {
+  box-shadow:
+    0 0 0 3px var(--memo-bg),
+    0 0 0 4.5px var(--memo-ink);
+}
+.memo-list-remove {
+  align-self: flex-start;
+  margin-top: 22px;
+  padding: 0 30px;
+  font-size: 16px;
+  line-height: 46px;
+  color: var(--memo-sub);
+}
+.memo-list-done {
+  align-self: flex-end;
+  margin-top: auto;
+  height: 48px;
+  padding: 0 var(--memo-right);
+  font-size: 17px;
+  line-height: 48px;
+}
+
+/*
+ * 知らせ。下の帯の上の端(キーボードが出ている間はその上の端)から 12 上に、字だけを出す。重なる画面(10)より上、改定のお知らせ(`.memo` の外)より下。
+ * 位置の式は layout.ts の `memoNoteBottom` と同じ
+ */
+.memo-note {
+  position: absolute;
+  left: 30px;
+  right: 30px;
+  bottom: calc(max(var(--memo-bar-h) - 2px, var(--memo-keyboard, 0px)) + 12px);
+  z-index: 32;
+  padding: 12px 16px;
+  background: var(--memo-ink);
+  color: var(--memo-bg);
+  font-size: 15px;
+  line-height: 24px;
+  pointer-events: none;
+  transition:
+    opacity 0.22s,
+    transform 0.22s;
+  animation: memo-note 0.22s;
+}
+.memo-note[data-off] {
+  opacity: 0;
+  transform: translateY(8px);
+}
+@keyframes memo-note {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* 遷移は 0s で止める。0 でない長さを全部の要素に付けると、遷移を書いていない要素にも(`transition-property` の既定は all)`visibility` の遷移が付き、
+     親から子へ 1 段ずつ遅れて伝わる。 */
+  .memo,
+  .memo *,
+  .memo *::before,
+  .memo *::after {
+    animation-duration: 0.01s !important;
+    transition-duration: 0s !important;
+  }
+  /* 回る輪は、往復の間のただ 1 つの印なので、止めずに遅くする */
+  .memo .spinner {
+    animation-duration: 2s !important;
+  }
+}
+
+/*
+ * 広い画面。幅の境と列の幅の正本は wide-model.ts の `MEMO_WIDE`。サーバは幅を知らないので、見える形は JS を待たずに全部ここで決める。
+ * 800 以上は、左に一覧・右に地図を並べ、店などの画面を一覧の所に出す。1180 以上は、店などの画面を一覧と地図の間に出す。
+ */
+@media (min-width: 800px) {
+  .memo-view[data-view='list'],
+  .memo-bar,
+  .memo-over {
+    right: auto;
+    width: 393px;
+  }
+  .memo-view[data-view='map'] {
+    left: 393px;
+  }
+  .memo-view[data-off] {
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .memo-bar-item[data-view] {
+    display: none;
+  }
+  .memo-note {
+    right: auto;
+    width: 333px;
+  }
+  /* 画面の上の縁の帯(globals.css)は、地図の上に出さない */
+  body:has(.memo) .edge-tint-top {
+    width: 393px;
+  }
+}
+@media (min-width: 1180px) {
+  .memo-over {
+    left: 393px;
+  }
+  .memo:has([data-layer]) > .memo-view[data-view='map'] {
+    left: 786px;
+  }
+  body:has(.memo [data-layer]) .edge-tint-top {
+    width: 786px;
+  }
+}

@@ -156,6 +156,9 @@
      @media only — the .theme-* preview classes never restate them. */
   --sheet-scrim: rgba(26, 30, 39, 0.30);
   --sheet-shadow: 0 -10px 36px rgba(26, 30, 39, 0.20);
+  /* 切り替えの溝と選んだ側。明るい外観は一段沈んだ面と面のまま(暗い外観の @media で言い直す) */
+  --segment-track: var(--bg-sunken);
+  --segment-selected: var(--surface);
   --segment-selected-shadow: 0 1px 2px rgba(26, 30, 39, 0.16);
 
   /* Semantic role aliases (Tailwind v4 / v0.3 §2.4 naming).
@@ -287,6 +290,9 @@
     --map-scrim: rgba(0, 0, 0, 0.30);
     --sheet-scrim: rgba(0, 0, 0, 0.5);
     --sheet-shadow: 0 -10px 36px rgba(0, 0, 0, 0.5);
+    /* 切り替えの溝と選んだ側は、地と一段沈んだ面を入れ替える(所有者 2026-12-22 21:37 JST 決定カード「案 2(推す)」・harema#438 のコメント 7951152700) */
+    --segment-track: #171918;
+    --segment-selected: #222524;
     --segment-selected-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
     --fg-label: var(--fg-whisper);
     --fg-caption-dim: var(--fg-3);
@@ -752,7 +758,7 @@ blockquote, .pull {
    変数は --qs- 接頭(製品の --bg・--fg と取り違えない)。値は tokens.json の token の色: paper / ink / coal / mist /
    vermilion。vermilion は印(線・棒・×)だけで、文字には使わない。fog は paper で 3.48:1 なので文字に使わない。
    暗い外観は tokens.json に無い(Light だけ)ので、lr-qs.css の .t-dark(snow / fog)を写し、地だけ ink にする(所有者の決定 2026-11-02)。
-   製品は OS に追従しトグルを持たない(上の 3.)ので、暗い外観も prefers-color-scheme で当てる。 */
+   暗い外観も prefers-color-scheme で当てる。メモの「設定」の「外観」で選んだ端末では、この条件を選びに合わせて書き換える(仕様 §6.6・§7)。 */
 .qs,
 :root:has(.qs-page) {
   --qs-bg: #ffffff;                    /* paper */
@@ -833,9 +839,9 @@ body:has(.qs-page) .edge-tint { background: var(--qs-bg); }
 /* 言語の切り替え(harema#150 の案 B)。切り替えの値は保存のシートの 3 状態の切り替え(map/save-sheet.tsx)と同じ。
    字の左右の余白 12px だけ新しい(元は等分)。地球の印は 16px・線 1.5・印と切り替えの間 6px。 */
 .qs-lsw { display: flex; align-items: center; gap: 6px; flex: none; color: var(--qs-fg2); }
-.qs-lsw-seg { display: flex; gap: 3px; padding: 3px; background: var(--bg-sunken); border: 1px solid var(--border); border-radius: var(--radius-control); }
+.qs-lsw-seg { display: flex; gap: 3px; padding: 3px; background: var(--segment-track); border: 1px solid var(--border); border-radius: var(--radius-control); }
 .qs-lsw-seg :is(button, a, [aria-current]) { text-decoration: none; padding: 9px 12px; border: 0; border-radius: 4px; background: transparent; cursor: pointer; font-family: var(--ff-sans); font-size: 13px; line-height: 20px; letter-spacing: 0.02em; color: var(--fg-2); }
-.qs-lsw-seg :is(button[aria-pressed='true'], [aria-current='true']) { font-weight: 700; color: var(--fg-1); background: var(--surface); box-shadow: var(--segment-selected-shadow); }
+.qs-lsw-seg :is(button[aria-pressed='true'], [aria-current='true']) { font-weight: 700; color: var(--fg-1); background: var(--segment-selected); box-shadow: var(--segment-selected-shadow); }
 .qs-lsw-seg button:disabled { cursor: default; }
 /* 公開ページ(/・/news・/terms・/privacy とその英語版)の足の切り替え(足のリンクの並び <nav> の最後の項目。リンクの間と © までの間は足の今の値): 相手の言語の同じ頁へのリンク(<a>)と、今の言語の字(<span aria-current>)。値は上の 3 行と同じ。
    地球の印の色(--qs-fg2 は .qs の中でしか定義が無い)は、足のリンクの字の色の変数を読む。 */

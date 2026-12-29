@@ -1,18 +1,16 @@
 'use client'
 
-import { useRouter, unstable_rethrow } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { legalPath, matchLocale } from '@harema/shared/i18n'
 import { useEffect, useRef, useState, type TouchEvent as ReactTouchEvent } from 'react'
 import type { SignInProvider } from '@/lib/auth/core'
 import { ActionError } from '../_auth-ui/action-error'
-import { clearLpNotice, markLpNotice } from '@/lib/lp-notice'
-import { discardCreateDraft } from '@/lib/shared-lists/create-draft'
-import { signOut } from './actions'
 import { asLines } from '@/i18n/lines'
 import { GlobeIcon, LangSwitch } from '../_ui/lang-switch'
 import { usePinSettings } from '@/lib/pin-settings/context'
 import { DisplaySettingsDialog } from './display-settings-dialog'
+import { useLogout } from './use-logout'
 import { UsernameDialog } from './username-dialog'
 import { WithdrawDialog } from './withdraw-dialog'
 
@@ -51,6 +49,7 @@ export function AccountDrawer({
   showLanguageSwitch = true,
   savedHref = '/saved',
   listsHref,
+  importHref,
 }: {
   open: boolean
   onClose: () => void
@@ -65,21 +64,23 @@ export function AccountDrawer({
   savedHref?: string
   /** 「リスト」の画面(web だけ)の行き先。渡された時だけ項目を出す(ポリシー 4 回目の改定に同意した人)。地図で絞っている時は `/lists?list=…`。 */
   listsHref?: string
+  /** 「Google マップから取り込む」の画面(web だけ)の行き先。渡された時だけ項目を出す(取り込みの門が開いている人)。 */
+  importHref?: string
 }) {
   const router = useRouter()
   const t = useTranslations('web.drawer')
   const locale = matchLocale([useLocale()])
   const common = useTranslations('web.common')
   const listsT = useTranslations('web.lists')
+  const importT = useTranslations('web.placeImport')
   const { pinOpen } = usePinSettings()
   const [dialog, setDialog] = useState<DialogKind>(null)
   useEffect(() => {
     onDialogChange?.(dialog !== null)
   }, [dialog, onDialogChange])
-  const [pendingLogout, setPendingLogout] = useState(false)
+  const { pending: pendingLogout, failed: logoutFailed, logout } = useLogout()
   // 言語の切り替えの往復の間(終わると頁全体を読み直すので、その間はログアウトを押せなくする)
   const [pendingLang, setPendingLang] = useState(false)
-  const [logoutFailed, setLogoutFailed] = useState(false)
   const [swipe, setSwipe] = useState<SwipeState | null>(null)
   const startXRef = useRef<number | null>(null)
 
@@ -149,25 +150,9 @@ export function AccountDrawer({
     action()
   }
 
-  const handleLogout = async () => {
+  const handleLogout = () => {
     if (pendingLogout || pendingLang) return
-    setPendingLogout(true)
-    setLogoutFailed(false)
-    // 成功はサーバが cookie を消して LP へ移す(actions.ts の redirect)。移った後では置けないので、印は呼ぶ前に置く。
-    markLpNotice('logout')
-    // 作る途中の一時リストの下書き(同じタブの sessionStorage)は、ログアウトで捨てる(同じタブで別の人がログインしても前の人の下書きを出さない)。
-    discardCreateDraft()
-    try {
-      await signOut()
-    } catch (error) {
-      // 成功の移動は redirect の throw として届く。握りつぶさずに Next.js へ返す(framework-traps)。
-      unstable_rethrow(error)
-      // 到達不能などの本当の失敗はここを通って下へ。
-    }
-    // 失敗(cookie はサーバが保っている)。印を消し、ログアウトの下に失敗の 2 文を出す(FREEZE ④)。
-    clearLpNotice()
-    setLogoutFailed(true)
-    setPendingLogout(false)
+    void logout()
   }
 
   return (
@@ -248,6 +233,17 @@ export function AccountDrawer({
               className="qs-it"
             >
               {listsT('label')}
+              <span className="qs-ar">{'→'}</span>
+            </button>
+          )}
+          {importHref !== undefined && (
+            <button
+              type="button"
+              disabled={pendingLogout}
+              onClick={() => closeAnd(() => router.push(importHref))}
+              className="qs-it"
+            >
+              {importT('title')}
               <span className="qs-ar">{'→'}</span>
             </button>
           )}

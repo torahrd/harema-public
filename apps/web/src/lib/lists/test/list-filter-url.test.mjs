@@ -28,8 +28,8 @@ describe('lists-filter-carry T2 URL の list', () => {
   })
   it('lists-filter-carry pathWithList は path に絞りを付ける(すべてなら付けない)', () => {
     assert.equal(pathWithList('/saved', A), `/saved?list=${A}`)
-    assert.equal(pathWithList('/map', null), '/map')
-    assert.equal(pathWithList('/map', B), `/map?list=${B}`)
+    assert.equal(pathWithList('/memo', null), '/memo')
+    assert.equal(pathWithList('/memo', B), `/memo?list=${B}`)
   })
   it('lists-screen pathWithList は「リスト」の画面(/lists)にも絞りを付ける', () => {
     assert.equal(pathWithList('/lists', A), `/lists?list=${A}`)

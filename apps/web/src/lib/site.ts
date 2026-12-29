@@ -8,13 +8,13 @@
 export const SITE_ORIGIN = 'https://harema.app'
 
 /** 検索に載せる公開ページ。ログインの外で読めて、検索よけ(noindex)を付けていない道だけ。 */
-export const PUBLIC_INDEXABLE_PATHS = ['/', '/terms', '/privacy', '/news', '/en', '/en/terms', '/en/privacy', '/en/news'] as const
+export const PUBLIC_INDEXABLE_PATHS = ['/', '/terms', '/privacy', '/news', '/licenses', '/en', '/en/terms', '/en/privacy', '/en/news', '/en/licenses'] as const
 
 /** 解析のタグを動かす道(公開ページ)。この外では Google の公式の止め方で送信を止める。 */
-export const PUBLIC_ANALYTICS_PATHS = ['/', '/terms', '/privacy', '/news', '/en', '/en/terms', '/en/privacy', '/en/news', '/coming-soon'] as const
+export const PUBLIC_ANALYTICS_PATHS = ['/', '/terms', '/privacy', '/news', '/licenses', '/en', '/en/terms', '/en/privacy', '/en/news', '/en/licenses', '/coming-soon'] as const
 
 /**
- * 公開ページの言語の対(日本語の道, 英語の道)。4 組だけ。`/about`・`/coming-soon`・`/share` は英語版が無いので入れない。
+ * 公開ページの言語の対(日本語の道, 英語の道)。5 組だけ。`/about`・`/coming-soon`・`/share` は英語版が無いので入れない。
  * 切り替えのリンクと hreflang・canonical は、この表だけから作る(入力の文字列を混ぜない = 外のサイトへ飛ばす道を作らない)。
  */
 export const PUBLIC_LANGUAGE_PAIRS = [
@@ -22,6 +22,7 @@ export const PUBLIC_LANGUAGE_PAIRS = [
   ['/news', '/en/news'],
   ['/terms', '/en/terms'],
   ['/privacy', '/en/privacy'],
+  ['/licenses', '/en/licenses'],
 ] as const
 
 /** 相手の言語の同じ頁の道。対に無い道は `null`(リンクを出さない)。返すのは表の定数だけ。 */

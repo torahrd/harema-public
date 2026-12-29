@@ -42,7 +42,7 @@ import type { MapLaunchContext } from './types'
 import type { JapaneseNameView } from './use-japanese-name'
 import { useSheetViewport } from './use-sheet-viewport'
 import { BODY, LABEL_EN, LABEL_JA, META, heading } from '../text-styles'
-import { markSessionNotice } from '@/lib/session-notice'
+import { leaveToLogin } from '@/lib/session-ended'
 
 /**
  * S1 保存/編集ボトムシート(design C-1 = 新規 / C-2 = 編集を 1 コンポーネントで)。起動元に
@@ -270,8 +270,7 @@ export function SaveSheet({
         if (cancelled) return
         if (!result.ok) {
           if (result.reason === 'unauthenticated') {
-            markSessionNotice()
-            router.replace('/login')
+            leaveToLogin()
             return
           }
           // 解決できなくても保存はできる(サーバが既存行の有無で判定し直し、競合は 23505 で
@@ -411,8 +410,7 @@ export function SaveSheet({
         return
       }
       if (result.reason === 'unauthenticated') {
-        markSessionNotice()
-        router.replace('/login')
+        leaveToLogin()
         return
       }
       if (result.reason === 'unavailable') {
@@ -447,8 +445,7 @@ export function SaveSheet({
         return
       }
       if (result.reason === 'unauthenticated') {
-        markSessionNotice()
-        router.replace('/login')
+        leaveToLogin()
         return
       }
       if (result.reason === 'consent_required') {
@@ -509,8 +506,7 @@ export function SaveSheet({
         return
       }
       if (result.reason === 'unauthenticated') {
-        markSessionNotice()
-        router.replace('/login')
+        leaveToLogin()
         return
       }
       if (result.reason === 'conflict') {
@@ -564,8 +560,7 @@ export function SaveSheet({
         return
       }
       if (result.reason === 'unauthenticated') {
-        markSessionNotice()
-        router.replace('/login')
+        leaveToLogin()
         return
       }
       // 失敗は D5 を畳んでシート側の既存の失敗表示に合流させる(新しい面を作らない)。
@@ -756,7 +751,7 @@ export function SaveSheet({
                 aria-label={t('statusLabel')}
                 style={{
                   display: 'flex',
-                  background: 'var(--bg-sunken)',
+                  background: 'var(--segment-track)',
                   border: '1px solid var(--border)',
                   borderRadius: 'var(--radius-control)',
                   padding: 3,
@@ -785,7 +780,7 @@ export function SaveSheet({
                           ? {
                               fontWeight: 700,
                               color: 'var(--fg-1)',
-                              background: 'var(--surface)',
+                              background: 'var(--segment-selected)',
                               // 外の枠(角 8・枠 1・内側の余白 3)と同心にするため 8 − 1 − 3 = 4。
                               borderRadius: 4,
                               boxShadow: 'var(--segment-selected-shadow)',

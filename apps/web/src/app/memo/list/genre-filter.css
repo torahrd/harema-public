@@ -1,0 +1,113 @@
+/*
+ * 絞っている印と、選ぶ一覧。一覧と地図で共用し、並べ替えの一覧も同じ箱と行を使う。色と組みは memo.css の変数。
+ * 置き場所はここで決めない。選ぶ一覧の上端(top)と下端(bottom)は、使う側のクラスか style で渡す。
+ */
+
+/* 絞っている印。行の高さは、使う側が --ml-chip-line で替えられる */
+.ml-chip {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+  font-size: 14px;
+  line-height: var(--ml-chip-line, 40px);
+}
+.ml-ct-item {
+  position: relative;
+  min-width: 0;
+  line-height: inherit;
+  white-space: nowrap;
+}
+.ml-ct-item[data-on] {
+  color: var(--memo-ink);
+}
+.ml-ct-clear {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 26px;
+  margin-right: -8px;
+  line-height: inherit;
+  text-align: center;
+  color: var(--memo-sub);
+}
+.ml-ct-clear > svg {
+  display: inline;
+  vertical-align: baseline;
+}
+/* 見た目の大きさを変えずに、押せる範囲だけ 44 に広げる。下は、開いた選ぶ一覧がすぐ下から覆うので、上へだけ広げる */
+.ml-ct-item::before {
+  content: '';
+  position: absolute;
+  inset: -4px 0 0 min(0px, 100% - 44px);
+}
+/* 右の 4 は × が取る */
+.ml-chip > .ml-ct-item::before {
+  left: min(0px, 100% - 48px);
+}
+.ml-ct-clear::before {
+  content: '';
+  position: absolute;
+  inset: -4px -14px 0 -4px;
+}
+
+/* 選ぶ一覧 */
+.ml-dd {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 10px 0 20px;
+  background: var(--memo-bg);
+  font-size: 16px;
+  line-height: 46px;
+  animation: ml-dd 0.2s;
+}
+.ml-dd::-webkit-scrollbar {
+  display: none;
+}
+@keyframes ml-dd {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+.ml-dd-item {
+  display: block;
+  width: calc(var(--memo-left) + 60px);
+  padding-right: 60px;
+  line-height: inherit;
+  text-align: right;
+  white-space: nowrap;
+  color: var(--memo-sub);
+}
+.ml-dd-main {
+  width: 100%;
+  padding: 0 0 0 calc(var(--memo-left) + var(--memo-gap));
+  text-align: left;
+}
+.ml-dd-item[aria-pressed='true'] {
+  color: var(--memo-ink);
+}
+.ml-dd-item > span {
+  position: relative;
+}
+.ml-dd-item[aria-pressed='true'] > span::before {
+  content: '';
+  position: absolute;
+  left: -16px;
+  top: 50%;
+  width: 5px;
+  height: 17px;
+  background: var(--memo-ink);
+  transform: translateY(-50%);
+}
+.ml-dd-done {
+  position: sticky;
+  top: 0;
+  float: right;
+  padding: 0 var(--memo-right) 0 14px;
+  line-height: inherit;
+  color: var(--memo-ink);
+}

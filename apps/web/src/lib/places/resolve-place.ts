@@ -41,7 +41,7 @@ const ABORT_AFTER_MS = 5_000
  * `notice_due` が偽でも、`agreed`(今の規約・ポリシーに同意済み)か `lists_open`(登録済みでリストを使える)が偽なら `closed`
  * (登録の前の人は `notice_due` が偽で返るため。同意していない人の要求で Places を呼ばない・places に書かない)。
  */
-async function readGate(client: GateClient): Promise<'open' | 'closed' | 'consent_required'> {
+export async function readGate(client: GateClient): Promise<'open' | 'closed' | 'consent_required'> {
   try {
     const search = await client.rpc('shared_lists_search_open').abortSignal(AbortSignal.timeout(ABORT_AFTER_MS))
     if (search.error !== null || search.data !== true) return 'closed'

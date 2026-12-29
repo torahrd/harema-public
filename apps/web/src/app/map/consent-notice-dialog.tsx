@@ -5,7 +5,9 @@ import { unstable_rethrow } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { legalPath, matchLocale } from '@harema/shared/i18n'
 import { asLines } from '@/i18n/lines'
+import { holdActions, runAction } from '@/lib/action-hold'
 import { clearLpNotice, markLpNotice } from '@/lib/lp-notice'
+import { leaveToTop } from '@/lib/session-ended'
 import { discardCreateDraft } from '@/lib/shared-lists/create-draft'
 import { signOut } from '../account/actions'
 import { ActionError } from '../_auth-ui/action-error'
@@ -51,7 +53,7 @@ export function ConsentNoticeDialog({
     setPending('agree')
     setError(null)
     try {
-      const result = await agreeToCurrentRevision()
+      const result = await runAction(() => agreeToCurrentRevision())
       if (result.ok) {
         onAgreed()
         return
@@ -71,13 +73,21 @@ export function ConsentNoticeDialog({
     markLpNotice('logout')
     // 作る途中の一時リストの下書きも、ログアウトと同じく捨てる(「同意しないでログアウト」)。
     discardCreateDraft()
+    // 成功の時は終えない(use-logout.ts と同じ)。
+    const release = holdActions()
     try {
       await signOut()
     } catch (e) {
-      unstable_rethrow(e)
+      try {
+        unstable_rethrow(e)
+      } catch (redirected) {
+        leaveToTop()
+        throw redirected
+      }
     }
     clearLpNotice()
     setError('logout')
+    release()
     setPending(null)
   }
 

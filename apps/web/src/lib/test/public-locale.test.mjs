@@ -1,4 +1,4 @@
-// 英語の公開ページと、公開ページの言語の切り替え(PR4)。公開ページは言語と cookie を要求から読まない(CSP の nonce のため、頁は要求ごとに描く)。
+// 英語の公開ページと、公開ページの言語の切り替え(PR4)。公開ページは言語を要求から読まず、session の cookie の有無は lib/auth/session-presence だけが見る(CSP の nonce のため、頁は要求ごとに描く)。
 // build の後の HTML の確かめ(切り替えの行き先・Set-Cookie・日本語の混入)は、偽の env の next start に curl で行う(PR の記録)。
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
@@ -44,8 +44,8 @@ describe('公開ページの言語の切り替え(T21 の (4))', () => {
   })
 })
 
-describe('公開ページは言語と cookie を要求から読まない', () => {
-  it('_public・(site)・en の下で next/headers と cookies() を使わない(nonce は lib/security/nonce の requestNonce だけが読む)', () => {
+describe('公開ページは言語を要求から読まず、session の cookie の有無は lib/auth/session-presence だけが見る', () => {
+  it('_public・(site)・en の下で next/headers と cookies() を使わない(nonce は lib/security/nonce の requestNonce、session の cookie の有無は lib/auth/session-presence だけが読む)', () => {
     const files = [...sourceFiles(join(APP, '_public')), ...sourceFiles(join(APP, '(site)')), ...sourceFiles(join(APP, 'en'))]
     assert.ok(files.length > 20, `走査したファイルが少なすぎる: ${files.length}`)
     for (const f of files) {
@@ -62,8 +62,15 @@ describe('公開ページは言語と cookie を要求から読まない', () =>
 describe('英語の頁の行き先は英語の頁を指す(R2)', () => {
   it('足の行き先は言語ごと(英語は /en の下)で、足は切り替えを持つ', () => {
     const footer = read('_public/site-footer.tsx')
-    assert.match(footer, /en: \{ about: '\/en#about', terms: '\/en\/terms', privacy: '\/en\/privacy', news: '\/en\/news' \}/)
+    assert.match(footer, /en: \{ about: '\/en#about', terms: '\/en\/terms', privacy: '\/en\/privacy', news: '\/en\/news', licenses: '\/en\/licenses' \}/)
     assert.match(footer, /<LangLinks locale=\{locale\} path=\{paths\[page\]\} \/>/)
+  })
+  it('出典の頁へのリンクは、足・LP・アプリの画面に無い(届く道はポリシーの文)', () => {
+    const footer = read('_public/site-footer.tsx')
+    assert.doesNotMatch(footer.slice(footer.indexOf('const links')), /licenses/)
+    for (const f of [...sourceFiles(join(APP, '_ui')), ...sourceFiles(join(APP, '(app)')), join(APP, '_public/home-view.tsx')]) {
+      assert.doesNotMatch(readFileSync(f, 'utf8'), /['"`]\/(?:en\/)?licenses['"`]/, f)
+    }
   })
   it('頭と戻る: 英語は /en', () => {
     assert.match(read('_public/site-header.tsx'), /locale === 'en' \? '\/en' : '\/'/)
@@ -80,7 +87,7 @@ describe('英語の頁の行き先は英語の頁を指す(R2)', () => {
     const pub = read('_public/site-footer.tsx')
     assert.ok(pub.indexOf('<LangLinks') < pub.indexOf('</nav>'))
   })
-  it('切り替えを出す頁は 8 頁だけ(/about・/coming-soon・/share には無い)', () => {
+  it('切り替えを出す頁は 10 頁だけ(/about・/coming-soon・/share には無い)', () => {
     for (const rel of ['(site)/about', '(site)/coming-soon', '(site)/share']) {
       for (const f of sourceFiles(join(APP, rel))) assert.doesNotMatch(readFileSync(f, 'utf8'), /LangLinks|qs-lsw/, f)
     }

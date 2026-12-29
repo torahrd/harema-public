@@ -13,10 +13,16 @@
     "./search-scope": "./search-scope/index.ts",
     "./lists": "./lists/index.ts",
     "./pin-colors": "./pin-colors/index.ts",
+    "./memo": "./memo/index.ts",
+    "./memo-map": "./memo-map/index.ts",
+    "./memo-shop": "./memo-shop/index.ts",
+    "./shop-search": "./shop-search/index.ts",
     "./share-url": "./share-url/index.ts",
     "./share-parse": "./share-parse/index.ts",
+    "./share-end": "./share-end/index.ts",
     "./shared-list-confirm": "./shared-list-confirm/index.ts",
-    "./ja-name": "./ja-name/index.ts"
+    "./ja-name": "./ja-name/index.ts",
+    "./place-import": "./place-import/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

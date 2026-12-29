@@ -8,7 +8,7 @@ import { useEffect, useId, useState } from 'react'
 import { sharedListHref, sharedListPath } from '@harema/shared/constants'
 import { countPlaceKinds, deleteConfirmKey, removeConfirmKey } from '@harema/shared/shared-list-confirm'
 import { clientEnv } from '@/env/client'
-import { markSessionNotice } from '@/lib/session-notice'
+import { leaveToLogin } from '@/lib/session-ended'
 import { takeSharedAddedNotice } from '@/lib/shared-lists/added-notice'
 import { discardCreateDraft, putCreateDraft } from '@/lib/shared-lists/create-draft'
 import { needsConsentNotice, newAddDraft, pickHref } from '@/lib/shared-lists/draft-flow'
@@ -120,8 +120,7 @@ function SharedDetailView({ detail, counts, searchOpen, userId, consentNotice }:
   const hasUnsaved = detail.places.some((place) => place.savedPlaceId === null)
 
   const toLogin = () => {
-    markSessionNotice()
-    router.replace('/login')
+    leaveToLogin()
   }
 
   const copyLink = async () => {

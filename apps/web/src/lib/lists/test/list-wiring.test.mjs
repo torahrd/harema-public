@@ -68,10 +68,11 @@ describe('T-W9(b) Server Action', () => {
     const body = block(actions, 'setPlaceLists')
     assert.ok(!body.includes('revalidate'))
   })
-  it('revalidatePath は revalidateListPages の中だけ(/map・/saved・/lists)', () => {
-    assert.equal(actions.split('revalidatePath(').length - 1, 3)
+  it('revalidatePath は revalidateListPages の中だけ(/memo・/map・/saved・/lists)', () => {
+    assert.equal(actions.split('revalidatePath(').length - 1, 4)
     assert.ok(
-      actions.includes("revalidatePath('/map')") &&
+      actions.includes("revalidatePath('/memo')") &&
+        actions.includes("revalidatePath('/map')") &&
         actions.includes("revalidatePath('/saved')") &&
         actions.includes("revalidatePath('/lists')"),
     )

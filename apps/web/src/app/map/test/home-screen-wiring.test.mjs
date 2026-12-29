@@ -17,7 +17,7 @@ describe('ホーム画面に追加する案内の配線', () => {
     assert.deepEqual(ja.web.homeScreen, {
       title: 'ホーム画面に追加',
       body1: 'ホーム画面に追加すると、ほかのアプリの共有から保存できます。',
-      body2: '右のメニューからも、あとで追加できます。',
+      body2: '「設定」からも、あとで追加できます。',
       never: 'もう表示しない',
       add: '追加する',
     })
@@ -60,6 +60,10 @@ describe('ホーム画面に追加する案内の配線', () => {
     const k = drawer.indexOf("{t('itemWithdraw')}")
     assert.ok(i > 0 && j > i && k > j)
     assert.match(drawer, /\{onAddToHome && \(/)
+    // メモの「設定」も、同じ条件・同じ呼び方。
+    const memo = read('../../memo/memo-app.tsx')
+    assert.match(memo, /addHome: installPrompt\.canAdd/)
+    assert.match(memo, /onAddHome=\{\(\) => installPrompt\.add\(false\)\}/)
     assert.match(screen, /onAddToHome=\{installPrompt\.canAdd \? \(\) => installPrompt\.add\(false\) : undefined\}/)
     assert.equal(readFileSync(new URL('../../../../../mobile/src/account/drawer-items.ts', import.meta.url), 'utf8').includes('ホーム画面'), false)
   })

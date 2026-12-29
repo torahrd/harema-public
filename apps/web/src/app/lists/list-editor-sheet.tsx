@@ -1,6 +1,5 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { LIST_ICON_MAX_LENGTH, LIST_NAME_MAX_LENGTH } from '@harema/shared/constants'
@@ -12,7 +11,7 @@ import { ListDeleteDialog } from './list-delete-dialog'
 import { useColorMode } from './list-mark'
 import { SheetFrame, type SheetFrameApi } from './list-sheet'
 import type { ListItem } from './types'
-import { markSessionNotice } from '@/lib/session-notice'
+import { leaveToLogin } from '@/lib/session-ended'
 
 /**
  * 名前とアイコンのシート(作る・変える・消す)。作る時は題 = 「新しいリスト」・主のボタン = 「作成する」。
@@ -44,7 +43,6 @@ export function ListEditorSheet({
   onDeleted,
   onClosed,
 }: ListEditorSheetProps) {
-  const router = useRouter()
   const t = useTranslations('web.lists')
   const sheet = useTranslations('web.saveSheet')
   const common = useTranslations('web.common')
@@ -87,8 +85,7 @@ export function ListEditorSheet({
           return
         }
         if (result.reason === 'unauthenticated') {
-          markSessionNotice()
-          router.replace('/login')
+          leaveToLogin()
           return
         }
         if (result.reason === 'invalid_input' && icon !== null) {
@@ -103,8 +100,7 @@ export function ListEditorSheet({
           return
         }
         if (result.reason === 'unauthenticated') {
-          markSessionNotice()
-          router.replace('/login')
+          leaveToLogin()
           return
         }
         if (result.reason === 'invalid_input' && icon !== null) {
@@ -136,8 +132,7 @@ export function ListEditorSheet({
         return
       }
       if (result.reason === 'unauthenticated') {
-        markSessionNotice()
-        router.replace('/login')
+        leaveToLogin()
         return
       }
       setConfirmOpen(false)

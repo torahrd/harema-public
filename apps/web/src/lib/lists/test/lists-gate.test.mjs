@@ -51,7 +51,7 @@ describe('T-A6 page 3 つは listsOpen が偽ならリストを読まない', ()
 })
 
 describe('lists-screen T2 「リスト」の画面(/lists)の page の守りと門', () => {
-  it('認証 → profiles → 同意の判定 → 閉じていれば /map → リストの読み、の順に並ぶ', () => {
+  it('認証 → profiles → 同意の判定 → 閉じていれば最初の画面 → リストの読み、の順に並ぶ', () => {
     const marks = [
       'getVerifiedUser()',
       'if (!user) return <SessionEndedRedirect />',
@@ -60,7 +60,7 @@ describe('lists-screen T2 「リスト」の画面(/lists)の page の守りと�
       "redirect('/onboarding')",
       'readAgreementState(supabase)',
       'if (!listsOpen)',
-      "redirect('/map')",
+      'redirect(HOME_PATH)',
       'readListsWithMembers(supabase)',
     ]
     let at = -1

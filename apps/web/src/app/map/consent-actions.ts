@@ -14,6 +14,7 @@ export async function agreeToCurrentRevision(): Promise<{ ok: boolean }> {
   if (!user) return { ok: false }
   const result = await recordCurrentAgreement(await createUserSupabase())
   if (result !== 'recorded' && result !== 'already') return { ok: false }
+  revalidatePath('/memo')
   revalidatePath('/map')
   return { ok: true }
 }

@@ -31,7 +31,8 @@ export function isPopupCancellation(error: unknown): boolean {
   return typeof code === 'string' && POPUP_CANCEL_CODES.includes(code)
 }
 
-export const DEFAULT_NEXT_PATH = '/map'
+/** 最初の画面(`home-path.ts` の `HOME_PATH` と同じ値)。 */
+export const DEFAULT_NEXT_PATH = '/memo'
 
 /** サーバが判定済みの戻り先(`POST /auth/session` の応答の `next`)でも、`/` で始まる同じ origin の相対パスだけを使う。 */
 export function clientNextPath(next: unknown): string {

@@ -6,11 +6,14 @@ export type Article = { no: number; heading: string; paragraphs: Paragraph[] }
 export type LegalDocument = { title: string; revisedOn: string; preamble: string[]; articles: Article[] }
 export const terms: LegalDocument = {
   "title": "利用規約",
-  "revisedOn": "2026.12.18",
+  "revisedOn": "2026.12.29",
   "preamble": [
-    "改定のお知らせ(2026.12.18)",
-    "2026.12.18 に、本規約の第 6 条を次のとおり改定しました。本改定は、保存していない店も、検索や地図で選んで一時リストに入れられるようにするためのものです。改定後の本規約は、同意いただいた利用者に対し、同意の時点から適用します。検索や地図で選んだ店を一時リストに入れる際にも、同意をお願いします。",
-    "第 6 条 5 項で、一時リストの作成に選べる店に検索や地図で選んだ店を加えます。検索や地図で選んだ店を一時リストに入れても、保存した店には加わりません。"
+    "改定のお知らせ(2026.12.29)",
+    "2026.12.29 に、本規約の第 3 条を次のとおり改定しました。本改定は、利用者の年齢の確認を求める法令に対応するためのものです。あわせて、店の名前・ジャンル・場所を保存する形への変更と、画面の構成の変更に伴い、第 6 条、第 7 条および第 10 条を改定しました。改定後の本規約は、同意いただいた利用者に対し、同意の時点から適用します。",
+    "第 3 条 7 項に、法令が求める場合に iOS アプリで年齢の区分を確認し、13 歳未満の方のアプリの利用を止めることを加えます。",
+    "第 6 条 1 項に、利用者が「シェア」から店の名前と Google マップのリンクを送る場合についての記載を加えます。",
+    "第 7 条 2 項に、店の名前・ジャンル・場所を、公開されている店と駅のデータから付けることを加えます。",
+    "第 10 条 1 項の、退会の操作を行う場所の記載を改めます。"
   ],
   "articles": [
     {
@@ -167,7 +170,7 @@ export const terms: LegalDocument = {
         {
           "no": 7,
           "sentences": [
-            "利用できるのは 13 歳以上の方です。13 歳未満の方は利用できません。18 歳未満の方は、親権者その他の法定代理人の同意をあらかじめ得てください。本サービスには、年齢や法定代理人の同意を確認するしくみはありません。"
+            "利用できるのは 13 歳以上の方です。13 歳未満の方は利用できません。18 歳未満の方は、親権者その他の法定代理人の同意をあらかじめ得てください。法令が求める場合は、プライバシーポリシー第 11 条 3 項のとおり、iOS アプリで年齢の区分を確認し、13 歳未満の方のアプリの利用を止めます。この場合を除き、年齢を確認しません。法定代理人の同意を確認するしくみはありません。"
           ],
           "items": [],
           "blocks": []
@@ -263,7 +266,7 @@ export const terms: LegalDocument = {
         {
           "no": 1,
           "sentences": [
-            "保存した店・状態・メモ・出典は、利用者本人のための記録です。5 項の一時リストを除き、他の利用者へ公開・共有する機能はありません。ユーザー名も他の利用者に表示せず、重複を許容します。"
+            "保存した店・状態・メモ・出典は、利用者本人のための記録です。5 項の一時リストと、利用者が店の画面の「シェア」から、自ら選んだ相手に店の名前と Google マップのリンクを送る場合を除き、他の利用者へ公開・共有する機能はありません。ユーザー名も他の利用者に表示せず、重複を許容します。"
           ],
           "items": [],
           "blocks": []
@@ -353,7 +356,7 @@ export const terms: LegalDocument = {
         {
           "no": 2,
           "sentences": [
-            "店名・住所・営業時間・電話番号・ウェブサイトなどは、Google から取得して表示します。表示のために端末のメモリに一時保持する場合があります。運営者は、その正確性・最新性・完全性を保証しません。訪問前に必要な情報を店へ確認してください。"
+            "保存した店の名前・ジャンル・場所(最寄りの駅の名前など)は、公開されている店と駅のデータから付けるか、利用者が入力します。このデータの提供元は、https://harema.app/licenses に記載しています。名前を付けていない店の店名のほか、住所・営業時間・電話番号・ウェブサイトなどは、Google から取得して表示します。表示のために端末のメモリに一時保持する場合があります。運営者は、これらの情報の正確性・最新性・完全性を保証しません。訪問前に必要な情報を店へ確認してください。"
           ],
           "items": [],
           "blocks": []
@@ -435,7 +438,7 @@ export const terms: LegalDocument = {
         {
           "no": 1,
           "sentences": [
-            "利用者は、地図画面の右上のメニューからいつでも退会できます。"
+            "利用者は、本サービスの画面からいつでも退会できます。"
           ],
           "items": [],
           "blocks": []
@@ -625,12 +628,24 @@ export const terms: LegalDocument = {
 }
 export const privacy: LegalDocument = {
   "title": "プライバシーポリシー",
-  "revisedOn": "2026.12.22",
+  "revisedOn": "2026.12.29",
   "preamble": [
-    "改定のお知らせ(2026.12.22)",
-    "2026.12.22 に、本ポリシーを次のとおり改定しました。本改定は、地図のピンの色を選べるようにし、アイコンに代えて色でリストを分けられるようにするためのものです。保存する情報に、地図の表示の設定とリストの色を加えました。改定後の本ポリシーは、同意いただいた利用者に対し、同意の時点から適用します。ピンの色やリストの分け方を設定する際にも、同意をお願いします。",
-    "第 1 条(2)のプロフィールに、地図の表示の設定(ピンの色とリストの分け方)を加えます。",
-    "第 1 条(4)のリストに、リストの色を加えます。",
+    "改定のお知らせ(2026.12.29)",
+    "2026.12.29 に、本ポリシーを次のとおり改定しました。本改定は、利用者の年齢の確認を求める法令に対応するためと、公開ページのボタンやリンクを押した回数を数えるためのものです。取得する情報に、Apple から受け取る年齢の区分を加えました。あわせて、店の名前の取り扱いと画面の構成の変更に伴い、保存する情報に、保存した店の名前・ジャンル・場所などを加え、検索に入力した文字列と現在地の取り扱いに関する記載を改めました。改定後の本ポリシーは、同意いただいた利用者に対し、同意の時点から適用します。ただし、ログインしていない方については、法令が求める起動時の確認のため、同意の前でも第 11 条 3 項の年齢の区分の確認を行います。法令により重要な変更を知らせる対象となる方かどうかの確認は、改定をお知らせする前に行います。また、公開ページを開いた時にログインしていない方については、ログインの画面へ進むボタンやリンクを押した回数の集計を、改定した日から行います。",
+    "第 1 条の前段に、公開されている店と駅のデータを保存することを加えます。",
+    "第 1 条(4)に、保存した店の名前・ジャンル・場所などを加えます。",
+    "第 1 条(5)と第 5 条 5 項に、保存した後に出典の題名を取得する場合があることを加えます。",
+    "第 1 条(6)に、年齢の区分と、利用を止めていることを示す印を加えます。",
+    "第 2 条に、年齢の区分を確認する目的を加えます。",
+    "第 4 条 6 項に、現在地を、保存した店までの距離の計算にも使うことを加えます。",
+    "第 4 条 8 項に、店を追加するときに入力した文字列の取り扱いを加えます。",
+    "第 5 条 1 項に、一覧を近い順に並べ替えるときにも現在地を取得することを加えます。",
+    "第 5 条 2 項に、公開されている店のデータにある店の名前と緯度経度を、Google へ送ることを加えます。",
+    "第 5 条 4 項と第 7 条 1 項に、検索に入力した文字列を、Supabase へ送ることを加えます。",
+    "第 5 条 8 項に、公開ページのアクセス解析でボタンやリンクを押した回数を数えることを加えます。",
+    "第 8 条 1 項に、ログインしている方が、ログインの画面へ進むボタンやリンクを押した回数を含めないために、Cookie の有無を確かめることを加えます。",
+    "第 9 条 4 項に、管理権限の鍵の用途を加えます。",
+    "第 11 条に、年齢の区分の受け取り方、13 歳未満の方の iOS アプリの利用を止めること、法令により重要な変更を知らせる対象となる方かどうかの確かめ方を加えます。",
     "hareMa(以下「本サービス」)の運営者は、利用者の情報を次のとおり取り扱います。本ポリシーは利用規約の一部です。利用規約は https://harema.app/terms です。ログインでは、Apple・Google・Firebase と通信します。本ポリシーは、この通信や、公開ページ(一時リストのページを含みます)の閲覧および一時リストへの投票に伴う情報にも適用します。本ポリシーは、harema.app の web と、スマートフォンのアプリの両方に適用します。web とアプリで取り扱いが異なるところは、「web では」「iOS アプリでは」と書きます。"
   ],
   "articles": [
@@ -640,7 +655,7 @@ export const privacy: LegalDocument = {
       "paragraphs": [
         {
           "sentences": [
-            "本サービスのデータベースには、次の情報を保存します。なお、店そのものの共通データには、Google の場所の識別子・緯度経度・取得日時を保存します。この記録は利用者の識別子を持たず、利用者と店の結び付きは(4)に保存します。店名・住所・種別・営業時間・電話番号・ウェブサイトは、このデータベースには保存しません。"
+            "本サービスのデータベースには、次の情報を保存します。なお、店そのものの共通データには、Google の場所の識別子・緯度経度・取得日時を保存します。また、店を探して名前を付けるために、公開されている店と駅のデータ(店の名前・ジャンル・場所・緯度経度など。以下「店のデータ」といいます。提供元は https://harema.app/licenses に記載しています)を保存します。これらの記録は利用者の識別子を持たず、利用者と店の結び付きは(4)に保存します。Google から取得した店名・住所・種別・営業時間・電話番号・ウェブサイトは、このデータベースには保存しません。"
           ],
           "items": [],
           "blocks": []
@@ -778,6 +793,24 @@ export const privacy: LegalDocument = {
                   ]
                 },
                 {
+                  "label": "店の名前・ジャンル・場所",
+                  "sentences": [
+                    "店の名前(100 文字まで)、ジャンル(20 文字まで)、場所(最寄りの駅の名前など。40 文字まで)です。店のデータから付けたもの、または本人が入力したものを保存します。店のデータの候補を選ばずに保存したときは、検索に入力した文字列を、店の名前と場所として保存します。"
+                  ]
+                },
+                {
+                  "label": "店のデータとの対応",
+                  "sentences": [
+                    "店のデータから名前を付けた店の、そのデータにおける番号と緯度経度です。"
+                  ]
+                },
+                {
+                  "label": "店のデータを確かめた記録",
+                  "sentences": [
+                    "名前を付けていない店に名前を付けるために(第 5 条 2 項)、その店の近くにある店を何軒まで確かめたか、いつ確かめたか、その日に何軒確かめたか、および確かめ終えたかどうかを示す記録です。店のデータから名前を付けた店を、Google の情報の中にある同じ店と結び付けられなかったときは、結び付けられるか確かめた日時も記録します。"
+                  ]
+                },
+                {
                   "label": "保存状態",
                   "sentences": [
                     "「行きたい」「また行きたい」「もういい」のいずれかです。"
@@ -837,7 +870,7 @@ export const privacy: LegalDocument = {
             {
               "kind": "paragraph",
               "sentences": [
-                "出典に URL を入力すると、保存を確定する前に、そのページの題名を取得します。同時取得・同じ URL の再取得・短時間の過剰な取得を防ぐため、次を一時保存します。"
+                "出典に URL を入力すると、保存を確定する前、または保存した後に、そのページの題名を取得します。同時取得・同じ URL の再取得・短時間の過剰な取得を防ぐため、次を一時保存します。"
               ]
             },
             {
@@ -912,6 +945,12 @@ export const privacy: LegalDocument = {
                   "label": "共有から渡す情報(iOS アプリ)",
                   "sentences": [
                     "他のアプリの共有の画面から本サービスへ URL や文字を送ると、iOS アプリの共有の拡張は、URL から共有した人を示す追跡の印を除いて、出典の候補と検索語に分けます。本体のアプリで続けるときは、渡すまでの間、これを端末のキーチェーンに置き、本体のアプリが読んだときに消します。共有の拡張で選んだ店を本体のアプリで一時リストに入れるときは、その店の識別子も同じく置き、既にある一時リストに入れるときは、その一時リストの識別子も置きます。10 分より古いものは使いません。共有の拡張の中での検索と保存、および一時リストに入れる操作は、iOS アプリと同じ経路で行います(第 5 条)。保存を確定すると、出典は(4)の記録になります。保存せずに一時リストに入れたときは、出典を(4)の記録にしません(題名の取得の一時記録は(5)のとおりです)。"
+                  ]
+                },
+                {
+                  "label": "年齢の区分(iOS アプリ)",
+                  "sentences": [
+                    "第 11 条 3 項の場合に、Apple から年齢の区分を受け取ります。区分は端末にも保存しません。年齢の確認に関して端末に残すのは、利用を止めている間にその状態を示す印だけです。この印は端末のキーチェーンに保存し、13 歳以上であること、または法令による確認の対象でないことを確かめたときに消します。退会やログアウトでは消えず、アプリを削除した後も端末に残ることがあります。"
                   ]
                 }
               ]
@@ -1040,6 +1079,14 @@ export const privacy: LegalDocument = {
           "no": 9,
           "sentences": [
             "サービスの保守・障害対応"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 10,
+          "sentences": [
+            "法令に基づき年齢の区分を確認し、13 歳未満の方の iOS アプリの利用を止めること"
           ],
           "items": [],
           "blocks": []
@@ -1244,7 +1291,7 @@ export const privacy: LegalDocument = {
         {
           "no": 6,
           "sentences": [
-            "現在地は、許可を得て端末から取得し、地図上の表示に一時利用します。本サービスのデータベースやサーバーへ座標を保存・送信せず、画面を離れると取得を止めます。端末の設定から許可を取り消せます。Google への地図の表示範囲の送信は、次条 1 項のとおりです。iOS アプリでは、検索の候補を寄せるための地図の表示範囲を、本サービスのサーバーを通して Google へ送ります。現在地へ地図を移した直後は、この範囲の中心が現在地になります。本サービスのサーバーは、これを保存しません。"
+            "現在地は、許可を得て端末から取得し、地図上の表示と、保存した店までの距離の計算(近い順の並べ替え、徒歩圏内の絞り込み、徒歩時間の目安の表示)に一時利用します。本サービスのデータベースやサーバーへ座標を保存・送信せず、画面を離れると取得を止めます。端末の設定から許可を取り消せます。Google への地図の表示範囲の送信は、次条 1 項のとおりです。iOS アプリでは、検索の候補を寄せるための地図の表示範囲を、本サービスのサーバーを通して Google へ送ります。現在地へ地図を移した直後は、この範囲の中心が現在地になります。本サービスのサーバーは、これを保存しません。"
           ],
           "items": [],
           "blocks": []
@@ -1260,7 +1307,7 @@ export const privacy: LegalDocument = {
         {
           "no": 8,
           "sentences": [
-            "検索に入力した文字列は、本サービスのデータベースに保存しません。検索のため Google へ送信します。iOS アプリでは、本サービスのサーバーを通して送信します(第 5 条 2 項)。選んで保存した店および一時リストに入れた店は、第 1 条(4)の記録になります。"
+            "検索に入力した文字列は、店の名前と場所として保存する場合(第 1 条(4))を除き、本サービスのデータベースに保存しません。一覧に店を追加するときは、入力に合わせて候補を表示するため、入力の途中の文字も、その都度本サービスのサーバーへ送り、店のデータから店を探します(第 5 条 4 項)。店のデータに見つからないときと、そのほかの検索では、Google へ送信します。iOS アプリでは、Google へ送信する場合も、本サービスのサーバーを通して送信します(第 5 条 2 項)。選んで保存した店および一時リストに入れた店は、第 1 条(4)の記録になります。"
           ],
           "items": [],
           "blocks": []
@@ -1281,7 +1328,7 @@ export const privacy: LegalDocument = {
         {
           "no": 1,
           "sentences": [
-            "地図・検索・店情報の表示(Google) —— 本サービスは Google Maps API(Google Maps Platform)を使用します。web では、ブラウザから Google へ、地図表示のリクエスト、検索文字列、地図の表示範囲、選択・表示する店の識別子が送られます。Google は、Google Maps Platform へのリクエストを記録し、通常その記録には端末の IP アドレス、リクエストの URL とパラメーター、日時、ブラウザと OS に関する情報が含まれると公表しています。検索の候補を近くの場所に寄せるために送るのは、現在地そのものではなく地図の表示範囲です。現在地へ地図を移動した後は、その範囲に現在地の周辺が含まれます。web の地図の画面では、位置情報の許可を端末のブラウザの許可の画面で求め、許可を得たときに、端末から現在地(緯度経度)を取得して、Google が提供する地図と場所の情報の上に現在地を表示します。取得した現在地は、本サービスのサーバーへ送らず、地図の表示範囲を通じて検索の候補の優先付けにだけ使い、許可は端末の設定でいつでも取り消せます。Google は、受け取る検索語・IP アドレス・緯度経度などのデータを、自社の製品とサービスの提供と改善のために利用し、保持することがあります。Google のプライバシーポリシー(https://policies.google.com/privacy)を参照により本ポリシーに組み込みます。"
+            "地図・検索・店情報の表示(Google) —— 本サービスは Google Maps API(Google Maps Platform)を使用します。web では、ブラウザから Google へ、地図表示のリクエスト、検索文字列、地図の表示範囲、選択・表示する店の識別子が送られます。Google は、Google Maps Platform へのリクエストを記録し、通常その記録には端末の IP アドレス、リクエストの URL とパラメーター、日時、ブラウザと OS に関する情報が含まれると公表しています。検索の候補を近くの場所に寄せるために送るのは、現在地そのものではなく地図の表示範囲です。現在地へ地図を移動した後は、その範囲に現在地の周辺が含まれます。web の地図の画面と一覧(近い順に並べ替えるとき)では、位置情報の許可を端末のブラウザの許可の画面で求め、許可を得たときに、端末から現在地(緯度経度)を取得します。地図の画面では、Google が提供する地図と場所の情報の上に現在地を表示します。取得した現在地は、本サービスのサーバーへ送らず、保存した店までの距離の計算(第 4 条 6 項)と、地図の表示範囲を通じた検索の候補の優先付けにだけ使い、許可は端末の設定でいつでも取り消せます。Google は、受け取る検索語・IP アドレス・緯度経度などのデータを、自社の製品とサービスの提供と改善のために利用し、保持することがあります。Google のプライバシーポリシー(https://policies.google.com/privacy)を参照により本ポリシーに組み込みます。"
           ],
           "items": [],
           "blocks": [
@@ -1294,7 +1341,7 @@ export const privacy: LegalDocument = {
             {
               "kind": "paragraph",
               "sentences": [
-                "iOS アプリでは、地図の表示に Google Maps SDK for iOS を使い、端末から Google へ、地図表示のリクエストが送られます。検索文字列、地図の表示範囲、選択・表示する店の識別子は、端末から Google へ直接ではなく、本サービスのサーバーを通して送ります(次項)。Google は、この SDK に添えた Apple への申告(プライバシーマニフェスト)で、この SDK が、端末の識別子、クラッシュ・性能・操作の記録、その他の情報を、機能の提供と分析のために収集すると示しています。これらは Google が受け取るもので、運営者は受け取りません。地図の画面では、位置情報の許可を iOS の許可の画面で求めます。許可を得て取得した現在地(緯度経度)を、そのまま本サービスのサーバーへ送ることはありません。ただし iOS アプリでは、検索の候補を近くの場所に寄せるために、地図の表示範囲を本サービスのサーバーに送ります(現在地へ地図を移した直後は、この範囲の中心が現在地になります)。本サービスのサーバーは、これを Google へ渡すだけで、保存しません。"
+                "iOS アプリでは、地図の表示に Google Maps SDK for iOS を使い、端末から Google へ、地図表示のリクエストが送られます。検索文字列、地図の表示範囲、選択・表示する店の識別子は、端末から Google へ直接ではなく、本サービスのサーバーを通して送ります(次項)。Google は、この SDK に添えた Apple への申告(プライバシーマニフェスト)で、この SDK が、端末の識別子、クラッシュ・性能・操作の記録、その他の情報を、機能の提供と分析のために収集すると示しています。これらは Google が受け取るもので、運営者は受け取りません。地図の画面と一覧(近い順に並べ替えるとき)では、位置情報の許可を iOS の許可の画面で求めます。許可を得て取得した現在地(緯度経度)を、そのまま本サービスのサーバーへ送ることはありません。ただし iOS アプリでは、検索の候補を近くの場所に寄せるために、地図の表示範囲を本サービスのサーバーに送ります(現在地へ地図を移した直後は、この範囲の中心が現在地になります)。本サービスのサーバーは、これを Google へ渡すだけで、保存しません。"
               ]
             }
           ]
@@ -1310,6 +1357,12 @@ export const privacy: LegalDocument = {
               "kind": "paragraph",
               "sentences": [
                 "iOS アプリでは、検索の候補と、表示用の店名・住所なども、端末から本サービスのサーバーを通して Google Places API から取得し、端末のメモリに一時保持します。検索の候補は、入力に合わせて出すため、入力の途中の文字も、その都度送ります。このとき本サービスのサーバーから Google へ送るのは、検索文字列、地図の表示範囲、店の識別子で、利用者の識別子は送りません。本サービスのサーバーは、これらを保存しません。このリクエストでも、本サービスのサーバーの IP アドレス、検索文字列・地図の表示範囲・店の識別子を含むパラメーター、日時が記録されることがあります。"
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "sentences": [
+                "店のデータにある店については、営業時間などを Google から取得するために、Google の情報の中から同じ店を探します。そのため、店を保存したときと、営業時間などを表示するときに、本サービスのサーバーから Google Places API へ、店のデータにある店の名前と緯度経度を送ります。保存した店のうち、名前を付けていない店については、本人が一覧または地図を開いたときに、その店の近くにある店を店のデータから探し、見つけた店の名前と緯度経度を、同じように Google へ送ります。同じ店であると確かめられたときは、店のデータから名前・ジャンル・場所を付けます。同じ店を探すときに送るのは店のデータにある情報だけで、利用者が入力した文字列、現在地、利用者の識別子は送りません。これらのリクエストでも、本サービスのサーバーの IP アドレス、店の名前と緯度経度を含むパラメーター、日時が記録されることがあります。"
               ]
             }
           ]
@@ -1332,14 +1385,14 @@ export const privacy: LegalDocument = {
         {
           "no": 4,
           "sentences": [
-            "データの保存と認証の確認(Supabase) —— web では、本サービスのサーバーは、第 1 条の情報の保存・読み出し・削除のため、データベースを運営する Supabase へ要求を送ります。要求には、誰の要求かを確認するため、ログインの ID トークンを添えます。ID トークンに含まれる情報は、第 1 条(6)のとおりです。一時リストのページでの読み出しと投票の要求は、ログインしていない人の要求として、ID トークンを添えずに送ります。"
+            "データの保存と認証の確認(Supabase) —— web では、本サービスのサーバーは、第 1 条の情報の保存・読み出し・削除のため、および検索に入力した文字列を使って店のデータから店を探すために、データベースを運営する Supabase へ要求を送ります。要求には、誰の要求かを確認するため、ログインの ID トークンを添えます。ID トークンに含まれる情報は、第 1 条(6)のとおりです。一時リストのページでの読み出しと投票の要求は、ログインしていない人の要求として、ID トークンを添えずに送ります。"
           ],
           "items": [],
           "blocks": [
             {
               "kind": "paragraph",
               "sentences": [
-                "iOS アプリでは、保存した店の一覧の表示・編集・削除、一時リストの作成・表示・変更・削除と、投票数および投票した人のニックネームの表示、ユーザー名の登録と変更、ログインの有効性の確認とログアウトの記録、退会と登録の中止の処理を、端末から Supabase へ直接求めます。要求には ID トークンを添え、データベースの行単位のアクセス制御(第 9 条 3 項)で、本人の記録だけを扱います。この要求では、端末の IP アドレスなどの通信の情報が Supabase に伝わります。新しい店の保存、保存していない店を一時リストに入れる時の実在確認、および出典の題名取得は、本サービスのサーバーを通します。"
+                "iOS アプリでは、保存した店の一覧の表示・編集・削除、一時リストの作成・表示・変更・削除と、投票数および投票した人のニックネームの表示、ユーザー名の登録と変更、ログインの有効性の確認とログアウトの記録、退会と登録の中止の処理を、端末から Supabase へ直接求めます。要求には ID トークンを添え、データベースの行単位のアクセス制御(第 9 条 3 項)で、本人の記録だけを扱います。この要求では、端末の IP アドレスなどの通信の情報が Supabase に伝わります。新しい店の保存、店のデータを使った店の検索と名前の付与、保存していない店を一時リストに入れる時の実在確認、および出典の題名取得は、本サービスのサーバーを通します。"
               ]
             }
           ]
@@ -1347,7 +1400,7 @@ export const privacy: LegalDocument = {
         {
           "no": 5,
           "sentences": [
-            "出典 URL の題名取得(入力された URL のサイト) —— 保存前に、本サービスのサーバーから URL へ接続し、ページの題名を取得します。アクセス先には URL と本サービスのサーバーの通信情報が伝わり、記録される場合があります。利用者の端末から直接接続する処理ではありません。保存をやめても通信は既に行われますので、URL に個人情報や秘密を含めないでください。"
+            "出典 URL の題名取得(入力された URL のサイト) —— 保存を確定する前、または保存した後に、本サービスのサーバーから URL へ接続し、ページの題名を取得します。アクセス先には URL と本サービスのサーバーの通信情報が伝わり、記録される場合があります。利用者の端末から直接接続する処理ではありません。保存をやめても、通信が既に行われていることがありますので、URL に個人情報や秘密を含めないでください。"
           ],
           "items": [],
           "blocks": []
@@ -1371,7 +1424,7 @@ export const privacy: LegalDocument = {
         {
           "no": 8,
           "sentences": [
-            "公開ページのアクセス解析(Google アナリティクス) —— web の公開ページ(一時リストのページを除きます)には、Google のアクセス解析のサービス Google アナリティクスの部品(タグ)を組み込みます。部品は、利用者のブラウザから Google へ、表示しているページの URL とその前に見ていたページの URL、ページの題名、ブラウザ・OS・画面の情報、言語、おおよその地域、日時、ページを見ていた時間やスクロールなどの操作の情報と、Cookie に置く識別子を送ります。運営者の目的は、公開ページを見た人の数・来た経路・見ていた時間を、利用者ごとに分けない集計として知り、本サービスの案内を改善することです。運営者が見るのは Google が作る集計だけです。ログインの後の画面では、この部品を動かさず、店の識別子を含む URL を送りません。Google での取り扱いは、Google のプライバシーポリシー(https://policies.google.com/privacy)と、Google のサービスを使うサイトやアプリから得た情報の使い方の説明(https://policies.google.com/technologies/partner-sites)に従います。送信を止めたい場合は、Google が提供する Google アナリティクス オプトアウト アドオンを使うか、ブラウザの設定で Cookie を拒むことができます。"
+            "公開ページのアクセス解析(Google アナリティクス) —— web の公開ページ(一時リストのページを除きます)には、Google のアクセス解析のサービス Google アナリティクスの部品(タグ)を組み込みます。部品は、利用者のブラウザから Google へ、表示しているページの URL とその前に見ていたページの URL、ページの題名、ブラウザ・OS・画面の情報、言語、おおよその地域、日時、ページを見ていた時間、操作の情報(スクロール、ボタンやリンクを押したことなど)と、Cookie に置く識別子を送ります。運営者の目的は、公開ページを見た人の数・来た経路・見ていた時間と、ボタンやリンクを押した回数を、利用者ごとに分けない集計として知り、本サービスの案内を改善することです。運営者が見るのは Google が作る集計だけです。ログインの後の画面では、この部品を動かさず、店の識別子を含む URL を送りません。Google での取り扱いは、Google のプライバシーポリシー(https://policies.google.com/privacy)と、Google のサービスを使うサイトやアプリから得た情報の使い方の説明(https://policies.google.com/technologies/partner-sites)に従います。送信を止めたい場合は、Google が提供する Google アナリティクス オプトアウト アドオンを使うか、ブラウザの設定で Cookie を拒むことができます。"
           ],
           "items": [],
           "blocks": []
@@ -1472,7 +1525,7 @@ export const privacy: LegalDocument = {
                 [
                   "Supabase",
                   "データベース",
-                  "第 1 条の情報、ログインの ID トークンを添えた要求(iOS アプリでは、端末からの要求と、その IP アドレスなどの通信の情報)"
+                  "第 1 条の情報、検索に入力した文字列、ログインの ID トークンを添えた要求(iOS アプリでは、端末からの要求と、その IP アドレスなどの通信の情報)"
                 ],
                 [
                   "Vercel",
@@ -1621,7 +1674,7 @@ export const privacy: LegalDocument = {
         {
           "no": 1,
           "sentences": [
-            "本サービスが設定する Cookie(harema_session)は、ログインのセッションの保持に使います。Cookie には、ログインに使う ID トークンと、その更新に使う更新用の鍵を、暗号化して入れています。Cookie の有効期間は、ログインから 30 日です。ID トークンの有効期限は 1 時間ですが、期限が近いときに自動で更新するため、1 時間ごとにログアウトするしくみではありません。ログインから 30 日を過ぎると、あらためてログインが必要です。ログインの後のメニューで表示する言語を選んだときと、ログインの画面で言語を選んでログインしたときは、利用規約と本ポリシーへの同意が記録されている場合に限り、選んだ言語(日本語か英語)を Cookie(harema_locale)に保存します。保存の期間は、保存したときから 1 年間です。その後にログインしたときは、そのときから 1 年間に延ばします。この Cookie はブラウザで動くプログラムからは読み取れない設定で、ログインの情報は入りません。"
+            "本サービスが設定する Cookie(harema_session)は、ログインのセッションの保持に使います。公開ページを開いた時にこの Cookie がある場合は、そのページでログインの画面へ進むボタンやリンクを押した回数を、第 5 条 8 項のアクセス解析に含めません。Cookie には、ログインに使う ID トークンと、その更新に使う更新用の鍵を、暗号化して入れています。Cookie の有効期間は、ログインから 30 日です。ID トークンの有効期限は 1 時間ですが、期限が近いときに自動で更新するため、1 時間ごとにログアウトするしくみではありません。ログインから 30 日を過ぎると、あらためてログインが必要です。ログインの後のメニューで表示する言語を選んだときと、ログインの画面で言語を選んでログインしたときは、利用規約と本ポリシーへの同意が記録されている場合に限り、選んだ言語(日本語か英語)を Cookie(harema_locale)に保存します。保存の期間は、保存したときから 1 年間です。その後にログインしたときは、そのときから 1 年間に延ばします。この Cookie はブラウザで動くプログラムからは読み取れない設定で、ログインの情報は入りません。"
           ],
           "items": [],
           "blocks": []
@@ -1706,7 +1759,7 @@ export const privacy: LegalDocument = {
         {
           "no": 4,
           "sentences": [
-            "管理権限の鍵はサーバー側だけで使い、アプリでの用途を、Google の Place Details で検証した店の位置情報の保存に限定します。退会と登録の中止では、この鍵を使わず、サーバーで検証した本人のログインの ID トークンから対象のアカウントを特定して処理します。"
+            "管理権限の鍵はサーバー側だけで使い、アプリでの用途を、Google の Place Details で検証した店の位置情報の保存と、店のデータにある店と同一であると確かめた Google の場所の識別子の保存に限定します。退会と登録の中止では、この鍵を使わず、サーバーで検証した本人のログインの ID トークンから対象のアカウントを特定して処理します。"
           ],
           "items": [],
           "blocks": []
@@ -1855,7 +1908,7 @@ export const privacy: LegalDocument = {
         {
           "no": 1,
           "sentences": [
-            "利用できるのは 13 歳以上の方です。13 歳未満の方は登録や利用をしないでください。年齢を確認するしくみがないため、13 歳未満の方から情報を受け取る可能性を排除できるわけではありません。"
+            "利用できるのは 13 歳以上の方です。13 歳未満の方は登録や利用をしないでください。第 3 項の場合を除き年齢を確認しないため、13 歳未満の方から情報を受け取る可能性を排除できるわけではありません。"
           ],
           "items": [],
           "blocks": []
@@ -1871,7 +1924,15 @@ export const privacy: LegalDocument = {
         {
           "no": 3,
           "sentences": [
-            "13 歳未満の方による利用が分かった場合や、法定代理人から相談があった場合は、第 13 条の窓口で確認のうえ、利用停止・削除などの対応を行います。"
+            "利用者の年齢の確認を求める法令が適用される場合、iOS アプリは、Apple の機能(Declared Age Range)から年齢の区分を受け取ります。ログインしていない場合はアプリの起動時またはログインの操作の時に、ログインしている場合は本ポリシーへの同意の後に受け取ります。生年月日は受け取りません。年齢の区分は、13 歳未満の方の iOS アプリの利用を止めるためだけに端末の中で使い、本サービスのサーバーや第三者へ送信せず、確認の後は保存しません。13 歳未満の区分を受け取ったときは、iOS アプリの利用を止め、ログインしている方がその場で退会できるようにします。また、法令によりアプリの重要な変更を知らせる対象となる方かどうかの答えを、Apple の機能から受け取ります。この答えは、改定をお知らせする前に、Apple の画面でもお知らせするかどうかを端末の中で決めるためだけに使い、送信も保存もしません。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 4,
+          "sentences": [
+            "前項のほかに、13 歳未満の方による利用が分かった場合や、法定代理人から相談があった場合は、第 13 条の窓口で確認のうえ、利用停止・削除などの対応を行います。"
           ],
           "items": [],
           "blocks": []
@@ -1951,12 +2012,15 @@ export const privacy: LegalDocument = {
 // English reference translations (docs/legal/en). The Japanese version prevails.
 export const termsEn: LegalDocument = {
   "title": "Terms of Use",
-  "revisedOn": "2026.12.18",
+  "revisedOn": "2026.12.29",
   "preamble": [
     "This is an English translation for reference. The Japanese version is the official version, and if there is any inconsistency between the two, the Japanese version prevails.",
-    "Notice of revision (2026.12.18)",
-    "On 2026.12.18, Article 6 of these Terms was revised as follows. This revision is so that places that are not saved can also be chosen by searching or on the map and put in a temporary list. The revised Terms apply to users who agree to them, from the time they agree. We also ask for your consent when you put a place chosen by searching or on the map in a temporary list.",
-    "In Article 6, paragraph 5, places chosen by searching or on the map are added to the places that can be chosen when creating a temporary list. A place chosen by searching or on the map is not added to the user’s saved places when it is put in a temporary list."
+    "Notice of revision (2026.12.29)",
+    "On 2026.12.29, Article 3 of these Terms was revised as follows. This revision is to comply with laws that require confirmation of users’ ages. At the same time, Article 6, Article 7, and Article 10 were revised in line with the change to storing the names, genres, and areas of places, and the change in the layout of screens. The revised Terms apply to users who agree to them, from the time they agree.",
+    "In Article 3, paragraph 7, it is added that, where required by law, the iOS app confirms the user’s age range and stops people under 13 from using the app.",
+    "In Article 6, paragraph 1, a description is added of the case where a user sends a place’s name and a Google Maps link using “Share”.",
+    "In Article 7, paragraph 2, it is added that the names, genres, and areas of places are taken from publicly available place and station data.",
+    "In Article 10, paragraph 1, the description of where users carry out account deletion is revised."
   ],
   "articles": [
     {
@@ -2113,7 +2177,7 @@ export const termsEn: LegalDocument = {
         {
           "no": 7,
           "sentences": [
-            "The Service may be used only by people aged 13 or older. People under 13 may not use it. People under 18 should obtain in advance the consent of a person with parental authority or another legal representative. The Service has no mechanism to verify age or the consent of a legal representative."
+            "The Service may be used only by people aged 13 or older. People under 13 may not use it. People under 18 should obtain in advance the consent of a person with parental authority or another legal representative. Where required by law, the iOS app confirms the user’s age range as described in Article 11, paragraph 3 of the Privacy Policy and stops people under 13 from using the app. Except in that case, age is not verified. There is no mechanism to verify the consent of a legal representative."
           ],
           "items": [],
           "blocks": []
@@ -2209,7 +2273,7 @@ export const termsEn: LegalDocument = {
         {
           "no": 1,
           "sentences": [
-            "Saved places, statuses, notes, and sources are records for the user alone. Except for temporary lists under paragraph 5, there is no feature to publish or share them with other users. Usernames are also not shown to other users, and duplicates are allowed."
+            "Saved places, statuses, notes, and sources are records for the user alone. Except for temporary lists under paragraph 5, and except where a user sends a place’s name and a Google Maps link from “Share” on the place’s screen to people the user has chosen, there is no feature to publish or share them with other users. Usernames are also not shown to other users, and duplicates are allowed."
           ],
           "items": [],
           "blocks": []
@@ -2299,7 +2363,7 @@ export const termsEn: LegalDocument = {
         {
           "no": 2,
           "sentences": [
-            "Place names, addresses, business hours, phone numbers, websites, and similar information are obtained from Google and displayed. They may be held temporarily in the device’s memory for display. The Operator does not guarantee their accuracy, currency, or completeness. Users should confirm any necessary information with the place before visiting."
+            "The names, genres, and areas (such as the name of the nearest station) of saved places are taken from publicly available place and station data, or are entered by the user. The providers of this data are listed on the Service’s page about data sources (https://harema.app/en/licenses). The names of places that have not been given a name, as well as addresses, business hours, phone numbers, websites, and similar information, are obtained from Google and displayed. They may be held temporarily in the device’s memory for display. The Operator does not guarantee the accuracy, currency, or completeness of this information. Users should confirm any necessary information with the place before visiting."
           ],
           "items": [],
           "blocks": []
@@ -2381,7 +2445,7 @@ export const termsEn: LegalDocument = {
         {
           "no": 1,
           "sentences": [
-            "Users can delete their account at any time from the menu at the top right of the map screen."
+            "Users can delete their account at any time from the screens of the Service."
           ],
           "items": [],
           "blocks": []
@@ -2571,13 +2635,25 @@ export const termsEn: LegalDocument = {
 }
 export const privacyEn: LegalDocument = {
   "title": "Privacy Policy",
-  "revisedOn": "2026.12.22",
+  "revisedOn": "2026.12.29",
   "preamble": [
     "This is an English translation for reference. The Japanese version is the official version, and if there is any inconsistency between the two, the Japanese version prevails.",
-    "Notice of revision (2026.12.22)",
-    "On 2026.12.22, this Policy was revised as follows. This revision is so that users can choose the colors of the pins on the map and can sort lists by color instead of by icon. The map display settings and the color of each list have been added to the information stored. The revised Policy applies to users who agree to it, from the time they agree. We also ask for your agreement when you set the pin colors or how lists are sorted.",
-    "In Article 1 (2), the map display settings (the pin colors and how lists are sorted) are added to the profile.",
-    "In Article 1 (4), the color of the list is added to lists.",
+    "Notice of revision (2026.12.29)",
+    "On 2026.12.29, this Policy was revised as follows. This revision is to comply with laws that require confirmation of users’ ages, and to count how many times buttons and links on public pages are pressed. The age range received from Apple has been added to the information obtained. At the same time, in line with the change in how place names are handled and the change in the layout of screens, the names, genres, and areas of saved places and similar information have been added to the information stored, and the descriptions of how strings entered in a search and the current location are handled have been revised. The revised Policy applies to users who agree to it, from the time they agree. However, for users who are not logged in, the age range check described in Article 11, paragraph 3 is made even before they agree, because the law requires confirmation when the app is launched. The check of whether the law requires the user to be notified of significant changes is made before a notice of a revision is shown. In addition, for users who are not logged in when they open a public page, counting of how many times buttons or links that lead to the login screen are pressed is done from the date of the revision.",
+    "In the opening paragraph of Article 1, storing publicly available place and station data is added.",
+    "In Article 1 (4), the names, genres, and areas of saved places and similar information are added.",
+    "In Article 1 (5) and Article 5, paragraph 5, it is added that the title of a source may be fetched after saving.",
+    "In Article 1 (6), the age range and a marker showing that use is stopped are added.",
+    "In Article 2, the purpose of confirming age ranges is added.",
+    "In Article 4, paragraph 6, using the current location also to calculate the distance to saved places is added.",
+    "In Article 4, paragraph 8, how strings entered when adding a place are handled is added.",
+    "In Article 5, paragraph 1, obtaining the current location also when the list is sorted by nearest is added.",
+    "In Article 5, paragraph 2, sending to Google the names and the latitude and longitude of places in publicly available place data is added.",
+    "In Article 5, paragraph 4 and Article 7, paragraph 1, sending strings entered in a search to Supabase is added.",
+    "In Article 5, paragraph 8, counting how many times buttons and links are pressed is added to the access analytics for public pages.",
+    "In Article 8, paragraph 1, checking whether the cookie is present is added, so that presses by logged-in users of buttons or links that lead to the login screen are not included.",
+    "In Article 9, paragraph 4, a use of the administrative key is added.",
+    "In Article 11, how the age range is received, the stopping of iOS app use by people under 13, and how the app checks whether the law requires the user to be notified of significant changes are added.",
     "The Operator of hareMa (the “Service”) handles users’ information as follows. This Policy is part of the Terms of Use. See the Terms of Use (https://harema.app/en/terms). When users log in, the Service communicates with Apple, Google, and Firebase. This Policy also applies to this communication and to information that arises when public pages (including temporary list pages) are viewed and when votes are cast on temporary lists. This Policy applies to both the web version at harema.app and the smartphone app. Where handling differs between the web and the app, this Policy says “on the web” or “in the iOS app”."
   ],
   "articles": [
@@ -2587,7 +2663,7 @@ export const privacyEn: LegalDocument = {
       "paragraphs": [
         {
           "sentences": [
-            "The Service’s database stores the following information. In addition, the shared data about the places themselves stores Google’s place identifier, latitude and longitude, and the date and time of retrieval. This record has no user identifier; the link between a user and a place is stored in (4). Place names, addresses, types, business hours, phone numbers, and websites are not stored in this database."
+            "The Service’s database stores the following information. In addition, the shared data about the places themselves stores Google’s place identifier, latitude and longitude, and the date and time of retrieval. The database also stores publicly available place and station data (such as place names, genres, areas, and latitude and longitude; the “Place Data”), in order to find places and give them names. The providers of the Place Data are listed on the Service’s page about data sources (https://harema.app/en/licenses). These records have no user identifier; the link between a user and a place is stored in (4). Place names, addresses, types, business hours, phone numbers, and websites obtained from Google are not stored in this database."
           ],
           "items": [],
           "blocks": []
@@ -2725,6 +2801,24 @@ export const privacyEn: LegalDocument = {
                   ]
                 },
                 {
+                  "label": "Name, genre, and area of the place",
+                  "sentences": [
+                    "The place’s name (up to 100 characters), genre (up to 20 characters), and area (such as the name of the nearest station; up to 40 characters). What is taken from the Place Data or entered by the user is saved. When a place is saved without choosing a suggestion from the Place Data, the string entered in the search is saved as the place’s name and area."
+                  ]
+                },
+                {
+                  "label": "Link to the Place Data",
+                  "sentences": [
+                    "For a place named from the Place Data, its number in that data and its latitude and longitude."
+                  ]
+                },
+                {
+                  "label": "Record of checks against the Place Data",
+                  "sentences": [
+                    "A record kept in order to give names to places that have not been given a name (Article 5, paragraph 2), showing how many of the places near that place have been checked, when they were checked, how many were checked on that day, and whether the checking is complete. When a place named from the Place Data could not be matched to the same place in Google’s information, the date and time of the check for that match is also recorded."
+                  ]
+                },
+                {
                   "label": "Status",
                   "sentences": [
                     "One of “Want to go”, “Would go back”, or “Not for me”."
@@ -2784,7 +2878,7 @@ export const privacyEn: LegalDocument = {
             {
               "kind": "paragraph",
               "sentences": [
-                "When a URL is entered as a source, the page title is fetched before saving is confirmed. To prevent simultaneous fetches, repeated fetches of the same URL, and excessive fetching in a short time, the following is stored temporarily."
+                "When a URL is entered as a source, the page title is fetched before saving is confirmed or after saving. To prevent simultaneous fetches, repeated fetches of the same URL, and excessive fetching in a short time, the following is stored temporarily."
               ]
             },
             {
@@ -2859,6 +2953,12 @@ export const privacyEn: LegalDocument = {
                   "label": "Information passed on from sharing (iOS app)",
                   "sentences": [
                     "When a URL or text is sent to the Service from another app’s share screen, the iOS app’s share extension removes from the URL any tracking marks that identify the person who shared it, and splits it into a source candidate and a search term. When the user continues in the main app, the share extension keeps this in the device’s keychain until it is handed over, and it is deleted when the main app reads it. When a place chosen in the share extension is put in a temporary list in the main app, the identifier of that place is kept in the same way, and when it is put in an existing temporary list, the identifier of that temporary list is also kept. Items older than 10 minutes are not used. Searching, saving, and putting a place in a temporary list within the share extension are done by the same route as in the iOS app (Article 5). When saving is confirmed, the source becomes a record in (4). When a place is put in a temporary list without being saved, the source does not become a record in (4) (the temporary record of the title fetch is as described in (5))."
+                  ]
+                },
+                {
+                  "label": "Age range (iOS app)",
+                  "sentences": [
+                    "In the case described in Article 11, paragraph 3, the app receives an age range from Apple. The age range is not stored, even on the device. The only thing kept on the device in connection with the age check is a marker showing that use is stopped, which is stored in the device’s keychain while use is stopped. This marker is erased when it is confirmed that the user is 13 or older or that the legal requirement does not apply to the user. It is not erased by account deletion or logout, and it may remain on the device after the app is deleted."
                   ]
                 }
               ]
@@ -2987,6 +3087,14 @@ export const privacyEn: LegalDocument = {
           "no": 9,
           "sentences": [
             "Maintenance of the Service and handling of failures"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 10,
+          "sentences": [
+            "To confirm users’ age ranges as required by law and to stop iOS app use by people under 13"
           ],
           "items": [],
           "blocks": []
@@ -3191,7 +3299,7 @@ export const privacyEn: LegalDocument = {
         {
           "no": 6,
           "sentences": [
-            "The current location is obtained from the device with permission and is used temporarily for display on the map. Coordinates are not stored in or sent to the Service’s database or servers, and obtaining stops when the user leaves the screen. Permission can be revoked in the device’s settings. The sending of the map’s display area to Google is as set out in paragraph 1 of the next Article. In the iOS app, the map’s display area, used to bias search suggestions toward nearby places, is sent to Google through the Service’s server. Right after the map is moved to the current location, the center of this area is the current location. The Service’s server does not store it."
+            "The current location is obtained from the device with permission and is used temporarily for display on the map and for calculating the distance to saved places (sorting by nearest, narrowing down to places within walking distance, and showing estimated walking times). Coordinates are not stored in or sent to the Service’s database or servers, and obtaining stops when the user leaves the screen. Permission can be revoked in the device’s settings. The sending of the map’s display area to Google is as set out in paragraph 1 of the next Article. In the iOS app, the map’s display area, used to bias search suggestions toward nearby places, is sent to Google through the Service’s server. Right after the map is moved to the current location, the center of this area is the current location. The Service’s server does not store it."
           ],
           "items": [],
           "blocks": []
@@ -3207,7 +3315,7 @@ export const privacyEn: LegalDocument = {
         {
           "no": 8,
           "sentences": [
-            "Strings entered in a search are not stored in the Service’s database. They are sent to Google for the search. In the iOS app, they are sent through the Service’s server (Article 5, paragraph 2). A place that the user selects and saves, and a place that the user puts in a temporary list, become records in Article 1 (4)."
+            "Strings entered in a search are not stored in the Service’s database, except when they are saved as a place’s name and area (Article 1 (4)). When a user adds a place to the list, suggestions are shown as the user types, so text that is only partly entered is also sent each time to the Service’s server, and places are looked up in the Place Data (Article 5, paragraph 4). When no place is found in the Place Data, and in other searches, the strings are sent to Google. In the iOS app, strings sent to Google are also sent through the Service’s server (Article 5, paragraph 2). A place that the user selects and saves, and a place that the user puts in a temporary list, become records in Article 1 (4)."
           ],
           "items": [],
           "blocks": []
@@ -3228,7 +3336,7 @@ export const privacyEn: LegalDocument = {
         {
           "no": 1,
           "sentences": [
-            "Map, search, and place display (Google) —— The Service uses the Google Maps API (Google Maps Platform). On the web, map display requests, search strings, the map’s display area, and the identifiers of places that are selected or displayed are sent from the browser to Google. Google has stated that it logs requests to Google Maps Platform, and that these logs normally include the device’s IP address, the request URL and parameters, the date and time, and information about the browser and OS. What is sent to bias search suggestions toward nearby places is not the current location itself but the map’s display area. After the map is moved to the current location, that area includes the surroundings of the current location. On the web’s map screen, permission for location is requested through the device browser’s permission screen, and when permission is given, the current location (latitude and longitude) is obtained from the device and shown on the map and place information provided by Google. The obtained current location is not sent to the Service’s server and is used only, through the map’s display area, to prioritize search suggestions, and permission can be revoked at any time in the device’s settings. Google may use and retain the data it receives, such as search terms, IP addresses, and latitude and longitude, to provide and improve its own products and services. Google’s Privacy Policy (https://policies.google.com/privacy) is incorporated into this Policy by reference."
+            "Map, search, and place display (Google) —— The Service uses the Google Maps API (Google Maps Platform). On the web, map display requests, search strings, the map’s display area, and the identifiers of places that are selected or displayed are sent from the browser to Google. Google has stated that it logs requests to Google Maps Platform, and that these logs normally include the device’s IP address, the request URL and parameters, the date and time, and information about the browser and OS. What is sent to bias search suggestions toward nearby places is not the current location itself but the map’s display area. After the map is moved to the current location, that area includes the surroundings of the current location. On the web’s map screen and list (when sorting by nearest), permission for location is requested through the device browser’s permission screen, and when permission is given, the current location (latitude and longitude) is obtained from the device. On the map screen, the current location is shown on the map and place information provided by Google. The obtained current location is not sent to the Service’s server and is used only to calculate the distance to saved places (Article 4, paragraph 6) and, through the map’s display area, to prioritize search suggestions, and permission can be revoked at any time in the device’s settings. Google may use and retain the data it receives, such as search terms, IP addresses, and latitude and longitude, to provide and improve its own products and services. Google’s Privacy Policy (https://policies.google.com/privacy) is incorporated into this Policy by reference."
           ],
           "items": [],
           "blocks": [
@@ -3241,7 +3349,7 @@ export const privacyEn: LegalDocument = {
             {
               "kind": "paragraph",
               "sentences": [
-                "In the iOS app, the Google Maps SDK for iOS is used to display the map, and map display requests are sent from the device to Google. Search strings, the map’s display area, and the identifiers of places that are selected or displayed are sent through the Service’s server, not directly from the device to Google (next paragraph). In its declaration to Apple that accompanies this SDK (the privacy manifest), Google states that the SDK collects device identifiers, crash, performance, and interaction records, and other information for providing features and for analytics. Google receives these, and the Operator does not. On the map screen, permission for location is requested through iOS’s permission screen. The current location (latitude and longitude) obtained with permission is not sent as it is to the Service’s server. However, in the iOS app, the map’s display area is sent to the Service’s server to bias search suggestions toward nearby places (right after the map is moved to the current location, the center of this area is the current location). The Service’s server only passes this to Google and does not store it."
+                "In the iOS app, the Google Maps SDK for iOS is used to display the map, and map display requests are sent from the device to Google. Search strings, the map’s display area, and the identifiers of places that are selected or displayed are sent through the Service’s server, not directly from the device to Google (next paragraph). In its declaration to Apple that accompanies this SDK (the privacy manifest), Google states that the SDK collects device identifiers, crash, performance, and interaction records, and other information for providing features and for analytics. Google receives these, and the Operator does not. On the map screen and the list (when sorting by nearest), permission for location is requested through iOS’s permission screen. The current location (latitude and longitude) obtained with permission is not sent as it is to the Service’s server. However, in the iOS app, the map’s display area is sent to the Service’s server to bias search suggestions toward nearby places (right after the map is moved to the current location, the center of this area is the current location). The Service’s server only passes this to Google and does not store it."
               ]
             }
           ]
@@ -3257,6 +3365,12 @@ export const privacyEn: LegalDocument = {
               "kind": "paragraph",
               "sentences": [
                 "In the iOS app, search suggestions and the place names, addresses, and similar information for display are also obtained from the Google Places API from the device through the Service’s server, and held temporarily in the device’s memory. Because suggestions are shown as the user types, text that is only partly entered is also sent each time. What the Service’s server sends to Google at this time is the search string, the map’s display area, and the place identifier; it does not send the user’s identifier. The Service’s server does not store these. For this request as well, the IP address of the Service’s server, the parameters including the search string, the map’s display area, and the place identifier, and the date and time may be logged."
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "sentences": [
+                "For a place that is in the Place Data, the same place is looked for in Google’s information in order to obtain business hours and similar information from Google. For this purpose, when the place is saved and when business hours and similar information are displayed, the Service’s server sends the place’s name and its latitude and longitude in the Place Data to the Google Places API. For saved places that have not been given a name, when the user opens the list or the map, places near that place are looked for in the Place Data, and the names and the latitude and longitude of the places found are sent to Google in the same way. When a place is confirmed to be the same place, its name, genre, and area are given from the Place Data. When looking for the same place, only information in the Place Data is sent; strings entered by the user, the current location, and the user’s identifier are not sent. For these requests as well, the IP address of the Service’s server, the parameters including the place’s name and its latitude and longitude, and the date and time may be logged."
               ]
             }
           ]
@@ -3279,14 +3393,14 @@ export const privacyEn: LegalDocument = {
         {
           "no": 4,
           "sentences": [
-            "Data storage and authentication checks (Supabase) —— On the web, the Service’s server sends requests to Supabase, which operates the database, to store, read, and delete the information in Article 1. The login ID token is attached to the requests to confirm whose request it is. The information contained in the ID token is as set out in Article 1 (6). When a temporary list is read and a vote is recorded on a temporary list page, the request is sent as a request from a person who is not logged in, without an ID token."
+            "Data storage and authentication checks (Supabase) —— On the web, the Service’s server sends requests to Supabase, which operates the database, to store, read, and delete the information in Article 1, and to look up places in the Place Data using strings entered in a search. The login ID token is attached to the requests to confirm whose request it is. The information contained in the ID token is as set out in Article 1 (6). When a temporary list is read and a vote is recorded on a temporary list page, the request is sent as a request from a person who is not logged in, without an ID token."
           ],
           "items": [],
           "blocks": [
             {
               "kind": "paragraph",
               "sentences": [
-                "In the iOS app, displaying, editing, and deleting the list of saved places, creating, displaying, changing, and deleting temporary lists and displaying their numbers of votes and the nicknames of those who voted, registering and changing the username, checking the validity of the login and recording logout, and the processing of account deletion and cancellation of registration are requested from the device directly to Supabase. The ID token is attached to the requests, and only the individual’s own records are handled, through the database’s row-level access control (Article 9, paragraph 3). In these requests, communication information such as the device’s IP address reaches Supabase. Saving a new place, confirming that a place exists when a place that is not saved is put in a temporary list, and fetching a source title go through the Service’s server."
+                "In the iOS app, displaying, editing, and deleting the list of saved places, creating, displaying, changing, and deleting temporary lists and displaying their numbers of votes and the nicknames of those who voted, registering and changing the username, checking the validity of the login and recording logout, and the processing of account deletion and cancellation of registration are requested from the device directly to Supabase. The ID token is attached to the requests, and only the individual’s own records are handled, through the database’s row-level access control (Article 9, paragraph 3). In these requests, communication information such as the device’s IP address reaches Supabase. Saving a new place, searching for places and giving names to places using the Place Data, confirming that a place exists when a place that is not saved is put in a temporary list, and fetching a source title go through the Service’s server."
               ]
             }
           ]
@@ -3294,7 +3408,7 @@ export const privacyEn: LegalDocument = {
         {
           "no": 5,
           "sentences": [
-            "Fetching the title of a source URL (the site of the URL entered) —— Before saving, the Service’s server connects to the URL and obtains the page title. The URL and the communication information of the Service’s server reach the destination, and may be logged. This is not processing in which the user’s device connects directly. The communication has already taken place even if the user decides not to save, so users should not include personal information or secrets in a URL."
+            "Fetching the title of a source URL (the site of the URL entered) —— Before saving is confirmed or after saving, the Service’s server connects to the URL and obtains the page title. The URL and the communication information of the Service’s server reach the destination, and may be logged. This is not processing in which the user’s device connects directly. The communication may already have taken place even if the user decides not to save, so users should not include personal information or secrets in a URL."
           ],
           "items": [],
           "blocks": []
@@ -3318,7 +3432,7 @@ export const privacyEn: LegalDocument = {
         {
           "no": 8,
           "sentences": [
-            "Access analytics for public pages (Google Analytics) —— The web’s public pages (excluding temporary list pages) include a component (tag) of Google Analytics, Google’s access analytics service. The component sends from the user’s browser to Google the URL of the page being displayed and of the page viewed before it, the page title, browser, OS, and screen information, the language, the approximate region, the date and time, information about operations such as time spent on the page and scrolling, and an identifier placed in a cookie. The Operator’s purpose is to learn, as aggregates that are not separated by user, how many people viewed the public pages, how they arrived, and how long they viewed, in order to improve the Service’s guidance. The Operator sees only the aggregates that Google produces. This component is not run on screens after login, and URLs that contain a place identifier are not sent. Handling at Google follows Google’s Privacy Policy (https://policies.google.com/privacy) and Google’s explanation of how it uses information from sites or apps that use its services (https://policies.google.com/technologies/partner-sites). To stop this transmission, users can use the Google Analytics Opt-out Browser Add-on provided by Google, or refuse cookies in the browser settings."
+            "Access analytics for public pages (Google Analytics) —— The web’s public pages (excluding temporary list pages) include a component (tag) of Google Analytics, Google’s access analytics service. The component sends from the user’s browser to Google the URL of the page being displayed and of the page viewed before it, the page title, browser, OS, and screen information, the language, the approximate region, the date and time, information about operations such as time spent on the page, scrolling, and pressing buttons or links, and an identifier placed in a cookie. The Operator’s purpose is to learn, as aggregates that are not separated by user, how many people viewed the public pages, how they arrived, how long they viewed, and how many times buttons and links were pressed, in order to improve the Service’s guidance. The Operator sees only the aggregates that Google produces. This component is not run on screens after login, and URLs that contain a place identifier are not sent. Handling at Google follows Google’s Privacy Policy (https://policies.google.com/privacy) and Google’s explanation of how it uses information from sites or apps that use its services (https://policies.google.com/technologies/partner-sites). To stop this transmission, users can use the Google Analytics Opt-out Browser Add-on provided by Google, or refuse cookies in the browser settings."
           ],
           "items": [],
           "blocks": []
@@ -3419,7 +3533,7 @@ export const privacyEn: LegalDocument = {
                 [
                   "Supabase",
                   "Database",
-                  "The information in Article 1, and requests with the login ID token attached (in the iOS app, requests from the device and communication information such as its IP address)"
+                  "The information in Article 1, strings entered in a search, and requests with the login ID token attached (in the iOS app, requests from the device and communication information such as its IP address)"
                 ],
                 [
                   "Vercel",
@@ -3568,7 +3682,7 @@ export const privacyEn: LegalDocument = {
         {
           "no": 1,
           "sentences": [
-            "The cookie that the Service sets (harema_session) is used to keep the login session. The cookie contains the ID token used for login and the refresh token used to renew it, in encrypted form. The cookie is valid for 30 days from login. The ID token expires after 1 hour, but it is renewed automatically when close to expiry, so users are not logged out every hour. After 30 days from login, users need to log in again. When you choose a display language in the menu after login, or log in after choosing a language on the login screen, the chosen language (Japanese or English) is stored in a cookie (harema_locale), only if your agreement to the Terms of Use and this Policy has been recorded. The cookie is kept for 1 year from when it is stored. When you log in after that, the period is extended to 1 year from that time. This cookie is set so that programs running in the browser cannot read it, and it contains no login information."
+            "The cookie that the Service sets (harema_session) is used to keep the login session. If this cookie is present when a public page is opened, the number of times buttons or links that lead to the login screen are pressed on that page is not included in the access analytics in Article 5, paragraph 8. The cookie contains the ID token used for login and the refresh token used to renew it, in encrypted form. The cookie is valid for 30 days from login. The ID token expires after 1 hour, but it is renewed automatically when close to expiry, so users are not logged out every hour. After 30 days from login, users need to log in again. When you choose a display language in the menu after login, or log in after choosing a language on the login screen, the chosen language (Japanese or English) is stored in a cookie (harema_locale), only if your agreement to the Terms of Use and this Policy has been recorded. The cookie is kept for 1 year from when it is stored. When you log in after that, the period is extended to 1 year from that time. This cookie is set so that programs running in the browser cannot read it, and it contains no login information."
           ],
           "items": [],
           "blocks": []
@@ -3653,7 +3767,7 @@ export const privacyEn: LegalDocument = {
         {
           "no": 4,
           "sentences": [
-            "The administrative key is used only on the server side, and its use in the app is limited to storing the location information of places verified with Google’s Place Details. In account deletion and cancellation of registration, this key is not used; the account concerned is identified from the ID token of the individual’s login, verified on the server, and processed."
+            "The administrative key is used only on the server side, and its use in the app is limited to storing the location information of places verified with Google’s Place Details, and storing Google’s place identifiers for places confirmed to be the same as places in the Place Data. In account deletion and cancellation of registration, this key is not used; the account concerned is identified from the ID token of the individual’s login, verified on the server, and processed."
           ],
           "items": [],
           "blocks": []
@@ -3802,7 +3916,7 @@ export const privacyEn: LegalDocument = {
         {
           "no": 1,
           "sentences": [
-            "The Service may be used only by people aged 13 or older. People under 13 should not register or use the Service. Because there is no mechanism to verify age, the possibility of receiving information from people under 13 cannot be ruled out."
+            "The Service may be used only by people aged 13 or older. People under 13 should not register or use the Service. Because age is not verified except as described in paragraph 3, the possibility of receiving information from people under 13 cannot be ruled out."
           ],
           "items": [],
           "blocks": []
@@ -3818,7 +3932,15 @@ export const privacyEn: LegalDocument = {
         {
           "no": 3,
           "sentences": [
-            "If use by a person under 13 comes to light, or if a legal representative makes an inquiry, the Operator will confirm the matter through the contact point in Article 13 and take measures such as suspending use or deleting information."
+            "Where a law requiring confirmation of users’ ages applies, the iOS app receives the user’s age range from Apple’s Declared Age Range feature. The app receives it when the app is launched or when the user starts to log in if the user is not logged in, or after the user agrees to this Policy if the user is logged in. It does not receive a date of birth. The age range is used only on the device, only to stop iOS app use by people under 13; it is not sent to the Service’s servers or to third parties, and it is not kept after the check. If the age range received is under 13, use of the iOS app is stopped, and a user who is logged in can delete their account on the spot. The iOS app also receives from Apple’s feature an answer on whether the law requires the user to be notified of significant changes to the app. This answer is used only on the device, only to decide, before a notice of a revision is shown, whether to show an Apple notice as well; it is not sent or kept."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 4,
+          "sentences": [
+            "In addition to the preceding paragraph, if use by a person under 13 comes to light, or if a legal representative makes an inquiry, the Operator will confirm the matter through the contact point in Article 13 and take measures such as suspending use or deleting information."
           ],
           "items": [],
           "blocks": []
@@ -3898,11 +4020,14 @@ export const privacyEn: LegalDocument = {
 // Bodies shown while the notice of revision is posted (docs/legal/posting). Switched to the bodies above at the effective time by legal-switch.ts.
 export const termsPosting: LegalDocument = {
   "title": "利用規約",
-  "revisedOn": "2026.12.18",
+  "revisedOn": "2026.12.29",
   "preamble": [
-    "改定のお知らせ(2026.12.18)",
-    "2026.12.18 に、本規約の第 6 条を次のとおり改定しました。本改定は、保存していない店も、検索や地図で選んで一時リストに入れられるようにするためのものです。改定後の本規約は、同意いただいた利用者に対し、同意の時点から適用します。検索や地図で選んだ店を一時リストに入れる際にも、同意をお願いします。",
-    "第 6 条 5 項で、一時リストの作成に選べる店に検索や地図で選んだ店を加えます。検索や地図で選んだ店を一時リストに入れても、保存した店には加わりません。"
+    "改定のお知らせ(2026.12.29)",
+    "2026.12.29 に、本規約の第 3 条を次のとおり改定しました。本改定は、利用者の年齢の確認を求める法令に対応するためのものです。あわせて、店の名前・ジャンル・場所を保存する形への変更と、画面の構成の変更に伴い、第 6 条、第 7 条および第 10 条を改定しました。改定後の本規約は、同意いただいた利用者に対し、同意の時点から適用します。",
+    "第 3 条 7 項に、法令が求める場合に iOS アプリで年齢の区分を確認し、13 歳未満の方のアプリの利用を止めることを加えます。",
+    "第 6 条 1 項に、利用者が「シェア」から店の名前と Google マップのリンクを送る場合についての記載を加えます。",
+    "第 7 条 2 項に、店の名前・ジャンル・場所を、公開されている店と駅のデータから付けることを加えます。",
+    "第 10 条 1 項の、退会の操作を行う場所の記載を改めます。"
   ],
   "articles": [
     {
@@ -4059,7 +4184,7 @@ export const termsPosting: LegalDocument = {
         {
           "no": 7,
           "sentences": [
-            "利用できるのは 13 歳以上の方です。13 歳未満の方は利用できません。18 歳未満の方は、親権者その他の法定代理人の同意をあらかじめ得てください。本サービスには、年齢や法定代理人の同意を確認するしくみはありません。"
+            "利用できるのは 13 歳以上の方です。13 歳未満の方は利用できません。18 歳未満の方は、親権者その他の法定代理人の同意をあらかじめ得てください。法令が求める場合は、プライバシーポリシー第 11 条 3 項のとおり、iOS アプリで年齢の区分を確認し、13 歳未満の方のアプリの利用を止めます。この場合を除き、年齢を確認しません。法定代理人の同意を確認するしくみはありません。"
           ],
           "items": [],
           "blocks": []
@@ -4155,7 +4280,7 @@ export const termsPosting: LegalDocument = {
         {
           "no": 1,
           "sentences": [
-            "保存した店・状態・メモ・出典は、利用者本人のための記録です。5 項の一時リストを除き、他の利用者へ公開・共有する機能はありません。ユーザー名も他の利用者に表示せず、重複を許容します。"
+            "保存した店・状態・メモ・出典は、利用者本人のための記録です。5 項の一時リストと、利用者が店の画面の「シェア」から、自ら選んだ相手に店の名前と Google マップのリンクを送る場合を除き、他の利用者へ公開・共有する機能はありません。ユーザー名も他の利用者に表示せず、重複を許容します。"
           ],
           "items": [],
           "blocks": []
@@ -4245,7 +4370,7 @@ export const termsPosting: LegalDocument = {
         {
           "no": 2,
           "sentences": [
-            "店名・住所・営業時間・電話番号・ウェブサイトなどは、Google から取得して表示します。表示のために端末のメモリに一時保持する場合があります。運営者は、その正確性・最新性・完全性を保証しません。訪問前に必要な情報を店へ確認してください。"
+            "保存した店の名前・ジャンル・場所(最寄りの駅の名前など)は、公開されている店と駅のデータから付けるか、利用者が入力します。このデータの提供元は、https://harema.app/licenses に記載しています。名前を付けていない店の店名のほか、住所・営業時間・電話番号・ウェブサイトなどは、Google から取得して表示します。表示のために端末のメモリに一時保持する場合があります。運営者は、これらの情報の正確性・最新性・完全性を保証しません。訪問前に必要な情報を店へ確認してください。"
           ],
           "items": [],
           "blocks": []
@@ -4327,7 +4452,7 @@ export const termsPosting: LegalDocument = {
         {
           "no": 1,
           "sentences": [
-            "利用者は、地図画面の右上のメニューからいつでも退会できます。"
+            "利用者は、本サービスの画面からいつでも退会できます。"
           ],
           "items": [],
           "blocks": []
@@ -4517,12 +4642,15 @@ export const termsPosting: LegalDocument = {
 }
 export const termsPostingEn: LegalDocument = {
   "title": "Terms of Use",
-  "revisedOn": "2026.12.18",
+  "revisedOn": "2026.12.29",
   "preamble": [
     "This is an English translation for reference. The Japanese version is the official version, and if there is any inconsistency between the two, the Japanese version prevails.",
-    "Notice of revision (2026.12.18)",
-    "On 2026.12.18, Article 6 of these Terms was revised as follows. This revision is so that places that are not saved can also be chosen by searching or on the map and put in a temporary list. The revised Terms apply to users who agree to them, from the time they agree. We also ask for your consent when you put a place chosen by searching or on the map in a temporary list.",
-    "In Article 6, paragraph 5, places chosen by searching or on the map are added to the places that can be chosen when creating a temporary list. A place chosen by searching or on the map is not added to the user’s saved places when it is put in a temporary list."
+    "Notice of revision (2026.12.29)",
+    "On 2026.12.29, Article 3 of these Terms was revised as follows. This revision is to comply with laws that require confirmation of users’ ages. At the same time, Article 6, Article 7, and Article 10 were revised in line with the change to storing the names, genres, and areas of places, and the change in the layout of screens. The revised Terms apply to users who agree to them, from the time they agree.",
+    "In Article 3, paragraph 7, it is added that, where required by law, the iOS app confirms the user’s age range and stops people under 13 from using the app.",
+    "In Article 6, paragraph 1, a description is added of the case where a user sends a place’s name and a Google Maps link using “Share”.",
+    "In Article 7, paragraph 2, it is added that the names, genres, and areas of places are taken from publicly available place and station data.",
+    "In Article 10, paragraph 1, the description of where users carry out account deletion is revised."
   ],
   "articles": [
     {
@@ -4679,7 +4807,7 @@ export const termsPostingEn: LegalDocument = {
         {
           "no": 7,
           "sentences": [
-            "The Service may be used only by people aged 13 or older. People under 13 may not use it. People under 18 should obtain in advance the consent of a person with parental authority or another legal representative. The Service has no mechanism to verify age or the consent of a legal representative."
+            "The Service may be used only by people aged 13 or older. People under 13 may not use it. People under 18 should obtain in advance the consent of a person with parental authority or another legal representative. Where required by law, the iOS app confirms the user’s age range as described in Article 11, paragraph 3 of the Privacy Policy and stops people under 13 from using the app. Except in that case, age is not verified. There is no mechanism to verify the consent of a legal representative."
           ],
           "items": [],
           "blocks": []
@@ -4775,7 +4903,7 @@ export const termsPostingEn: LegalDocument = {
         {
           "no": 1,
           "sentences": [
-            "Saved places, statuses, notes, and sources are records for the user alone. Except for temporary lists under paragraph 5, there is no feature to publish or share them with other users. Usernames are also not shown to other users, and duplicates are allowed."
+            "Saved places, statuses, notes, and sources are records for the user alone. Except for temporary lists under paragraph 5, and except where a user sends a place’s name and a Google Maps link from “Share” on the place’s screen to people the user has chosen, there is no feature to publish or share them with other users. Usernames are also not shown to other users, and duplicates are allowed."
           ],
           "items": [],
           "blocks": []
@@ -4865,7 +4993,7 @@ export const termsPostingEn: LegalDocument = {
         {
           "no": 2,
           "sentences": [
-            "Place names, addresses, business hours, phone numbers, websites, and similar information are obtained from Google and displayed. They may be held temporarily in the device’s memory for display. The Operator does not guarantee their accuracy, currency, or completeness. Users should confirm any necessary information with the place before visiting."
+            "The names, genres, and areas (such as the name of the nearest station) of saved places are taken from publicly available place and station data, or are entered by the user. The providers of this data are listed on the Service’s page about data sources (https://harema.app/en/licenses). The names of places that have not been given a name, as well as addresses, business hours, phone numbers, websites, and similar information, are obtained from Google and displayed. They may be held temporarily in the device’s memory for display. The Operator does not guarantee the accuracy, currency, or completeness of this information. Users should confirm any necessary information with the place before visiting."
           ],
           "items": [],
           "blocks": []
@@ -4947,7 +5075,7 @@ export const termsPostingEn: LegalDocument = {
         {
           "no": 1,
           "sentences": [
-            "Users can delete their account at any time from the menu at the top right of the map screen."
+            "Users can delete their account at any time from the screens of the Service."
           ],
           "items": [],
           "blocks": []
@@ -5137,12 +5265,24 @@ export const termsPostingEn: LegalDocument = {
 }
 export const privacyPosting: LegalDocument = {
   "title": "プライバシーポリシー",
-  "revisedOn": "2026.12.22",
+  "revisedOn": "2026.12.29",
   "preamble": [
-    "改定のお知らせ(2026.12.22)",
-    "2026.12.22 に、本ポリシーを次のとおり改定しました。本改定は、地図のピンの色を選べるようにし、アイコンに代えて色でリストを分けられるようにするためのものです。保存する情報に、地図の表示の設定とリストの色を加えました。改定後の本ポリシーは、同意いただいた利用者に対し、同意の時点から適用します。ピンの色やリストの分け方を設定する際にも、同意をお願いします。",
-    "第 1 条(2)のプロフィールに、地図の表示の設定(ピンの色とリストの分け方)を加えます。",
-    "第 1 条(4)のリストに、リストの色を加えます。",
+    "改定のお知らせ(2026.12.29)",
+    "2026.12.29 に、本ポリシーを次のとおり改定しました。本改定は、利用者の年齢の確認を求める法令に対応するためと、公開ページのボタンやリンクを押した回数を数えるためのものです。取得する情報に、Apple から受け取る年齢の区分を加えました。あわせて、店の名前の取り扱いと画面の構成の変更に伴い、保存する情報に、保存した店の名前・ジャンル・場所などを加え、検索に入力した文字列と現在地の取り扱いに関する記載を改めました。改定後の本ポリシーは、同意いただいた利用者に対し、同意の時点から適用します。ただし、ログインしていない方については、法令が求める起動時の確認のため、同意の前でも第 11 条 3 項の年齢の区分の確認を行います。法令により重要な変更を知らせる対象となる方かどうかの確認は、改定をお知らせする前に行います。また、公開ページを開いた時にログインしていない方については、ログインの画面へ進むボタンやリンクを押した回数の集計を、改定した日から行います。",
+    "第 1 条の前段に、公開されている店と駅のデータを保存することを加えます。",
+    "第 1 条(4)に、保存した店の名前・ジャンル・場所などを加えます。",
+    "第 1 条(5)と第 5 条 5 項に、保存した後に出典の題名を取得する場合があることを加えます。",
+    "第 1 条(6)に、年齢の区分と、利用を止めていることを示す印を加えます。",
+    "第 2 条に、年齢の区分を確認する目的を加えます。",
+    "第 4 条 6 項に、現在地を、保存した店までの距離の計算にも使うことを加えます。",
+    "第 4 条 8 項に、店を追加するときに入力した文字列の取り扱いを加えます。",
+    "第 5 条 1 項に、一覧を近い順に並べ替えるときにも現在地を取得することを加えます。",
+    "第 5 条 2 項に、公開されている店のデータにある店の名前と緯度経度を、Google へ送ることを加えます。",
+    "第 5 条 4 項と第 7 条 1 項に、検索に入力した文字列を、Supabase へ送ることを加えます。",
+    "第 5 条 8 項に、公開ページのアクセス解析でボタンやリンクを押した回数を数えることを加えます。",
+    "第 8 条 1 項に、ログインしている方が、ログインの画面へ進むボタンやリンクを押した回数を含めないために、Cookie の有無を確かめることを加えます。",
+    "第 9 条 4 項に、管理権限の鍵の用途を加えます。",
+    "第 11 条に、年齢の区分の受け取り方、13 歳未満の方の iOS アプリの利用を止めること、法令により重要な変更を知らせる対象となる方かどうかの確かめ方を加えます。",
     "hareMa(以下「本サービス」)の運営者は、利用者の情報を次のとおり取り扱います。本ポリシーは利用規約の一部です。利用規約は https://harema.app/terms です。ログインでは、Apple・Google・Firebase と通信します。本ポリシーは、この通信や、公開ページ(一時リストのページを含みます)の閲覧および一時リストへの投票に伴う情報にも適用します。本ポリシーは、harema.app の web と、スマートフォンのアプリの両方に適用します。web とアプリで取り扱いが異なるところは、「web では」「iOS アプリでは」と書きます。"
   ],
   "articles": [
@@ -5152,7 +5292,7 @@ export const privacyPosting: LegalDocument = {
       "paragraphs": [
         {
           "sentences": [
-            "本サービスのデータベースには、次の情報を保存します。なお、店そのものの共通データには、Google の場所の識別子・緯度経度・取得日時を保存します。この記録は利用者の識別子を持たず、利用者と店の結び付きは(4)に保存します。店名・住所・種別・営業時間・電話番号・ウェブサイトは、このデータベースには保存しません。"
+            "本サービスのデータベースには、次の情報を保存します。なお、店そのものの共通データには、Google の場所の識別子・緯度経度・取得日時を保存します。また、店を探して名前を付けるために、公開されている店と駅のデータ(店の名前・ジャンル・場所・緯度経度など。以下「店のデータ」といいます。提供元は https://harema.app/licenses に記載しています)を保存します。これらの記録は利用者の識別子を持たず、利用者と店の結び付きは(4)に保存します。Google から取得した店名・住所・種別・営業時間・電話番号・ウェブサイトは、このデータベースには保存しません。"
           ],
           "items": [],
           "blocks": []
@@ -5290,6 +5430,24 @@ export const privacyPosting: LegalDocument = {
                   ]
                 },
                 {
+                  "label": "店の名前・ジャンル・場所",
+                  "sentences": [
+                    "店の名前(100 文字まで)、ジャンル(20 文字まで)、場所(最寄りの駅の名前など。40 文字まで)です。店のデータから付けたもの、または本人が入力したものを保存します。店のデータの候補を選ばずに保存したときは、検索に入力した文字列を、店の名前と場所として保存します。"
+                  ]
+                },
+                {
+                  "label": "店のデータとの対応",
+                  "sentences": [
+                    "店のデータから名前を付けた店の、そのデータにおける番号と緯度経度です。"
+                  ]
+                },
+                {
+                  "label": "店のデータを確かめた記録",
+                  "sentences": [
+                    "名前を付けていない店に名前を付けるために(第 5 条 2 項)、その店の近くにある店を何軒まで確かめたか、いつ確かめたか、その日に何軒確かめたか、および確かめ終えたかどうかを示す記録です。店のデータから名前を付けた店を、Google の情報の中にある同じ店と結び付けられなかったときは、結び付けられるか確かめた日時も記録します。"
+                  ]
+                },
+                {
                   "label": "保存状態",
                   "sentences": [
                     "「行きたい」「また行きたい」「もういい」のいずれかです。"
@@ -5349,7 +5507,7 @@ export const privacyPosting: LegalDocument = {
             {
               "kind": "paragraph",
               "sentences": [
-                "出典に URL を入力すると、保存を確定する前に、そのページの題名を取得します。同時取得・同じ URL の再取得・短時間の過剰な取得を防ぐため、次を一時保存します。"
+                "出典に URL を入力すると、保存を確定する前、または保存した後に、そのページの題名を取得します。同時取得・同じ URL の再取得・短時間の過剰な取得を防ぐため、次を一時保存します。"
               ]
             },
             {
@@ -5424,6 +5582,12 @@ export const privacyPosting: LegalDocument = {
                   "label": "共有から渡す情報(iOS アプリ)",
                   "sentences": [
                     "他のアプリの共有の画面から本サービスへ URL や文字を送ると、iOS アプリの共有の拡張は、URL から共有した人を示す追跡の印を除いて、出典の候補と検索語に分けます。本体のアプリで続けるときは、渡すまでの間、これを端末のキーチェーンに置き、本体のアプリが読んだときに消します。共有の拡張で選んだ店を本体のアプリで一時リストに入れるときは、その店の識別子も同じく置き、既にある一時リストに入れるときは、その一時リストの識別子も置きます。10 分より古いものは使いません。共有の拡張の中での検索と保存、および一時リストに入れる操作は、iOS アプリと同じ経路で行います(第 5 条)。保存を確定すると、出典は(4)の記録になります。保存せずに一時リストに入れたときは、出典を(4)の記録にしません(題名の取得の一時記録は(5)のとおりです)。"
+                  ]
+                },
+                {
+                  "label": "年齢の区分(iOS アプリ)",
+                  "sentences": [
+                    "第 11 条 3 項の場合に、Apple から年齢の区分を受け取ります。区分は端末にも保存しません。年齢の確認に関して端末に残すのは、利用を止めている間にその状態を示す印だけです。この印は端末のキーチェーンに保存し、13 歳以上であること、または法令による確認の対象でないことを確かめたときに消します。退会やログアウトでは消えず、アプリを削除した後も端末に残ることがあります。"
                   ]
                 }
               ]
@@ -5552,6 +5716,14 @@ export const privacyPosting: LegalDocument = {
           "no": 9,
           "sentences": [
             "サービスの保守・障害対応"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 10,
+          "sentences": [
+            "法令に基づき年齢の区分を確認し、13 歳未満の方の iOS アプリの利用を止めること"
           ],
           "items": [],
           "blocks": []
@@ -5756,7 +5928,7 @@ export const privacyPosting: LegalDocument = {
         {
           "no": 6,
           "sentences": [
-            "現在地は、許可を得て端末から取得し、地図上の表示に一時利用します。本サービスのデータベースやサーバーへ座標を保存・送信せず、画面を離れると取得を止めます。端末の設定から許可を取り消せます。Google への地図の表示範囲の送信は、次条 1 項のとおりです。iOS アプリでは、検索の候補を寄せるための地図の表示範囲を、本サービスのサーバーを通して Google へ送ります。現在地へ地図を移した直後は、この範囲の中心が現在地になります。本サービスのサーバーは、これを保存しません。"
+            "現在地は、許可を得て端末から取得し、地図上の表示と、保存した店までの距離の計算(近い順の並べ替え、徒歩圏内の絞り込み、徒歩時間の目安の表示)に一時利用します。本サービスのデータベースやサーバーへ座標を保存・送信せず、画面を離れると取得を止めます。端末の設定から許可を取り消せます。Google への地図の表示範囲の送信は、次条 1 項のとおりです。iOS アプリでは、検索の候補を寄せるための地図の表示範囲を、本サービスのサーバーを通して Google へ送ります。現在地へ地図を移した直後は、この範囲の中心が現在地になります。本サービスのサーバーは、これを保存しません。"
           ],
           "items": [],
           "blocks": []
@@ -5772,7 +5944,7 @@ export const privacyPosting: LegalDocument = {
         {
           "no": 8,
           "sentences": [
-            "検索に入力した文字列は、本サービスのデータベースに保存しません。検索のため Google へ送信します。iOS アプリでは、本サービスのサーバーを通して送信します(第 5 条 2 項)。選んで保存した店および一時リストに入れた店は、第 1 条(4)の記録になります。"
+            "検索に入力した文字列は、店の名前と場所として保存する場合(第 1 条(4))を除き、本サービスのデータベースに保存しません。一覧に店を追加するときは、入力に合わせて候補を表示するため、入力の途中の文字も、その都度本サービスのサーバーへ送り、店のデータから店を探します(第 5 条 4 項)。店のデータに見つからないときと、そのほかの検索では、Google へ送信します。iOS アプリでは、Google へ送信する場合も、本サービスのサーバーを通して送信します(第 5 条 2 項)。選んで保存した店および一時リストに入れた店は、第 1 条(4)の記録になります。"
           ],
           "items": [],
           "blocks": []
@@ -5793,7 +5965,7 @@ export const privacyPosting: LegalDocument = {
         {
           "no": 1,
           "sentences": [
-            "地図・検索・店情報の表示(Google) —— 本サービスは Google Maps API(Google Maps Platform)を使用します。web では、ブラウザから Google へ、地図表示のリクエスト、検索文字列、地図の表示範囲、選択・表示する店の識別子が送られます。Google は、Google Maps Platform へのリクエストを記録し、通常その記録には端末の IP アドレス、リクエストの URL とパラメーター、日時、ブラウザと OS に関する情報が含まれると公表しています。検索の候補を近くの場所に寄せるために送るのは、現在地そのものではなく地図の表示範囲です。現在地へ地図を移動した後は、その範囲に現在地の周辺が含まれます。web の地図の画面では、位置情報の許可を端末のブラウザの許可の画面で求め、許可を得たときに、端末から現在地(緯度経度)を取得して、Google が提供する地図と場所の情報の上に現在地を表示します。取得した現在地は、本サービスのサーバーへ送らず、地図の表示範囲を通じて検索の候補の優先付けにだけ使い、許可は端末の設定でいつでも取り消せます。Google は、受け取る検索語・IP アドレス・緯度経度などのデータを、自社の製品とサービスの提供と改善のために利用し、保持することがあります。Google のプライバシーポリシー(https://policies.google.com/privacy)を参照により本ポリシーに組み込みます。"
+            "地図・検索・店情報の表示(Google) —— 本サービスは Google Maps API(Google Maps Platform)を使用します。web では、ブラウザから Google へ、地図表示のリクエスト、検索文字列、地図の表示範囲、選択・表示する店の識別子が送られます。Google は、Google Maps Platform へのリクエストを記録し、通常その記録には端末の IP アドレス、リクエストの URL とパラメーター、日時、ブラウザと OS に関する情報が含まれると公表しています。検索の候補を近くの場所に寄せるために送るのは、現在地そのものではなく地図の表示範囲です。現在地へ地図を移動した後は、その範囲に現在地の周辺が含まれます。web の地図の画面と一覧(近い順に並べ替えるとき)では、位置情報の許可を端末のブラウザの許可の画面で求め、許可を得たときに、端末から現在地(緯度経度)を取得します。地図の画面では、Google が提供する地図と場所の情報の上に現在地を表示します。取得した現在地は、本サービスのサーバーへ送らず、保存した店までの距離の計算(第 4 条 6 項)と、地図の表示範囲を通じた検索の候補の優先付けにだけ使い、許可は端末の設定でいつでも取り消せます。Google は、受け取る検索語・IP アドレス・緯度経度などのデータを、自社の製品とサービスの提供と改善のために利用し、保持することがあります。Google のプライバシーポリシー(https://policies.google.com/privacy)を参照により本ポリシーに組み込みます。"
           ],
           "items": [],
           "blocks": [
@@ -5806,7 +5978,7 @@ export const privacyPosting: LegalDocument = {
             {
               "kind": "paragraph",
               "sentences": [
-                "iOS アプリでは、地図の表示に Google Maps SDK for iOS を使い、端末から Google へ、地図表示のリクエストが送られます。検索文字列、地図の表示範囲、選択・表示する店の識別子は、端末から Google へ直接ではなく、本サービスのサーバーを通して送ります(次項)。Google は、この SDK に添えた Apple への申告(プライバシーマニフェスト)で、この SDK が、端末の識別子、クラッシュ・性能・操作の記録、その他の情報を、機能の提供と分析のために収集すると示しています。これらは Google が受け取るもので、運営者は受け取りません。地図の画面では、位置情報の許可を iOS の許可の画面で求めます。許可を得て取得した現在地(緯度経度)を、そのまま本サービスのサーバーへ送ることはありません。ただし iOS アプリでは、検索の候補を近くの場所に寄せるために、地図の表示範囲を本サービスのサーバーに送ります(現在地へ地図を移した直後は、この範囲の中心が現在地になります)。本サービスのサーバーは、これを Google へ渡すだけで、保存しません。"
+                "iOS アプリでは、地図の表示に Google Maps SDK for iOS を使い、端末から Google へ、地図表示のリクエストが送られます。検索文字列、地図の表示範囲、選択・表示する店の識別子は、端末から Google へ直接ではなく、本サービスのサーバーを通して送ります(次項)。Google は、この SDK に添えた Apple への申告(プライバシーマニフェスト)で、この SDK が、端末の識別子、クラッシュ・性能・操作の記録、その他の情報を、機能の提供と分析のために収集すると示しています。これらは Google が受け取るもので、運営者は受け取りません。地図の画面と一覧(近い順に並べ替えるとき)では、位置情報の許可を iOS の許可の画面で求めます。許可を得て取得した現在地(緯度経度)を、そのまま本サービスのサーバーへ送ることはありません。ただし iOS アプリでは、検索の候補を近くの場所に寄せるために、地図の表示範囲を本サービスのサーバーに送ります(現在地へ地図を移した直後は、この範囲の中心が現在地になります)。本サービスのサーバーは、これを Google へ渡すだけで、保存しません。"
               ]
             }
           ]
@@ -5822,6 +5994,12 @@ export const privacyPosting: LegalDocument = {
               "kind": "paragraph",
               "sentences": [
                 "iOS アプリでは、検索の候補と、表示用の店名・住所なども、端末から本サービスのサーバーを通して Google Places API から取得し、端末のメモリに一時保持します。検索の候補は、入力に合わせて出すため、入力の途中の文字も、その都度送ります。このとき本サービスのサーバーから Google へ送るのは、検索文字列、地図の表示範囲、店の識別子で、利用者の識別子は送りません。本サービスのサーバーは、これらを保存しません。このリクエストでも、本サービスのサーバーの IP アドレス、検索文字列・地図の表示範囲・店の識別子を含むパラメーター、日時が記録されることがあります。"
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "sentences": [
+                "店のデータにある店については、営業時間などを Google から取得するために、Google の情報の中から同じ店を探します。そのため、店を保存したときと、営業時間などを表示するときに、本サービスのサーバーから Google Places API へ、店のデータにある店の名前と緯度経度を送ります。保存した店のうち、名前を付けていない店については、本人が一覧または地図を開いたときに、その店の近くにある店を店のデータから探し、見つけた店の名前と緯度経度を、同じように Google へ送ります。同じ店であると確かめられたときは、店のデータから名前・ジャンル・場所を付けます。同じ店を探すときに送るのは店のデータにある情報だけで、利用者が入力した文字列、現在地、利用者の識別子は送りません。これらのリクエストでも、本サービスのサーバーの IP アドレス、店の名前と緯度経度を含むパラメーター、日時が記録されることがあります。"
               ]
             }
           ]
@@ -5844,14 +6022,14 @@ export const privacyPosting: LegalDocument = {
         {
           "no": 4,
           "sentences": [
-            "データの保存と認証の確認(Supabase) —— web では、本サービスのサーバーは、第 1 条の情報の保存・読み出し・削除のため、データベースを運営する Supabase へ要求を送ります。要求には、誰の要求かを確認するため、ログインの ID トークンを添えます。ID トークンに含まれる情報は、第 1 条(6)のとおりです。一時リストのページでの読み出しと投票の要求は、ログインしていない人の要求として、ID トークンを添えずに送ります。"
+            "データの保存と認証の確認(Supabase) —— web では、本サービスのサーバーは、第 1 条の情報の保存・読み出し・削除のため、および検索に入力した文字列を使って店のデータから店を探すために、データベースを運営する Supabase へ要求を送ります。要求には、誰の要求かを確認するため、ログインの ID トークンを添えます。ID トークンに含まれる情報は、第 1 条(6)のとおりです。一時リストのページでの読み出しと投票の要求は、ログインしていない人の要求として、ID トークンを添えずに送ります。"
           ],
           "items": [],
           "blocks": [
             {
               "kind": "paragraph",
               "sentences": [
-                "iOS アプリでは、保存した店の一覧の表示・編集・削除、一時リストの作成・表示・変更・削除と、投票数および投票した人のニックネームの表示、ユーザー名の登録と変更、ログインの有効性の確認とログアウトの記録、退会と登録の中止の処理を、端末から Supabase へ直接求めます。要求には ID トークンを添え、データベースの行単位のアクセス制御(第 9 条 3 項)で、本人の記録だけを扱います。この要求では、端末の IP アドレスなどの通信の情報が Supabase に伝わります。新しい店の保存、保存していない店を一時リストに入れる時の実在確認、および出典の題名取得は、本サービスのサーバーを通します。"
+                "iOS アプリでは、保存した店の一覧の表示・編集・削除、一時リストの作成・表示・変更・削除と、投票数および投票した人のニックネームの表示、ユーザー名の登録と変更、ログインの有効性の確認とログアウトの記録、退会と登録の中止の処理を、端末から Supabase へ直接求めます。要求には ID トークンを添え、データベースの行単位のアクセス制御(第 9 条 3 項)で、本人の記録だけを扱います。この要求では、端末の IP アドレスなどの通信の情報が Supabase に伝わります。新しい店の保存、店のデータを使った店の検索と名前の付与、保存していない店を一時リストに入れる時の実在確認、および出典の題名取得は、本サービスのサーバーを通します。"
               ]
             }
           ]
@@ -5859,7 +6037,7 @@ export const privacyPosting: LegalDocument = {
         {
           "no": 5,
           "sentences": [
-            "出典 URL の題名取得(入力された URL のサイト) —— 保存前に、本サービスのサーバーから URL へ接続し、ページの題名を取得します。アクセス先には URL と本サービスのサーバーの通信情報が伝わり、記録される場合があります。利用者の端末から直接接続する処理ではありません。保存をやめても通信は既に行われますので、URL に個人情報や秘密を含めないでください。"
+            "出典 URL の題名取得(入力された URL のサイト) —— 保存を確定する前、または保存した後に、本サービスのサーバーから URL へ接続し、ページの題名を取得します。アクセス先には URL と本サービスのサーバーの通信情報が伝わり、記録される場合があります。利用者の端末から直接接続する処理ではありません。保存をやめても、通信が既に行われていることがありますので、URL に個人情報や秘密を含めないでください。"
           ],
           "items": [],
           "blocks": []
@@ -5883,7 +6061,7 @@ export const privacyPosting: LegalDocument = {
         {
           "no": 8,
           "sentences": [
-            "公開ページのアクセス解析(Google アナリティクス) —— web の公開ページ(一時リストのページを除きます)には、Google のアクセス解析のサービス Google アナリティクスの部品(タグ)を組み込みます。部品は、利用者のブラウザから Google へ、表示しているページの URL とその前に見ていたページの URL、ページの題名、ブラウザ・OS・画面の情報、言語、おおよその地域、日時、ページを見ていた時間やスクロールなどの操作の情報と、Cookie に置く識別子を送ります。運営者の目的は、公開ページを見た人の数・来た経路・見ていた時間を、利用者ごとに分けない集計として知り、本サービスの案内を改善することです。運営者が見るのは Google が作る集計だけです。ログインの後の画面では、この部品を動かさず、店の識別子を含む URL を送りません。Google での取り扱いは、Google のプライバシーポリシー(https://policies.google.com/privacy)と、Google のサービスを使うサイトやアプリから得た情報の使い方の説明(https://policies.google.com/technologies/partner-sites)に従います。送信を止めたい場合は、Google が提供する Google アナリティクス オプトアウト アドオンを使うか、ブラウザの設定で Cookie を拒むことができます。"
+            "公開ページのアクセス解析(Google アナリティクス) —— web の公開ページ(一時リストのページを除きます)には、Google のアクセス解析のサービス Google アナリティクスの部品(タグ)を組み込みます。部品は、利用者のブラウザから Google へ、表示しているページの URL とその前に見ていたページの URL、ページの題名、ブラウザ・OS・画面の情報、言語、おおよその地域、日時、ページを見ていた時間、操作の情報(スクロール、ボタンやリンクを押したことなど)と、Cookie に置く識別子を送ります。運営者の目的は、公開ページを見た人の数・来た経路・見ていた時間と、ボタンやリンクを押した回数を、利用者ごとに分けない集計として知り、本サービスの案内を改善することです。運営者が見るのは Google が作る集計だけです。ログインの後の画面では、この部品を動かさず、店の識別子を含む URL を送りません。Google での取り扱いは、Google のプライバシーポリシー(https://policies.google.com/privacy)と、Google のサービスを使うサイトやアプリから得た情報の使い方の説明(https://policies.google.com/technologies/partner-sites)に従います。送信を止めたい場合は、Google が提供する Google アナリティクス オプトアウト アドオンを使うか、ブラウザの設定で Cookie を拒むことができます。"
           ],
           "items": [],
           "blocks": []
@@ -5984,7 +6162,7 @@ export const privacyPosting: LegalDocument = {
                 [
                   "Supabase",
                   "データベース",
-                  "第 1 条の情報、ログインの ID トークンを添えた要求(iOS アプリでは、端末からの要求と、その IP アドレスなどの通信の情報)"
+                  "第 1 条の情報、検索に入力した文字列、ログインの ID トークンを添えた要求(iOS アプリでは、端末からの要求と、その IP アドレスなどの通信の情報)"
                 ],
                 [
                   "Vercel",
@@ -6133,7 +6311,7 @@ export const privacyPosting: LegalDocument = {
         {
           "no": 1,
           "sentences": [
-            "本サービスが設定する Cookie(harema_session)は、ログインのセッションの保持に使います。Cookie には、ログインに使う ID トークンと、その更新に使う更新用の鍵を、暗号化して入れています。Cookie の有効期間は、ログインから 30 日です。ID トークンの有効期限は 1 時間ですが、期限が近いときに自動で更新するため、1 時間ごとにログアウトするしくみではありません。ログインから 30 日を過ぎると、あらためてログインが必要です。ログインの後のメニューで表示する言語を選んだときと、ログインの画面で言語を選んでログインしたときは、利用規約と本ポリシーへの同意が記録されている場合に限り、選んだ言語(日本語か英語)を Cookie(harema_locale)に保存します。保存の期間は、保存したときから 1 年間です。その後にログインしたときは、そのときから 1 年間に延ばします。この Cookie はブラウザで動くプログラムからは読み取れない設定で、ログインの情報は入りません。"
+            "本サービスが設定する Cookie(harema_session)は、ログインのセッションの保持に使います。公開ページを開いた時にこの Cookie がある場合は、そのページでログインの画面へ進むボタンやリンクを押した回数を、第 5 条 8 項のアクセス解析に含めません。Cookie には、ログインに使う ID トークンと、その更新に使う更新用の鍵を、暗号化して入れています。Cookie の有効期間は、ログインから 30 日です。ID トークンの有効期限は 1 時間ですが、期限が近いときに自動で更新するため、1 時間ごとにログアウトするしくみではありません。ログインから 30 日を過ぎると、あらためてログインが必要です。ログインの後のメニューで表示する言語を選んだときと、ログインの画面で言語を選んでログインしたときは、利用規約と本ポリシーへの同意が記録されている場合に限り、選んだ言語(日本語か英語)を Cookie(harema_locale)に保存します。保存の期間は、保存したときから 1 年間です。その後にログインしたときは、そのときから 1 年間に延ばします。この Cookie はブラウザで動くプログラムからは読み取れない設定で、ログインの情報は入りません。"
           ],
           "items": [],
           "blocks": []
@@ -6218,7 +6396,7 @@ export const privacyPosting: LegalDocument = {
         {
           "no": 4,
           "sentences": [
-            "管理権限の鍵はサーバー側だけで使い、アプリでの用途を、Google の Place Details で検証した店の位置情報の保存に限定します。退会と登録の中止では、この鍵を使わず、サーバーで検証した本人のログインの ID トークンから対象のアカウントを特定して処理します。"
+            "管理権限の鍵はサーバー側だけで使い、アプリでの用途を、Google の Place Details で検証した店の位置情報の保存と、店のデータにある店と同一であると確かめた Google の場所の識別子の保存に限定します。退会と登録の中止では、この鍵を使わず、サーバーで検証した本人のログインの ID トークンから対象のアカウントを特定して処理します。"
           ],
           "items": [],
           "blocks": []
@@ -6367,7 +6545,7 @@ export const privacyPosting: LegalDocument = {
         {
           "no": 1,
           "sentences": [
-            "利用できるのは 13 歳以上の方です。13 歳未満の方は登録や利用をしないでください。年齢を確認するしくみがないため、13 歳未満の方から情報を受け取る可能性を排除できるわけではありません。"
+            "利用できるのは 13 歳以上の方です。13 歳未満の方は登録や利用をしないでください。第 3 項の場合を除き年齢を確認しないため、13 歳未満の方から情報を受け取る可能性を排除できるわけではありません。"
           ],
           "items": [],
           "blocks": []
@@ -6383,7 +6561,15 @@ export const privacyPosting: LegalDocument = {
         {
           "no": 3,
           "sentences": [
-            "13 歳未満の方による利用が分かった場合や、法定代理人から相談があった場合は、第 13 条の窓口で確認のうえ、利用停止・削除などの対応を行います。"
+            "利用者の年齢の確認を求める法令が適用される場合、iOS アプリは、Apple の機能(Declared Age Range)から年齢の区分を受け取ります。ログインしていない場合はアプリの起動時またはログインの操作の時に、ログインしている場合は本ポリシーへの同意の後に受け取ります。生年月日は受け取りません。年齢の区分は、13 歳未満の方の iOS アプリの利用を止めるためだけに端末の中で使い、本サービスのサーバーや第三者へ送信せず、確認の後は保存しません。13 歳未満の区分を受け取ったときは、iOS アプリの利用を止め、ログインしている方がその場で退会できるようにします。また、法令によりアプリの重要な変更を知らせる対象となる方かどうかの答えを、Apple の機能から受け取ります。この答えは、改定をお知らせする前に、Apple の画面でもお知らせするかどうかを端末の中で決めるためだけに使い、送信も保存もしません。"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 4,
+          "sentences": [
+            "前項のほかに、13 歳未満の方による利用が分かった場合や、法定代理人から相談があった場合は、第 13 条の窓口で確認のうえ、利用停止・削除などの対応を行います。"
           ],
           "items": [],
           "blocks": []
@@ -6462,13 +6648,25 @@ export const privacyPosting: LegalDocument = {
 }
 export const privacyPostingEn: LegalDocument = {
   "title": "Privacy Policy",
-  "revisedOn": "2026.12.22",
+  "revisedOn": "2026.12.29",
   "preamble": [
     "This is an English translation for reference. The Japanese version is the official version, and if there is any inconsistency between the two, the Japanese version prevails.",
-    "Notice of revision (2026.12.22)",
-    "On 2026.12.22, this Policy was revised as follows. This revision is so that users can choose the colors of the pins on the map and can sort lists by color instead of by icon. The map display settings and the color of each list have been added to the information stored. The revised Policy applies to users who agree to it, from the time they agree. We also ask for your agreement when you set the pin colors or how lists are sorted.",
-    "In Article 1 (2), the map display settings (the pin colors and how lists are sorted) are added to the profile.",
-    "In Article 1 (4), the color of the list is added to lists.",
+    "Notice of revision (2026.12.29)",
+    "On 2026.12.29, this Policy was revised as follows. This revision is to comply with laws that require confirmation of users’ ages, and to count how many times buttons and links on public pages are pressed. The age range received from Apple has been added to the information obtained. At the same time, in line with the change in how place names are handled and the change in the layout of screens, the names, genres, and areas of saved places and similar information have been added to the information stored, and the descriptions of how strings entered in a search and the current location are handled have been revised. The revised Policy applies to users who agree to it, from the time they agree. However, for users who are not logged in, the age range check described in Article 11, paragraph 3 is made even before they agree, because the law requires confirmation when the app is launched. The check of whether the law requires the user to be notified of significant changes is made before a notice of a revision is shown. In addition, for users who are not logged in when they open a public page, counting of how many times buttons or links that lead to the login screen are pressed is done from the date of the revision.",
+    "In the opening paragraph of Article 1, storing publicly available place and station data is added.",
+    "In Article 1 (4), the names, genres, and areas of saved places and similar information are added.",
+    "In Article 1 (5) and Article 5, paragraph 5, it is added that the title of a source may be fetched after saving.",
+    "In Article 1 (6), the age range and a marker showing that use is stopped are added.",
+    "In Article 2, the purpose of confirming age ranges is added.",
+    "In Article 4, paragraph 6, using the current location also to calculate the distance to saved places is added.",
+    "In Article 4, paragraph 8, how strings entered when adding a place are handled is added.",
+    "In Article 5, paragraph 1, obtaining the current location also when the list is sorted by nearest is added.",
+    "In Article 5, paragraph 2, sending to Google the names and the latitude and longitude of places in publicly available place data is added.",
+    "In Article 5, paragraph 4 and Article 7, paragraph 1, sending strings entered in a search to Supabase is added.",
+    "In Article 5, paragraph 8, counting how many times buttons and links are pressed is added to the access analytics for public pages.",
+    "In Article 8, paragraph 1, checking whether the cookie is present is added, so that presses by logged-in users of buttons or links that lead to the login screen are not included.",
+    "In Article 9, paragraph 4, a use of the administrative key is added.",
+    "In Article 11, how the age range is received, the stopping of iOS app use by people under 13, and how the app checks whether the law requires the user to be notified of significant changes are added.",
     "The Operator of hareMa (the “Service”) handles users’ information as follows. This Policy is part of the Terms of Use. See the Terms of Use (https://harema.app/en/terms). When users log in, the Service communicates with Apple, Google, and Firebase. This Policy also applies to this communication and to information that arises when public pages (including temporary list pages) are viewed and when votes are cast on temporary lists. This Policy applies to both the web version at harema.app and the smartphone app. Where handling differs between the web and the app, this Policy says “on the web” or “in the iOS app”."
   ],
   "articles": [
@@ -6478,7 +6676,7 @@ export const privacyPostingEn: LegalDocument = {
       "paragraphs": [
         {
           "sentences": [
-            "The Service’s database stores the following information. In addition, the shared data about the places themselves stores Google’s place identifier, latitude and longitude, and the date and time of retrieval. This record has no user identifier; the link between a user and a place is stored in (4). Place names, addresses, types, business hours, phone numbers, and websites are not stored in this database."
+            "The Service’s database stores the following information. In addition, the shared data about the places themselves stores Google’s place identifier, latitude and longitude, and the date and time of retrieval. The database also stores publicly available place and station data (such as place names, genres, areas, and latitude and longitude; the “Place Data”), in order to find places and give them names. The providers of the Place Data are listed on the Service’s page about data sources (https://harema.app/en/licenses). These records have no user identifier; the link between a user and a place is stored in (4). Place names, addresses, types, business hours, phone numbers, and websites obtained from Google are not stored in this database."
           ],
           "items": [],
           "blocks": []
@@ -6616,6 +6814,24 @@ export const privacyPostingEn: LegalDocument = {
                   ]
                 },
                 {
+                  "label": "Name, genre, and area of the place",
+                  "sentences": [
+                    "The place’s name (up to 100 characters), genre (up to 20 characters), and area (such as the name of the nearest station; up to 40 characters). What is taken from the Place Data or entered by the user is saved. When a place is saved without choosing a suggestion from the Place Data, the string entered in the search is saved as the place’s name and area."
+                  ]
+                },
+                {
+                  "label": "Link to the Place Data",
+                  "sentences": [
+                    "For a place named from the Place Data, its number in that data and its latitude and longitude."
+                  ]
+                },
+                {
+                  "label": "Record of checks against the Place Data",
+                  "sentences": [
+                    "A record kept in order to give names to places that have not been given a name (Article 5, paragraph 2), showing how many of the places near that place have been checked, when they were checked, how many were checked on that day, and whether the checking is complete. When a place named from the Place Data could not be matched to the same place in Google’s information, the date and time of the check for that match is also recorded."
+                  ]
+                },
+                {
                   "label": "Status",
                   "sentences": [
                     "One of “Want to go”, “Would go back”, or “Not for me”."
@@ -6675,7 +6891,7 @@ export const privacyPostingEn: LegalDocument = {
             {
               "kind": "paragraph",
               "sentences": [
-                "When a URL is entered as a source, the page title is fetched before saving is confirmed. To prevent simultaneous fetches, repeated fetches of the same URL, and excessive fetching in a short time, the following is stored temporarily."
+                "When a URL is entered as a source, the page title is fetched before saving is confirmed or after saving. To prevent simultaneous fetches, repeated fetches of the same URL, and excessive fetching in a short time, the following is stored temporarily."
               ]
             },
             {
@@ -6750,6 +6966,12 @@ export const privacyPostingEn: LegalDocument = {
                   "label": "Information passed on from sharing (iOS app)",
                   "sentences": [
                     "When a URL or text is sent to the Service from another app’s share screen, the iOS app’s share extension removes from the URL any tracking marks that identify the person who shared it, and splits it into a source candidate and a search term. When the user continues in the main app, the share extension keeps this in the device’s keychain until it is handed over, and it is deleted when the main app reads it. When a place chosen in the share extension is put in a temporary list in the main app, the identifier of that place is kept in the same way, and when it is put in an existing temporary list, the identifier of that temporary list is also kept. Items older than 10 minutes are not used. Searching, saving, and putting a place in a temporary list within the share extension are done by the same route as in the iOS app (Article 5). When saving is confirmed, the source becomes a record in (4). When a place is put in a temporary list without being saved, the source does not become a record in (4) (the temporary record of the title fetch is as described in (5))."
+                  ]
+                },
+                {
+                  "label": "Age range (iOS app)",
+                  "sentences": [
+                    "In the case described in Article 11, paragraph 3, the app receives an age range from Apple. The age range is not stored, even on the device. The only thing kept on the device in connection with the age check is a marker showing that use is stopped, which is stored in the device’s keychain while use is stopped. This marker is erased when it is confirmed that the user is 13 or older or that the legal requirement does not apply to the user. It is not erased by account deletion or logout, and it may remain on the device after the app is deleted."
                   ]
                 }
               ]
@@ -6878,6 +7100,14 @@ export const privacyPostingEn: LegalDocument = {
           "no": 9,
           "sentences": [
             "Maintenance of the Service and handling of failures"
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 10,
+          "sentences": [
+            "To confirm users’ age ranges as required by law and to stop iOS app use by people under 13"
           ],
           "items": [],
           "blocks": []
@@ -7082,7 +7312,7 @@ export const privacyPostingEn: LegalDocument = {
         {
           "no": 6,
           "sentences": [
-            "The current location is obtained from the device with permission and is used temporarily for display on the map. Coordinates are not stored in or sent to the Service’s database or servers, and obtaining stops when the user leaves the screen. Permission can be revoked in the device’s settings. The sending of the map’s display area to Google is as set out in paragraph 1 of the next Article. In the iOS app, the map’s display area, used to bias search suggestions toward nearby places, is sent to Google through the Service’s server. Right after the map is moved to the current location, the center of this area is the current location. The Service’s server does not store it."
+            "The current location is obtained from the device with permission and is used temporarily for display on the map and for calculating the distance to saved places (sorting by nearest, narrowing down to places within walking distance, and showing estimated walking times). Coordinates are not stored in or sent to the Service’s database or servers, and obtaining stops when the user leaves the screen. Permission can be revoked in the device’s settings. The sending of the map’s display area to Google is as set out in paragraph 1 of the next Article. In the iOS app, the map’s display area, used to bias search suggestions toward nearby places, is sent to Google through the Service’s server. Right after the map is moved to the current location, the center of this area is the current location. The Service’s server does not store it."
           ],
           "items": [],
           "blocks": []
@@ -7098,7 +7328,7 @@ export const privacyPostingEn: LegalDocument = {
         {
           "no": 8,
           "sentences": [
-            "Strings entered in a search are not stored in the Service’s database. They are sent to Google for the search. In the iOS app, they are sent through the Service’s server (Article 5, paragraph 2). A place that the user selects and saves, and a place that the user puts in a temporary list, become records in Article 1 (4)."
+            "Strings entered in a search are not stored in the Service’s database, except when they are saved as a place’s name and area (Article 1 (4)). When a user adds a place to the list, suggestions are shown as the user types, so text that is only partly entered is also sent each time to the Service’s server, and places are looked up in the Place Data (Article 5, paragraph 4). When no place is found in the Place Data, and in other searches, the strings are sent to Google. In the iOS app, strings sent to Google are also sent through the Service’s server (Article 5, paragraph 2). A place that the user selects and saves, and a place that the user puts in a temporary list, become records in Article 1 (4)."
           ],
           "items": [],
           "blocks": []
@@ -7119,7 +7349,7 @@ export const privacyPostingEn: LegalDocument = {
         {
           "no": 1,
           "sentences": [
-            "Map, search, and place display (Google) —— The Service uses the Google Maps API (Google Maps Platform). On the web, map display requests, search strings, the map’s display area, and the identifiers of places that are selected or displayed are sent from the browser to Google. Google has stated that it logs requests to Google Maps Platform, and that these logs normally include the device’s IP address, the request URL and parameters, the date and time, and information about the browser and OS. What is sent to bias search suggestions toward nearby places is not the current location itself but the map’s display area. After the map is moved to the current location, that area includes the surroundings of the current location. On the web’s map screen, permission for location is requested through the device browser’s permission screen, and when permission is given, the current location (latitude and longitude) is obtained from the device and shown on the map and place information provided by Google. The obtained current location is not sent to the Service’s server and is used only, through the map’s display area, to prioritize search suggestions, and permission can be revoked at any time in the device’s settings. Google may use and retain the data it receives, such as search terms, IP addresses, and latitude and longitude, to provide and improve its own products and services. Google’s Privacy Policy (https://policies.google.com/privacy) is incorporated into this Policy by reference."
+            "Map, search, and place display (Google) —— The Service uses the Google Maps API (Google Maps Platform). On the web, map display requests, search strings, the map’s display area, and the identifiers of places that are selected or displayed are sent from the browser to Google. Google has stated that it logs requests to Google Maps Platform, and that these logs normally include the device’s IP address, the request URL and parameters, the date and time, and information about the browser and OS. What is sent to bias search suggestions toward nearby places is not the current location itself but the map’s display area. After the map is moved to the current location, that area includes the surroundings of the current location. On the web’s map screen and list (when sorting by nearest), permission for location is requested through the device browser’s permission screen, and when permission is given, the current location (latitude and longitude) is obtained from the device. On the map screen, the current location is shown on the map and place information provided by Google. The obtained current location is not sent to the Service’s server and is used only to calculate the distance to saved places (Article 4, paragraph 6) and, through the map’s display area, to prioritize search suggestions, and permission can be revoked at any time in the device’s settings. Google may use and retain the data it receives, such as search terms, IP addresses, and latitude and longitude, to provide and improve its own products and services. Google’s Privacy Policy (https://policies.google.com/privacy) is incorporated into this Policy by reference."
           ],
           "items": [],
           "blocks": [
@@ -7132,7 +7362,7 @@ export const privacyPostingEn: LegalDocument = {
             {
               "kind": "paragraph",
               "sentences": [
-                "In the iOS app, the Google Maps SDK for iOS is used to display the map, and map display requests are sent from the device to Google. Search strings, the map’s display area, and the identifiers of places that are selected or displayed are sent through the Service’s server, not directly from the device to Google (next paragraph). In its declaration to Apple that accompanies this SDK (the privacy manifest), Google states that the SDK collects device identifiers, crash, performance, and interaction records, and other information for providing features and for analytics. Google receives these, and the Operator does not. On the map screen, permission for location is requested through iOS’s permission screen. The current location (latitude and longitude) obtained with permission is not sent as it is to the Service’s server. However, in the iOS app, the map’s display area is sent to the Service’s server to bias search suggestions toward nearby places (right after the map is moved to the current location, the center of this area is the current location). The Service’s server only passes this to Google and does not store it."
+                "In the iOS app, the Google Maps SDK for iOS is used to display the map, and map display requests are sent from the device to Google. Search strings, the map’s display area, and the identifiers of places that are selected or displayed are sent through the Service’s server, not directly from the device to Google (next paragraph). In its declaration to Apple that accompanies this SDK (the privacy manifest), Google states that the SDK collects device identifiers, crash, performance, and interaction records, and other information for providing features and for analytics. Google receives these, and the Operator does not. On the map screen and the list (when sorting by nearest), permission for location is requested through iOS’s permission screen. The current location (latitude and longitude) obtained with permission is not sent as it is to the Service’s server. However, in the iOS app, the map’s display area is sent to the Service’s server to bias search suggestions toward nearby places (right after the map is moved to the current location, the center of this area is the current location). The Service’s server only passes this to Google and does not store it."
               ]
             }
           ]
@@ -7148,6 +7378,12 @@ export const privacyPostingEn: LegalDocument = {
               "kind": "paragraph",
               "sentences": [
                 "In the iOS app, search suggestions and the place names, addresses, and similar information for display are also obtained from the Google Places API from the device through the Service’s server, and held temporarily in the device’s memory. Because suggestions are shown as the user types, text that is only partly entered is also sent each time. What the Service’s server sends to Google at this time is the search string, the map’s display area, and the place identifier; it does not send the user’s identifier. The Service’s server does not store these. For this request as well, the IP address of the Service’s server, the parameters including the search string, the map’s display area, and the place identifier, and the date and time may be logged."
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "sentences": [
+                "For a place that is in the Place Data, the same place is looked for in Google’s information in order to obtain business hours and similar information from Google. For this purpose, when the place is saved and when business hours and similar information are displayed, the Service’s server sends the place’s name and its latitude and longitude in the Place Data to the Google Places API. For saved places that have not been given a name, when the user opens the list or the map, places near that place are looked for in the Place Data, and the names and the latitude and longitude of the places found are sent to Google in the same way. When a place is confirmed to be the same place, its name, genre, and area are given from the Place Data. When looking for the same place, only information in the Place Data is sent; strings entered by the user, the current location, and the user’s identifier are not sent. For these requests as well, the IP address of the Service’s server, the parameters including the place’s name and its latitude and longitude, and the date and time may be logged."
               ]
             }
           ]
@@ -7170,14 +7406,14 @@ export const privacyPostingEn: LegalDocument = {
         {
           "no": 4,
           "sentences": [
-            "Data storage and authentication checks (Supabase) —— On the web, the Service’s server sends requests to Supabase, which operates the database, to store, read, and delete the information in Article 1. The login ID token is attached to the requests to confirm whose request it is. The information contained in the ID token is as set out in Article 1 (6). When a temporary list is read and a vote is recorded on a temporary list page, the request is sent as a request from a person who is not logged in, without an ID token."
+            "Data storage and authentication checks (Supabase) —— On the web, the Service’s server sends requests to Supabase, which operates the database, to store, read, and delete the information in Article 1, and to look up places in the Place Data using strings entered in a search. The login ID token is attached to the requests to confirm whose request it is. The information contained in the ID token is as set out in Article 1 (6). When a temporary list is read and a vote is recorded on a temporary list page, the request is sent as a request from a person who is not logged in, without an ID token."
           ],
           "items": [],
           "blocks": [
             {
               "kind": "paragraph",
               "sentences": [
-                "In the iOS app, displaying, editing, and deleting the list of saved places, creating, displaying, changing, and deleting temporary lists and displaying their numbers of votes and the nicknames of those who voted, registering and changing the username, checking the validity of the login and recording logout, and the processing of account deletion and cancellation of registration are requested from the device directly to Supabase. The ID token is attached to the requests, and only the individual’s own records are handled, through the database’s row-level access control (Article 9, paragraph 3). In these requests, communication information such as the device’s IP address reaches Supabase. Saving a new place, confirming that a place exists when a place that is not saved is put in a temporary list, and fetching a source title go through the Service’s server."
+                "In the iOS app, displaying, editing, and deleting the list of saved places, creating, displaying, changing, and deleting temporary lists and displaying their numbers of votes and the nicknames of those who voted, registering and changing the username, checking the validity of the login and recording logout, and the processing of account deletion and cancellation of registration are requested from the device directly to Supabase. The ID token is attached to the requests, and only the individual’s own records are handled, through the database’s row-level access control (Article 9, paragraph 3). In these requests, communication information such as the device’s IP address reaches Supabase. Saving a new place, searching for places and giving names to places using the Place Data, confirming that a place exists when a place that is not saved is put in a temporary list, and fetching a source title go through the Service’s server."
               ]
             }
           ]
@@ -7185,7 +7421,7 @@ export const privacyPostingEn: LegalDocument = {
         {
           "no": 5,
           "sentences": [
-            "Fetching the title of a source URL (the site of the URL entered) —— Before saving, the Service’s server connects to the URL and obtains the page title. The URL and the communication information of the Service’s server reach the destination, and may be logged. This is not processing in which the user’s device connects directly. The communication has already taken place even if the user decides not to save, so users should not include personal information or secrets in a URL."
+            "Fetching the title of a source URL (the site of the URL entered) —— Before saving is confirmed or after saving, the Service’s server connects to the URL and obtains the page title. The URL and the communication information of the Service’s server reach the destination, and may be logged. This is not processing in which the user’s device connects directly. The communication may already have taken place even if the user decides not to save, so users should not include personal information or secrets in a URL."
           ],
           "items": [],
           "blocks": []
@@ -7209,7 +7445,7 @@ export const privacyPostingEn: LegalDocument = {
         {
           "no": 8,
           "sentences": [
-            "Access analytics for public pages (Google Analytics) —— The web’s public pages (excluding temporary list pages) include a component (tag) of Google Analytics, Google’s access analytics service. The component sends from the user’s browser to Google the URL of the page being displayed and of the page viewed before it, the page title, browser, OS, and screen information, the language, the approximate region, the date and time, information about operations such as time spent on the page and scrolling, and an identifier placed in a cookie. The Operator’s purpose is to learn, as aggregates that are not separated by user, how many people viewed the public pages, how they arrived, and how long they viewed, in order to improve the Service’s guidance. The Operator sees only the aggregates that Google produces. This component is not run on screens after login, and URLs that contain a place identifier are not sent. Handling at Google follows Google’s Privacy Policy (https://policies.google.com/privacy) and Google’s explanation of how it uses information from sites or apps that use its services (https://policies.google.com/technologies/partner-sites). To stop this transmission, users can use the Google Analytics Opt-out Browser Add-on provided by Google, or refuse cookies in the browser settings."
+            "Access analytics for public pages (Google Analytics) —— The web’s public pages (excluding temporary list pages) include a component (tag) of Google Analytics, Google’s access analytics service. The component sends from the user’s browser to Google the URL of the page being displayed and of the page viewed before it, the page title, browser, OS, and screen information, the language, the approximate region, the date and time, information about operations such as time spent on the page, scrolling, and pressing buttons or links, and an identifier placed in a cookie. The Operator’s purpose is to learn, as aggregates that are not separated by user, how many people viewed the public pages, how they arrived, how long they viewed, and how many times buttons and links were pressed, in order to improve the Service’s guidance. The Operator sees only the aggregates that Google produces. This component is not run on screens after login, and URLs that contain a place identifier are not sent. Handling at Google follows Google’s Privacy Policy (https://policies.google.com/privacy) and Google’s explanation of how it uses information from sites or apps that use its services (https://policies.google.com/technologies/partner-sites). To stop this transmission, users can use the Google Analytics Opt-out Browser Add-on provided by Google, or refuse cookies in the browser settings."
           ],
           "items": [],
           "blocks": []
@@ -7310,7 +7546,7 @@ export const privacyPostingEn: LegalDocument = {
                 [
                   "Supabase",
                   "Database",
-                  "The information in Article 1, and requests with the login ID token attached (in the iOS app, requests from the device and communication information such as its IP address)"
+                  "The information in Article 1, strings entered in a search, and requests with the login ID token attached (in the iOS app, requests from the device and communication information such as its IP address)"
                 ],
                 [
                   "Vercel",
@@ -7459,7 +7695,7 @@ export const privacyPostingEn: LegalDocument = {
         {
           "no": 1,
           "sentences": [
-            "The cookie that the Service sets (harema_session) is used to keep the login session. The cookie contains the ID token used for login and the refresh token used to renew it, in encrypted form. The cookie is valid for 30 days from login. The ID token expires after 1 hour, but it is renewed automatically when close to expiry, so users are not logged out every hour. After 30 days from login, users need to log in again. When you choose a display language in the menu after login, or log in after choosing a language on the login screen, the chosen language (Japanese or English) is stored in a cookie (harema_locale), only if your agreement to the Terms of Use and this Policy has been recorded. The cookie is kept for 1 year from when it is stored. When you log in after that, the period is extended to 1 year from that time. This cookie is set so that programs running in the browser cannot read it, and it contains no login information."
+            "The cookie that the Service sets (harema_session) is used to keep the login session. If this cookie is present when a public page is opened, the number of times buttons or links that lead to the login screen are pressed on that page is not included in the access analytics in Article 5, paragraph 8. The cookie contains the ID token used for login and the refresh token used to renew it, in encrypted form. The cookie is valid for 30 days from login. The ID token expires after 1 hour, but it is renewed automatically when close to expiry, so users are not logged out every hour. After 30 days from login, users need to log in again. When you choose a display language in the menu after login, or log in after choosing a language on the login screen, the chosen language (Japanese or English) is stored in a cookie (harema_locale), only if your agreement to the Terms of Use and this Policy has been recorded. The cookie is kept for 1 year from when it is stored. When you log in after that, the period is extended to 1 year from that time. This cookie is set so that programs running in the browser cannot read it, and it contains no login information."
           ],
           "items": [],
           "blocks": []
@@ -7544,7 +7780,7 @@ export const privacyPostingEn: LegalDocument = {
         {
           "no": 4,
           "sentences": [
-            "The administrative key is used only on the server side, and its use in the app is limited to storing the location information of places verified with Google’s Place Details. In account deletion and cancellation of registration, this key is not used; the account concerned is identified from the ID token of the individual’s login, verified on the server, and processed."
+            "The administrative key is used only on the server side, and its use in the app is limited to storing the location information of places verified with Google’s Place Details, and storing Google’s place identifiers for places confirmed to be the same as places in the Place Data. In account deletion and cancellation of registration, this key is not used; the account concerned is identified from the ID token of the individual’s login, verified on the server, and processed."
           ],
           "items": [],
           "blocks": []
@@ -7693,7 +7929,7 @@ export const privacyPostingEn: LegalDocument = {
         {
           "no": 1,
           "sentences": [
-            "The Service may be used only by people aged 13 or older. People under 13 should not register or use the Service. Because there is no mechanism to verify age, the possibility of receiving information from people under 13 cannot be ruled out."
+            "The Service may be used only by people aged 13 or older. People under 13 should not register or use the Service. Because age is not verified except as described in paragraph 3, the possibility of receiving information from people under 13 cannot be ruled out."
           ],
           "items": [],
           "blocks": []
@@ -7709,7 +7945,15 @@ export const privacyPostingEn: LegalDocument = {
         {
           "no": 3,
           "sentences": [
-            "If use by a person under 13 comes to light, or if a legal representative makes an inquiry, the Operator will confirm the matter through the contact point in Article 13 and take measures such as suspending use or deleting information."
+            "Where a law requiring confirmation of users’ ages applies, the iOS app receives the user’s age range from Apple’s Declared Age Range feature. The app receives it when the app is launched or when the user starts to log in if the user is not logged in, or after the user agrees to this Policy if the user is logged in. It does not receive a date of birth. The age range is used only on the device, only to stop iOS app use by people under 13; it is not sent to the Service’s servers or to third parties, and it is not kept after the check. If the age range received is under 13, use of the iOS app is stopped, and a user who is logged in can delete their account on the spot. The iOS app also receives from Apple’s feature an answer on whether the law requires the user to be notified of significant changes to the app. This answer is used only on the device, only to decide, before a notice of a revision is shown, whether to show an Apple notice as well; it is not sent or kept."
+          ],
+          "items": [],
+          "blocks": []
+        },
+        {
+          "no": 4,
+          "sentences": [
+            "In addition to the preceding paragraph, if use by a person under 13 comes to light, or if a legal representative makes an inquiry, the Operator will confirm the matter through the contact point in Article 13 and take measures such as suspending use or deleting information."
           ],
           "items": [],
           "blocks": []

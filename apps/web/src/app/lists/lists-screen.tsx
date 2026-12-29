@@ -2,8 +2,10 @@
 
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
+import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { FullViewportShell } from '@/app/full-viewport-shell'
+import { HOME_PATH } from '@/lib/home-path'
 import { pathWithList } from '@/lib/lists/list-filter-url'
 import { resolveSelectedList, type ListWithCount } from '@/lib/lists/list-selection'
 import { discardCreateDraft, putCreateDraft } from '@/lib/shared-lists/create-draft'
@@ -12,6 +14,7 @@ import { formatSharedDate } from '@/lib/shared-lists/expiry-format'
 import type { SharedListsState } from '@/lib/shared-lists/summary'
 import { useIsClient } from '@/lib/shared-lists/use-create-draft'
 import { SharedToastSlot, useSharedToast } from '../shared-list/shared-toast'
+import { useMemoBack } from '../memo/memo-keep'
 import { LABEL_JA, META, NUM, heading } from '../text-styles'
 import type { ConsentNoticeContent } from '../map/consent-notice-dialog'
 import { ListEditorSheet } from './list-editor-sheet'
@@ -53,7 +56,8 @@ const ARROW = '→'
 export function ListsScreen({ lists, carriedListId, sharedLists, userId, consentNotice, openCreateSheet }: ListsScreenProps) {
   const t = useTranslations('web.lists')
   const shared = useTranslations('web.sharedList')
-  const saved = useTranslations('web.savedList')
+  const detail = useTranslations('web.placeDetail')
+  const memoBack = useMemoBack(useRouter())
   // 名前とアイコンのシート。list が無い = 作る。null = 閉じている。
   const [editor, setEditor] = useState<{ list?: ListItem } | null>(null)
   // 作成するシート。null = 閉じている。`key` を替えて、押すたびに新しい下書きで開き直す。
@@ -88,8 +92,9 @@ export function ListsScreen({ lists, carriedListId, sharedLists, userId, consent
         }}
       >
         <Link
-          href={pathWithList('/map', resolveSelectedList(carriedListId, lists))}
-          aria-label={saved('backToMap')}
+          href={pathWithList(HOME_PATH, resolveSelectedList(carriedListId, lists))}
+          aria-label={memoBack.label ?? detail('backLabel')}
+          onClick={memoBack.onClick}
           style={{
             flex: 'none',
             width: 36,

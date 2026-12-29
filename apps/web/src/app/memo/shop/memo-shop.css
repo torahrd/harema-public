@@ -1,0 +1,460 @@
+/*
+ * 店の画面。寸法の正本は @harema/shared/memo の layout.ts(MEMO_SHOP・MEMO_TYPE)。色と組みは memo.css の変数を使う。
+ * 行の高さは比で書き、高さは min-height にする(字を大きくする設定で伸びるように)。
+ * 割り切れない比は切り上げる(calc(56 / 18) は 55.98 になり、字が 1px 上へずれる)。
+ */
+
+/* 中身を送る箱。下の段が下端へ寄るよう、縦に並べる */
+.memo-shop-page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+  padding-top: calc(var(--memo-sa) + 46px);
+}
+.memo-shop-page::-webkit-scrollbar {
+  display: none;
+}
+.memo-shop-page > * {
+  flex: none;
+}
+
+/* 欄。枠も下線も無く、字だけに見せる(書ける欄に入った印はカーソル) */
+.memo-shop-field {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  appearance: none;
+  outline: none;
+  resize: none;
+}
+/* 名前を持っていない店の Google の店名。欄に居ない間は、店名と同じ濃さ */
+.memo-shop-grow[data-strong] > .memo-shop-field:not(:focus)::placeholder {
+  color: var(--memo-ink);
+  opacity: 1;
+}
+/* 書けない欄はカーソルが出ないので、キーボードで来た時の印を付ける */
+.memo-shop-field:read-only:focus-visible {
+  outline: 1px solid var(--memo-sub);
+  outline-offset: -2px;
+}
+
+/* 伸びる欄。見えない写し(::after)が高さを決め、欄はその高さに重なる */
+.memo-shop-grow {
+  display: grid;
+  cursor: text;
+}
+.memo-shop-grow::after {
+  content: attr(data-copy) ' ';
+  visibility: hidden;
+}
+.memo-shop-grow > .memo-shop-field,
+.memo-shop-grow::after {
+  grid-area: 1 / 1;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.memo-shop-grow > .memo-shop-field {
+  height: 100%;
+  overflow: hidden;
+}
+
+/* 戻る・店名 */
+.memo-shop-top,
+.memo-shop-meta {
+  display: grid;
+  grid-template-columns: var(--memo-left) minmax(0, 1fr);
+  column-gap: var(--memo-gap);
+  align-items: start;
+  padding-right: var(--memo-right);
+}
+.memo-shop-back {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  min-height: 48px;
+  font-size: 14px;
+  color: var(--memo-sub);
+  white-space: nowrap;
+}
+.memo-shop-back > svg,
+.memo-shop-delete > .memo-icon {
+  margin-bottom: 1px;
+}
+/* 店名が 2 行以上の時、「戻る」は真ん中に来る */
+.memo-shop-top {
+  align-items: center;
+}
+/* 押せる範囲だけを上下に 4 広げ(1 行で 48)、組みの高さは字の行のまま */
+.memo-shop-name {
+  margin: -4px 0;
+  padding: 4px 0;
+  font-size: 27px;
+  line-height: 1.4815; /* 40 */
+}
+
+/* ジャンル・場所。見た目は高さ 20、押せる範囲は上下の余白を入れて 44 */
+.memo-shop-genre,
+.memo-shop-area {
+  display: flex;
+  min-width: 0;
+  padding: 6px 0 18px;
+  color: var(--memo-sub);
+  cursor: text;
+}
+.memo-shop-area {
+  gap: 7px;
+}
+.memo-shop-area > .memo-line {
+  margin-top: 10px;
+}
+/* 字は 16px のまま、見せる大きさまで縮める。--size は見せる大きさ */
+.memo-shop-small {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 20px;
+}
+.memo-shop-small > .memo-shop-field {
+  position: absolute;
+  top: 0;
+  width: calc(100% * 16 / var(--size));
+  height: calc(20px * 16 / var(--size));
+  font-size: 16px;
+  line-height: calc(20 / var(--size));
+  transform: scale(calc(var(--size) / 16));
+  text-overflow: ellipsis;
+}
+.memo-shop-small-genre {
+  --size: 14;
+  text-align: right;
+}
+.memo-shop-small-genre > .memo-shop-field {
+  right: 0;
+  transform-origin: right top;
+}
+.memo-shop-small-area {
+  --size: 13;
+}
+.memo-shop-small-area > .memo-shop-field {
+  left: 0;
+  transform-origin: left top;
+}
+
+/* 状態。場所の字の下 52(うち 18 は上の余白) */
+.memo-shop-status {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 34px;
+  padding: 0 26px 0 30px;
+}
+.memo-shop-status-item {
+  position: relative;
+  min-height: 48px;
+  padding-left: 12px;
+  font-size: 17px;
+  line-height: 2.8236; /* 48 */
+  color: var(--memo-sub);
+  white-space: nowrap;
+}
+.memo-shop-status-item[aria-pressed='true'] {
+  color: var(--memo-ink);
+}
+.memo-shop-status-item[aria-pressed='true']::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: 16px;
+  width: 4px;
+  height: 16px;
+  background: var(--memo-ink);
+}
+
+/* メモ */
+.memo-shop-memo {
+  margin: 46px 0 42px;
+  padding: 0 30px;
+  min-height: 64px;
+  font-size: 16px;
+  line-height: 2;
+}
+
+/* 5 つの行 */
+.memo-shop-row {
+  display: grid;
+  grid-template-columns: var(--memo-left) minmax(0, 1fr);
+  column-gap: var(--memo-gap);
+  align-items: start;
+  min-height: 56px;
+  padding-right: var(--memo-right);
+  line-height: 3.1112; /* 56 */
+}
+.memo-shop-row-icon {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 19px;
+  color: var(--memo-sub);
+}
+.memo-shop-row-icon > .memo-icon {
+  margin-right: -2px;
+}
+.memo-shop-link {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: inherit;
+  color: inherit;
+  text-decoration: underline 1px var(--memo-ul);
+  text-underline-offset: 7px;
+}
+.memo-shop-link[aria-disabled='true'] {
+  color: var(--memo-sub);
+  cursor: default;
+}
+/* 出典の URL。字を押すと開き、字の外(アイコンの所と、右の空いている所)を押すと直せる。直す所は行の全部を覆い、字の下に敷く */
+.memo-shop-row[data-behind] {
+  position: relative;
+  isolation: isolate;
+}
+.memo-shop-source-link {
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+  max-width: 100%; /* 折らない字は、これが無いと列からはみ出す */
+}
+/* button は、inset だけでは広がらない */
+.memo-shop-source-edit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.memo-shop-source {
+  min-height: 56px;
+  line-height: inherit;
+  text-overflow: ellipsis;
+}
+.memo-shop-lists {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 22px;
+}
+.memo-shop-list {
+  position: relative;
+  min-height: 56px;
+  max-width: 100%;
+  text-align: left;
+  line-height: inherit;
+  color: var(--memo-sub);
+}
+.memo-shop-list::before {
+  content: '';
+  position: absolute;
+  inset: 0 -13px;
+}
+/* 頭のリストは、右を隣の札に譲る分を左へ広げる(左の隣はアイコンだけ) */
+.memo-shop-list:first-child::before {
+  left: -20px;
+}
+.memo-shop-list::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 44px; /* 名前が折れても、1 行目の下 */
+  width: min(100%, var(--memo-line));
+  height: 1px;
+  background: var(--memo-line-color, var(--memo-sub));
+  transform: scaleX(0);
+  transform-origin: 0 0;
+  transition: transform 0.22s;
+}
+.memo-shop-list[aria-pressed='true'] {
+  color: var(--memo-ink);
+}
+.memo-shop-list[aria-pressed='true']::after {
+  transform: none;
+}
+
+/* 下の段。5 つの行との間は 40 以上で、画面が余れば下端へ寄る */
+.memo-shop-gap {
+  height: 40px;
+}
+/* 店名を Google から取る店では、間の代わりに「Google Maps」の印を置く */
+.memo-shop-mark {
+  padding-top: 22px;
+  padding-bottom: 7px;
+}
+.memo-shop-foot {
+  display: flex;
+  align-items: center;
+  margin-top: auto;
+  padding-bottom: calc(var(--memo-sb) + 14px);
+}
+.memo-shop-delete {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 30px;
+  font-size: 14px;
+  color: var(--memo-sub);
+  white-space: nowrap;
+}
+
+/* 重ねる箱。中身を送るのは中の箱なので、外は送らない */
+.memo-over.memo-shop {
+  overflow: hidden;
+}
+/* 店の箱と営業時間の箱。`hidden` は display を持つ組みに負けるので、ここで消す */
+.memo-shop-layer {
+  position: absolute;
+  inset: 0;
+}
+.memo-shop-layer[hidden] {
+  display: none;
+}
+/* 営業時間へ移った時に焦点を受けるだけの箱。押せる物ではない */
+.memo-shop-layer:focus {
+  outline: none;
+}
+/* 営業時間へ移った時と、戻った時も、右から現れる */
+.memo-shop-layer[data-enter] {
+  animation: memo-in 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* 営業時間を開いている間の店の箱。送った所を失わないよう、箱は残して見えなくする */
+.memo-shop-layer[data-off] {
+  visibility: hidden;
+}
+
+/* 営業時間。初めの行は「戻る」と店名の段の下 62(店名が 1 行の時は、字の下 66)、最後の行から電話まで 30 */
+.memo-shop-hours {
+  padding: 62px 0 30px;
+}
+.memo-shop-day {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--memo-left) minmax(0, 1fr);
+  column-gap: var(--memo-gap);
+  align-items: baseline;
+  margin-bottom: 15px;
+  padding-right: var(--memo-right);
+  font-size: 16px;
+  line-height: 1.625; /* 26 */
+  color: var(--memo-sub);
+}
+.memo-shop-day[data-today] {
+  color: var(--memo-ink);
+}
+.memo-shop-day[data-today]::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--memo-left) + 6px);
+  top: 5px;
+  width: 5px;
+  height: 17px;
+  background: var(--memo-ink);
+}
+.memo-shop-day-label {
+  text-align: right;
+  font-size: 14px;
+  line-height: 1.8572; /* 26 */
+}
+.memo-shop-day-time {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.memo-shop-google {
+  margin-top: auto;
+  padding-top: 30px;
+  padding-bottom: calc(var(--memo-sb) + 28px);
+}
+
+/* 削除を確かめる窓 */
+.memo-shop-confirm {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #0006;
+  animation: memo-shop-confirm-in 0.18s;
+}
+@keyframes memo-shop-confirm-in {
+  from {
+    opacity: 0;
+  }
+}
+.memo-shop-confirm-box {
+  width: min(320px, calc(100% - 48px));
+  max-height: calc(100% - 48px);
+  overflow-y: auto;
+  padding: 30px 28px 14px;
+  background: var(--memo-bg);
+}
+.memo-shop-confirm-body {
+  margin: 12px 0 18px;
+  font-size: 15px;
+  line-height: 1.8; /* 27 */
+  color: var(--memo-sub);
+  overflow-wrap: anywhere;
+  text-wrap: wrap;
+}
+.memo-shop-confirm-actions {
+  display: flex;
+  justify-content: space-between;
+}
+.memo-shop-confirm-action {
+  min-height: 48px;
+  font-size: 16px;
+  line-height: 3; /* 48 */
+}
+.memo-shop-confirm-action[data-cancel] {
+  color: var(--memo-sub);
+}
+@media (prefers-color-scheme: dark) {
+  .memo-shop-confirm-box {
+    background: #171918;
+  }
+}
+
+@media (max-width: 359px) {
+  .memo-shop-status {
+    padding: 0 14px 0 18px;
+  }
+  .memo-shop-status-item {
+    font-size: 16px;
+    line-height: 3;
+  }
+  .memo-shop-row {
+    font-size: 16px;
+    line-height: 3.5;
+  }
+  .memo-shop-row-icon {
+    padding-top: 18px;
+  }
+  .memo-shop-list::before {
+    right: -14px;
+  }
+  /* 「＋」(押すと入る印が無い)。右に隣が無いので、44 になるまで右へ広げる */
+  .memo-shop-list:not([aria-pressed])::before {
+    right: -15px;
+  }
+}

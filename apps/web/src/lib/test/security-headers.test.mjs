@@ -218,17 +218,18 @@ describe('配線', () => {
     assert.match(src, /import 'server-only'/)
     assert.match(src, /\(await headers\(\)\)\.get\('x-nonce'\)/)
   })
-  it('requestNonce を読むのは RootShell と SiteAnalytics だけ(ほかの描画が要求を読む口にしない)', () => {
+  // (app) の頁は、殻(RootShell)が前から nonce を読むので、layout が読んでも描画の種類は変わらない。
+  it('requestNonce を読むのは RootShell・SiteAnalytics・(app) の layout だけ(ほかの描画が要求を読む口にしない)', () => {
     const app = new URL('../../app/', import.meta.url)
     const users = []
     const walk = (dir) => {
       for (const ent of readdirSync(dir, { withFileTypes: true })) {
         const path = new URL(ent.name + (ent.isDirectory() ? '/' : ''), dir)
         if (ent.isDirectory()) walk(path)
-        else if (/\.(ts|tsx)$/.test(ent.name) && /requestNonce/.test(readFileSync(path, 'utf8'))) users.push(ent.name)
+        else if (/\.(ts|tsx)$/.test(ent.name) && /requestNonce/.test(readFileSync(path, 'utf8'))) users.push(decodeURIComponent(path.pathname.slice(app.pathname.length)))
       }
     }
     walk(app)
-    assert.deepEqual(users.sort(), ['root-shell.tsx', 'site-analytics.tsx'])
+    assert.deepEqual(users.sort(), ['(app)/layout.tsx', '_public/site-analytics.tsx', '_shell/root-shell.tsx'])
   })
 })

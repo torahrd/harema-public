@@ -10,10 +10,13 @@ import { readAgreementState } from '@/lib/auth/consent-notice'
 import { buildConsentNoticeContent } from '@/lib/auth/consent-notice-content'
 import { localeCookieWritable } from '@/i18n/locale-cookie'
 import { createUserSupabase, getVerifiedUser } from '@/lib/auth/session'
+import { HOME_PATH, isShareMap } from '@/lib/home-path'
 import { SessionEndedRedirect } from '@/app/login/session-ended-redirect'
+import { parseListParam, pathWithList } from '@/lib/lists/list-filter-url'
 import { readLists } from '@/lib/lists/list-read'
 import { PinSettingsProvider } from '@/lib/pin-settings/context'
 import { readPinSettings } from '@/lib/pin-settings/read'
+import { readPlaceImportState } from '@/lib/place-import/read-state'
 import { readSharedListsState } from '@/lib/shared-lists/share-deps'
 import type { AccountSnapshot } from '@/app/account/drawer'
 import { MapScreen } from '@/app/map/map-screen'
@@ -29,7 +32,12 @@ const MAP_VISIBLE_STATUSES = SAVED_PLACE_STATUSES.filter(
 // ログインの無い要求は 200 の中身の無い頁(`SessionEndedRedirect`)を返すので、検索に載せない(単位 web-session-notice)。
 export const metadata: Metadata = { robots: { index: false } }
 
+type MapPageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}
+
 /**
+ * 今までの地図の画面。共有から届いた店を保存する時(`?share=1`)だけ開き、ほかは最初の画面へ送る(harema#454)。
  * 地図画面のガード(Server Component)。onboarding/page.tsx の鏡像:getVerifiedUser()(spec §11.1-4)で
  * 認証を確認し(未認証 → /login)、profiles 未作成 → /onboarding。認証済み・登録済みのユーザーの
  * 保存ピン(行きたい / また行きたい)を取得して client の <MapScreen> へ渡す。
@@ -42,7 +50,13 @@ export const metadata: Metadata = { robots: { index: false } }
  * places / saved_places への書込は一切しない。Supabase クライアントは
  * リクエストハンドラ内で生成し(module scope 禁止・spec §11.1-5)、認可は getVerifiedUser() のみ。
  */
-export default async function MapPage() {
+export default async function MapPage({ searchParams }: MapPageProps) {
+  const params = await searchParams
+  // ログインと登録の確かめは、送った先が同じ順で行う。引き継ぐのは、形を確かめたリストの id だけ。
+  if (!isShareMap(params.share)) {
+    redirect(pathWithList(HOME_PATH, parseListParam(typeof params.list === 'string' ? params.list : null)))
+  }
+
   const user = await getVerifiedUser()
   if (!user) return <SessionEndedRedirect />
   const supabase = await createUserSupabase()
@@ -82,7 +96,11 @@ export default async function MapPage() {
   const lists = listsOpen ? await readLists(supabase) : []
   // ピンの色とリストの分け方の設定(`pin_settings_state()`・失敗は閉じる側 = 既定のピン・アイコンのモード・設定の入口なし)。
   const pinSettings = await readPinSettings(supabase)
-  const sharedLists = await readSharedListsState(supabase, listsOpen)
+  // 取り込みの門(メニューの入口。失敗は閉じる側)は、一時リストの読みと並べて読む。
+  const [sharedLists, placeImport] = await Promise.all([
+    readSharedListsState(supabase, listsOpen),
+    readPlaceImportState(supabase),
+  ])
 
   // 29 日を超えた(座標が消えた)行の取り直しは、応答を送出した後に走らせる(spec §4.3)。
   // その行はピンにせず、更新結果は次回の表示に出る。cookies() は getVerifiedUser() と createUserSupabase() が上で読み終えて
@@ -124,6 +142,7 @@ export default async function MapPage() {
         userId={user.id}
         consentNotice={consentNotice}
         languageSwitch={localeCookieWritable()}
+        importOpen={placeImport.open}
       />
     </PinSettingsProvider>
   )

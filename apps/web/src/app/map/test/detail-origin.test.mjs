@@ -11,7 +11,7 @@ const UUID = '8f14e45f-ceea-4e67-a1b2-0123456789ab'
 
 describe('detailBack', () => {
   it('from=map だけ地図へ', () => {
-    assert.deepEqual(detailBack('map'), { href: '/map', labelKey: 'savedList.backToMap' })
+    assert.deepEqual(detailBack('map'), { href: '/memo?view=map', labelKey: 'savedList.backToMap' })
     assert.equal(ja.web.savedList.backToMap, '地図へ戻る')
   })
 
@@ -25,7 +25,7 @@ describe('detailBack', () => {
   it('地図のピンの行き先を読み直すと地図へ戻る', () => {
     const url = new URL(placeDetailHrefFromMap(UUID), 'http://localhost')
     assert.equal(url.pathname, `/places/${UUID}`)
-    assert.equal(detailBack(url.searchParams.get('from')).href, '/map')
+    assert.equal(detailBack(url.searchParams.get('from')).href, '/memo?view=map')
   })
 })
 

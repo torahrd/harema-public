@@ -664,9 +664,9 @@ describe('POST /auth/session の受付(LR-B6 の判定の核)', () => {
     assert.equal((await acceptLogin(request({ bodyText: 'x'.repeat(9000) }), deps)).status, 413)
   })
 
-  it('next が危険なら /map', async () => {
+  it('next が危険なら /memo', async () => {
     const body = JSON.stringify({ idToken: good(), refreshToken: 'rt', next: '//evil.example' })
-    assert.equal((await acceptLogin(request({ bodyText: body }), deps)).next, '/map')
+    assert.equal((await acceptLogin(request({ bodyText: body }), deps)).next, '/memo')
   })
 
   describe('T-6 同意の記録(agreed は目印・番号は DB が決める)', () => {
@@ -822,16 +822,16 @@ describe('LR-A10 next の判定', () => {
     ['/saved', '/saved'],
     ['/places/abc?x=1#y', '/places/abc?x=1#y'],
     ['/', '/'],
-    ['//evil.example', '/map'],
-    ['/\\evil.example', '/map'],
-    ['https://evil.example', '/map'],
-    ['http://localhost:3000/saved', '/map'],
-    ['/\t/evil.example', '/map'],
-    ['/a\nb', '/map'],
-    ['saved', '/map'],
-    ['', '/map'],
-    [undefined, '/map'],
-    [42, '/map'],
+    ['//evil.example', '/memo'],
+    ['/\\evil.example', '/memo'],
+    ['https://evil.example', '/memo'],
+    ['http://localhost:3000/saved', '/memo'],
+    ['/\t/evil.example', '/memo'],
+    ['/a\nb', '/memo'],
+    ['saved', '/memo'],
+    ['', '/memo'],
+    [undefined, '/memo'],
+    [42, '/memo'],
   ]) {
     it(`${JSON.stringify(input)} → ${expected}`, () => {
       assert.equal(safeNextPath(input, appUrl), expected)

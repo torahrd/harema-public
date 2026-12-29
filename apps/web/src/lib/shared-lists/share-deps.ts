@@ -116,7 +116,11 @@ export function createOwnerDeps(supabase: SupabaseClient<Database>): OwnerDeps {
         .in('id', savedPlaceIds)
         .abortSignal(timeout())
       if (error) return { ok: false }
-      return { ok: true, refs: data.map((row) => ({ savedPlaceId: row.id, placeId: row.place_id })) }
+      // Google と結べていない店(place_id が null)は一時リストに入れられないので落とす
+      return {
+        ok: true,
+        refs: data.flatMap((row) => (row.place_id === null ? [] : [{ savedPlaceId: row.id, placeId: row.place_id }])),
+      }
     },
     insertPlaces: async ({ sharedListId, rows }) => {
       const { error } = await supabase

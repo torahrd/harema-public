@@ -1,14 +1,12 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { useEffect, useId, useRef, useState } from 'react'
 import { LIST_NAME_MAX_LENGTH, SHARED_LIST_DAYS_DEFAULT, sharedListHref } from '@harema/shared/constants'
-import { legalPath, matchLocale } from '@harema/shared/i18n'
 import { createDraftItemKey, listNameSchema, type CreateDraftItem } from '@harema/shared/validations'
 import { clientEnv } from '@/env/client'
 import { asLines } from '@/i18n/lines'
-import { markSessionNotice } from '@/lib/session-notice'
+import { leaveToLogin } from '@/lib/session-ended'
 import { hasUnsavedItem, needsConsentNotice, toCreateInputItems } from '@/lib/shared-lists/draft-flow'
 import { expiryMs, formatSharedDate, parseExpiryDays } from '@/lib/shared-lists/expiry-format'
 import { JpText } from '../../_ui/jp-text'
@@ -23,6 +21,7 @@ import { copyText } from './copy-text'
 import { fieldStyle } from './field-style'
 import { MemoField } from './memo-field'
 import { PlaceAddRows } from './place-add-rows'
+import { ShareConsentWindow } from './share-consent-window'
 
 /**
  * 一時リストを作るシート(一覧の「選ぶ」の帯の「一時リストを作成する」・「リスト」の画面の「+ 一時リストを作成する」・選ぶ形の帯から。承認済みの画像 G-1・G-1b)。
@@ -96,13 +95,10 @@ export function CreateSharedSheet({
   addRows?: { onPickSaved: (fields: CreateSheetFields) => void; onSearch: () => void }
   onClosed: (outcome: CreateSheetOutcome) => void
 }) {
-  const router = useRouter()
   const t = useTranslations('web.sharedList')
   const lists = useTranslations('web.lists')
   const savedList = useTranslations('web.savedList')
   const common = useTranslations('web.common')
-  const login = useTranslations('web.login')
-  const locale = matchLocale([useLocale()])
   const baseId = useId()
 
   const [step, setStep] = useState<'form' | 'consent' | 'done'>('form')
@@ -173,8 +169,7 @@ export function CreateSharedSheet({
         return
       }
       if (result.reason === 'unauthenticated') {
-        markSessionNotice()
-        router.replace('/login')
+        leaveToLogin()
         return
       }
       if (result.reason === 'limit') {
@@ -244,76 +239,14 @@ export function CreateSharedSheet({
             }}
           />
         ) : step === 'consent' ? (
-          <>
-            {/* 作成するたびの確かめの窓(改定のお知らせ `consent-notice-dialog.tsx` と同じ器・同じ値)。外を押しても閉じない。 */}
-            <div aria-hidden="true" className="qs qs-scrim" style={{ position: 'absolute', inset: 0, zIndex: zBase + 10 }} />
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby={`${baseId}-consent-title`}
-              data-testid="shared-consent"
-              className="qs qs-dlg"
-              style={{
-                position: 'absolute',
-                left: 24,
-                right: 24,
-                maxWidth: 354,
-                marginInline: 'auto',
-                top: '50%',
-                transform: 'translateY(-50%)',
-                zIndex: zBase + 11,
-              }}
-            >
-              <h3 id={`${baseId}-consent-title`} className="qs-dlg-h" style={{ marginTop: 0 }}>
-                {t('consent.title')}
-              </h3>
-              <p className="qs-dlg-b">
-                <JpText text={t('consent.body')} />
-              </p>
-              <p className="qs-dlg-b">
-                <JpText text={t('consent.expiry')} />
-              </p>
-              <label className="qs-cr" style={{ marginTop: 8 }}>
-                <input
-                  type="checkbox"
-                  data-testid="shared-consent-check"
-                  checked={checked}
-                  disabled={busy}
-                  onChange={(event) => setChecked(event.target.checked)}
-                />
-                <span>
-                  {login.rich('consentTerms', {
-                    ph: (chunks) => <span className="qs-ph">{chunks}</span>,
-                    terms: (chunks) => (
-                      <a href={legalPath(locale, 'terms')} target="_blank" rel="noopener" onClick={(event) => event.stopPropagation()}>
-                        {chunks}
-                      </a>
-                    ),
-                    privacy: (chunks) => (
-                      <a href={legalPath(locale, 'privacy')} target="_blank" rel="noopener" onClick={(event) => event.stopPropagation()}>
-                        {chunks}
-                      </a>
-                    ),
-                  })}
-                </span>
-              </label>
-              <div className="qs-dlg-col">
-                <button
-                  type="button"
-                  className="qs-btn qs-btn-p"
-                  data-testid="shared-consent-submit"
-                  disabled={!checked || busy}
-                  aria-busy={busy}
-                  onClick={() => void submit(api)}
-                >
-                  {t('consent.submit')}
-                </button>
-                <button type="button" className="qs-btn qs-btn-s" disabled={busy} onClick={() => setStep('form')}>
-                  {common('cancel')}
-                </button>
-              </div>
-            </div>
-          </>
+          <ShareConsentWindow
+            zBase={zBase + 10}
+            checked={checked}
+            busy={busy}
+            onCheckedChange={setChecked}
+            onSubmit={() => void submit(api)}
+            onCancel={() => setStep('form')}
+          />
         ) : null
       }
       footer={(api) =>

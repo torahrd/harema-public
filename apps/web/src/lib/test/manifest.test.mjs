@@ -17,7 +17,7 @@ describe('manifest', () => {
   it('WST-M1 インストールの条件', () => {
     assert.equal(m.name, 'hareMa')
     assert.equal(m.short_name, 'hareMa')
-    assert.equal(m.start_url, '/map')
+    assert.equal(m.start_url, '/memo')
     assert.equal(m.scope, '/')
     assert.equal(m.id, '/')
     assert.equal(m.display, 'minimal-ui')

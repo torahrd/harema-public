@@ -40,7 +40,8 @@ describe('W-2 設定の入口・読み・書込の配線', () => {
       assert.ok(source.includes('<PinSettingsProvider value={pinSettings}>'))
     })
   }
-  it('pin-settings-actions.ts は /map・/saved・/lists・/places/[id] の 4 つを revalidatePath する', () => {
+  it('pin-settings-actions.ts は /memo・/map・/saved・/lists・/places/[id] の 5 つを revalidatePath する', () => {
+    assert.ok(action.includes("revalidatePath('/memo')"))
     assert.ok(action.includes("revalidatePath('/map')"))
     assert.ok(action.includes("revalidatePath('/saved')"))
     assert.ok(action.includes("revalidatePath('/lists')"))
@@ -53,9 +54,16 @@ describe('W-2 設定の入口・読み・書込の配線', () => {
     assert.ok(action.includes("onConflict: 'user_id'"))
     assert.ok(!action.includes('createAdminSupabase'))
   })
-  it('ダイアログは 3 つを 1 回で書き、「既定の色に戻す」は 2 色とも null にするだけ(書くのは更新する)', () => {
+  it('「既定の色に戻す」は見ている側だけ null にする(書くのは更新する)', () => {
     assert.ok(dialog.includes('savePinSettings({ wantToGoColor: wantColor, visitAgainColor: againColor, listMode: mode })'))
-    assert.ok(dialog.includes('setWantColor(null)') && dialog.includes('setAgainColor(null)'))
+    assert.ok(dialog.includes('setColor[target](null)'))
+    assert.ok(!dialog.includes('setWantColor(null)'))
+    assert.ok(!dialog.includes('setAgainColor(null)'))
+  })
+  it('押せないのは処理中か見ている側が既定の時(薄さも同じ式)', () => {
+    assert.ok(dialog.includes('const resetDisabled = pending || colors[target] === null'))
+    assert.ok(dialog.includes('disabled={resetDisabled}'))
+    assert.ok(dialog.includes('opacity: resetDisabled ? 0.5 : 1'))
   })
 })
 
@@ -139,8 +147,10 @@ describe('W-11 切り替え(Q7 の案 S): 「リストの分け方」と「ピ�
     assert.equal([...dialog.matchAll(/function Segmented/g)].length, 1)
     assert.equal([...dialog.matchAll(/<Segmented/g)].length, 2)
   })
-  it('切り替えの値(var(--bg-sunken)・\'9px 0\'・--segment-selected-shadow)は、ファイルに各 1 回だけ', () => {
-    assert.equal([...dialog.matchAll(/var\(--bg-sunken\)/g)].length, 1)
+  it('切り替えの値(var(--segment-track)・var(--segment-selected)・\'9px 0\'・--segment-selected-shadow)は、ファイルに各 1 回だけ', () => {
+    assert.equal([...dialog.matchAll(/var\(--segment-track\)/g)].length, 1)
+    assert.equal([...dialog.matchAll(/var\(--segment-selected\)/g)].length, 1)
+    assert.equal([...dialog.matchAll(/var\(--bg-sunken\)/g)].length, 0)
     assert.equal([...dialog.matchAll(/'9px 0'/g)].length, 1)
     assert.equal([...dialog.matchAll(/--segment-selected-shadow/g)].length, 1)
   })
@@ -151,5 +161,47 @@ describe('W-11 切り替え(Q7 の案 S): 「リストの分け方」と「ピ�
     assert.ok(dialog.includes("useState<PinStatus>('want_to_go')"))
     assert.ok(dialog.includes('savePinSettings({ wantToGoColor: wantColor, visitAgainColor: againColor, listMode: mode })'))
     assert.ok(!/savePinSettings\([^)]*target/.test(dialog))
+  })
+})
+
+describe('W-12 ダイアログの幅', () => {
+  const files = [
+    `${app}account/display-settings-dialog.tsx`,
+    `${app}account/username-dialog.tsx`,
+    `${app}map/consent-notice-dialog.tsx`,
+    `${app}account/withdraw-dialog.tsx`,
+  ]
+  it('表示の設定・ユーザー名変更・お知らせ・退会のダイアログは left/right 24・maxWidth 354・marginInline auto', () => {
+    for (const file of files) {
+      const source = read(file)
+      const role = source.search(/role="(alert)?dialog"/)
+      assert.ok(role >= 0, `${file} に role="dialog" か role="alertdialog" が無い`)
+      const start = source.indexOf('style={{', role)
+      const end = source.indexOf('}}', start)
+      assert.ok(start >= 0 && end > start, `${file} の role の要素に style が無い`)
+      const style = source.slice(start, end)
+      for (const value of ['left: 24,', 'right: 24,', 'maxWidth: 354,', "marginInline: 'auto',"]) {
+        assert.ok(style.includes(value), `${file} の role の要素の style に ${value} が無い`)
+      }
+    }
+  })
+})
+
+describe('W-14 暗い外観の切り替え(案 2)', () => {
+  const sheet = read(`${app}map/save-sheet.tsx`)
+  const css = read(`${app}globals.css`)
+  it('保存のシートの状態の切り替えは var(--segment-track) と var(--segment-selected) を 1 回ずつ使い、var(--bg-sunken) を使わない', () => {
+    assert.equal([...sheet.matchAll(/var\(--segment-track\)/g)].length, 1)
+    assert.equal([...sheet.matchAll(/var\(--segment-selected\)/g)].length, 1)
+    assert.equal([...sheet.matchAll(/var\(--bg-sunken\)/g)].length, 0)
+  })
+  it('言語の切り替え .qs-lsw-seg の溝と選んだ側は --segment-track と --segment-selected', () => {
+    const lines = css.split('\n')
+    const track = lines.filter((line) => line.startsWith('.qs-lsw-seg {'))
+    const selected = lines.filter((line) => line.startsWith(".qs-lsw-seg :is(button[aria-pressed='true'], [aria-current='true'])"))
+    assert.equal(track.length, 1)
+    assert.equal(selected.length, 1)
+    assert.ok(track[0].includes('background: var(--segment-track)'))
+    assert.ok(selected[0].includes('background: var(--segment-selected)'))
   })
 })

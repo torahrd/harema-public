@@ -97,9 +97,9 @@ describe('受け口の配線(ソース照合)', () => {
   const receiver = read('../../app/share/share-receiver.tsx')
   const page = read('../../app/(site)/share/page.tsx')
 
-  it('WST-R1 受け口は端末に置いて地図へ', () => {
+  it('WST-R1 受け口は端末に置いて共有の地図へ', () => {
     assert.ok(receiver.includes('putPendingShare('))
-    assert.ok(receiver.includes("window.location.replace('/map')"))
+    assert.ok(receiver.includes("window.location.replace(SHARE_MAP_PATH)"))
     assert.equal(count(receiver, 'location.replace('), 1)
   })
 

@@ -213,12 +213,17 @@ describe('T22 ログイン画面の言語の切り替えは cookie を書かず�
   it('LangSwitch の head は setLocale を呼ばず、URL の ?lang= を替える。row だけが setLocale を呼ぶ', () => {
     const src = read('app/_ui/lang-switch.tsx')
     const head = src.indexOf("if (variant === 'head') {")
-    const action = src.indexOf('await setLocale(next)')
+    const action = src.indexOf('await change(next)')
     assert.ok(head > 0 && action > head)
     const headBlock = src.slice(head, action)
     assert.ok(headBlock.includes('router.replace(`${pathname}?lang=${next}`)'))
     assert.ok(headBlock.includes('return'))
     assert.ok(!headBlock.includes('setLocale'))
+    assert.ok(!headBlock.includes('change('))
+    // `change` は setLocale を呼ぶ hook の物。部品から直に呼ぶ道は無い
+    assert.match(src, /const \{ pending, change \} = useSetLocale\(/)
+    assert.ok(!src.includes('setLocale('))
+    assert.ok(read('app/_ui/use-set-locale.ts').includes('await runAction(() => setLocale(next))'))
   })
   it('ログインの画面から受付へ: 選んだ時だけ locale を本文に入れる(LoginForm → loginWithSso → runSsoLogin)', () => {
     assert.ok(read('app/login/login-form.tsx').includes('loginWithSso(provider, chosenLocale)'))
@@ -311,15 +316,17 @@ describe('T18 言語の cookie を書く・読む道が決めた所だけ', () =
   it('request.ts は resolveLocale を通す', () => {
     assert.ok(read('i18n/request.ts').includes('resolveLocale('))
   })
-  it('lang-switch.tsx: 呼び出しを try で包み、cookie は Server Action で書く', () => {
-    const src = read('app/_ui/lang-switch.tsx')
+  it('use-set-locale.ts: 呼び出しを try で包み、cookie は Server Action で書く', () => {
+    const src = read('app/_ui/use-set-locale.ts')
     assert.ok(src.includes('try {'))
     assert.ok(src.includes('setLocale('))
   })
   it('読み直しの配線: メニューは成功の後に頁全体を読み直し、ログイン画面は読み直さない(L-2・B32)', () => {
     assert.ok(read('app/account/drawer.tsx').includes('<LangSwitch variant="row" reload'))
     assert.ok(!/<LangSwitch[^>]*reload/.test(read('app/(app)/login/page.tsx')))
-    const sw = read('app/_ui/lang-switch.tsx')
+    assert.ok(read('app/_ui/lang-switch.tsx').includes('useSetLocale({ reload, onPendingChange })'))
+    assert.ok(read('app/memo/settings/memo-settings.tsx').includes('useSetLocale({ reload: true })'))
+    const sw = read('app/_ui/use-set-locale.ts')
     assert.ok(sw.includes('if (result.ok && reload) {'))
     assert.ok(sw.includes('window.location.reload()'))
     assert.ok(sw.includes('if (!reloading) {'))
@@ -332,7 +339,7 @@ describe('T18 言語の cookie を書く・読む道が決めた所だけ', () =
     const drawer = read('app/account/drawer.tsx')
     assert.ok(drawer.includes('if (pendingLogout || pendingLang) return'))
     assert.ok(drawer.includes('disabled={pendingLogout || pendingLang}'))
-    assert.ok(read('app/_ui/lang-switch.tsx').includes('onPendingChange?.(false)'))
+    assert.ok(read('app/_ui/use-set-locale.ts').includes('onPendingChange?.(false)'))
   })
   it('公開ページ((site))は言語の cookie を読まない(静的のまま)', () => {
     const hits = files.filter(

@@ -4,7 +4,6 @@ import {
   AdvancedMarker,
   APILoadingStatus,
   APIProvider,
-  ColorScheme,
   Map,
   useApiLoadingStatus,
   useMap,
@@ -14,6 +13,7 @@ import {
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
+import { shareEnds, type ShareClosed } from '@harema/shared/share-end'
 import {
   DEFAULT_MAP_CENTER,
   DEFAULT_MAP_ZOOM,
@@ -34,6 +34,7 @@ import {
   selectionAfterSave,
 } from '@/lib/lists/list-selection'
 import { fetchPlaceFields, getPlaceDetails } from '@/lib/places/details-cache'
+import { HOME_PATH, isShareMap } from '@/lib/home-path'
 import { installModalTiming } from '@/lib/install-prompt'
 import { takePendingShare } from '@/lib/share-pending'
 import { usePinSettings } from '@/lib/pin-settings/context'
@@ -77,6 +78,7 @@ import {
 } from './use-autocomplete-suggestions'
 import { MAP_EDGE_INSET } from './sheet-cover'
 import { useInstallPrompt } from './use-install-prompt'
+import { useMapColorScheme } from './use-color-scheme'
 import { useMapsAuthFailure } from './use-maps-auth-failure'
 import { useSheetCover } from './use-sheet-cover'
 import { watchErrorRevokesLocation } from './watch-error'
@@ -111,6 +113,8 @@ type MapScreenProps = {
   consentNotice?: ConsentNoticeContent | null
   /** メニューの言語の切り替えの行を出すか(適用の日時より前は偽。page.tsx がサーバの時刻で決める)。 */
   languageSwitch?: boolean
+  /** Google マップの取り込みの門(DB の place_import_state())。真の時だけ、メニューに入口を出す。 */
+  importOpen?: boolean
 }
 
 export function MapScreen({
@@ -122,6 +126,7 @@ export function MapScreen({
   userId = '',
   consentNotice = null,
   languageSwitch = true,
+  importOpen = false,
 }: MapScreenProps) {
   // 地図の SDK の言語は表示言語に合わせる(地図の表記・店名の言語)。region は国の書式と順位の指定なので JP のまま。
   const locale = useLocale()
@@ -136,6 +141,7 @@ export function MapScreen({
         userId={userId}
         consentNotice={consentNotice}
         languageSwitch={languageSwitch}
+        importOpen={importOpen}
       />
     </APIProvider>
   )
@@ -150,6 +156,7 @@ function MapView({
   userId = '',
   consentNotice = null,
   languageSwitch = true,
+  importOpen = false,
 }: MapScreenProps) {
   const map = useMap(MAP_INSTANCE_ID)
   const places = useMapsLibrary('places')
@@ -159,6 +166,7 @@ function MapView({
   // 鍵の拒否(gm_authFailure)も同じ扱い: vis.gl は AUTH_FAILURE を立てず、放置すると
   // 地図の上の物を動かした時に Google の中で TypeError が出て error.tsx(500)に落ちる。
   const mapsAuthFailed = useMapsAuthFailure()
+  const mapColorScheme = useMapColorScheme()
   const mapsFailed = apiStatus === APILoadingStatus.FAILED || mapsAuthFailed
   const router = useRouter()
   const [, startTransition] = useTransition()
@@ -315,6 +323,21 @@ function MapView({
   }, [clearToastExitTimer])
 
   useEffect(() => clearToastExitTimer, [clearToastExitTimer])
+
+  // 共有の保存を終えたら(届いた物が無い時は、開いてすぐ)、最初の画面へ移る。
+  const [shareClosed, setShareClosed] = useState<ShareClosed | null>(null)
+  const shareEnded = shareEnds({
+    share: isShareMap(searchParams.get('share')),
+    closed: shareClosed,
+    searchOpen,
+    sheetOpen: sheetContext !== null,
+    toastOpen: toast !== null,
+    overlayOpen: drawerOpen || accountDialogOpen || showHomeDialog || (consentOpen && consentNotice !== null),
+    offline,
+  })
+  useEffect(() => {
+    if (shareEnded) router.replace(HOME_PATH)
+  }, [shareEnded, router])
 
   // 検索候補は「いま見えている地図の範囲」に寄せる。旅行先へパンしてから店を探す動線で
   // 画面と候補がずれないため(現在地に寄せたいときは「現在地に戻る」でカメラごと移動する)。
@@ -488,7 +511,10 @@ function MapView({
         return
       }
       const pending = takePendingShare()
-      if (!pending) return
+      if (!pending) {
+        setShareClosed('empty')
+        return
+      }
       // query が空でも検索は開く(iOS と同じ)。
       setSearchOpen(true)
       setQuery(pending.query)
@@ -506,6 +532,12 @@ function MapView({
     setComposing(false)
     resetSession()
   }, [resetSession])
+
+  /** 候補を選ばずに検索を閉じた。 */
+  const cancelSearch = useCallback(() => {
+    closeSearch()
+    setShareClosed('search')
+  }, [closeSearch])
 
   // 候補選択の確定。飲食 = launch context を組んでシームへ / 場所 = パンのみ。
   // **キャッシュは読まない**(fetchPlaceFields = 書くだけ)—— セッションは Details 呼び出しで
@@ -558,6 +590,7 @@ function MapView({
             map?.panTo({ lat: place.location.lat(), lng: place.location.lng() })
           }
           closeSearch()
+          setShareClosed('place')
         })
         .catch(() => showToast('details'))
         .finally(() => {
@@ -623,6 +656,7 @@ function MapView({
     setSource(sourceOnCloseSheet)
     setSheetContext(null)
     showToast('shared-added')
+    setShareClosed('sheet')
   }, [showToast])
 
   const handleRetry = useCallback(() => {
@@ -632,6 +666,7 @@ function MapView({
   const closeSheet = useCallback(() => {
     setSource(sourceOnCloseSheet)
     setSheetContext(null)
+    setShareClosed('sheet')
   }, [])
 
   // 保存後は「シートを閉じる → トースト → 状態別ピンへ反映」(spec §6.2・§7)。削除は
@@ -642,6 +677,7 @@ function MapView({
     (mode: 'created' | 'updated' | 'deleted', listOutcome: SaveListOutcome) => {
       setSource(sourceOnCloseSheet)
       setSheetContext(null)
+      setShareClosed('sheet')
       if (mode !== 'deleted') {
         // リストで絞っている間に、そのリストに入れずに保存・更新したら「すべて」に戻す(入れていれば絞りはそのまま)。
         const nextListId = selectionAfterSave(activeListIdRef.current, listOutcome.listIds)
@@ -702,7 +738,7 @@ function MapView({
           <Map
             id={MAP_INSTANCE_ID}
             mapId={clientEnv.googleMapsMapId}
-            colorScheme={ColorScheme.FOLLOW_SYSTEM}
+            colorScheme={mapColorScheme}
             defaultCenter={DEFAULT_MAP_CENTER}
             defaultZoom={DEFAULT_MAP_ZOOM}
             disableDefaultUI
@@ -740,7 +776,7 @@ function MapView({
 
       {isSearchActive && (
         <div
-          onClick={closeSearch}
+          onClick={cancelSearch}
           style={{
             position: 'absolute',
             inset: 0,
@@ -755,7 +791,7 @@ function MapView({
         onQueryChange={setQuery}
         onComposingChange={setComposing}
         onSearchFocus={() => setSearchOpen(true)}
-        onClear={closeSearch}
+        onClear={cancelSearch}
         disabled={chromeDisabled}
         onMenuClick={() => setDrawerOpen(true)}
         toastSlot={
@@ -858,6 +894,7 @@ function MapView({
         showLanguageSwitch={languageSwitch}
         savedHref={pathWithList('/saved', activeListId)}
         listsHref={listsOpen ? pathWithList('/lists', activeListId) : undefined}
+        importHref={importOpen ? '/import' : undefined}
       />
 
       {showHomeDialog && (

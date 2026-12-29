@@ -12,7 +12,8 @@ import type { ResolvedPlace } from '@/lib/places/details'
  * この module の外に出さない。用途は、Place Details で検証した座標の places への書込
  * (`upsertVerifiedPlace`)と、定期の取り直しの対象の取得(`claimPlaceRefreshBatch`・共有の places の
  * google_place_id を返すだけで利用者の ID は返さない)と、定期実行の成否の 3 つの真偽の読み取り
- * (`readCronHealth`・引数なし・利用者のデータも識別子も返さない)の 3 つだけ。本人の削除は DB の `begin_withdrawal()`・`finish_withdrawal()` と Firebase の
+ * (`readCronHealth`・引数なし・利用者のデータも識別子も返さない)と、店データの店と結べた Google の店の
+ * 識別子だけの places の行を用意する事(`ensurePlaceId`・在る行は変えない)の 4 つだけ。本人の削除は DB の `begin_withdrawal()`・`finish_withdrawal()` と Firebase の
  * `accounts:delete`(本人の ID トークン)で行い、secret key では行わない。
  */
 function createAdminClient() {
@@ -48,6 +49,27 @@ export async function upsertVerifiedPlace(place: ResolvedPlace): Promise<string>
     )
     .select('id')
     .single()
+  if (error) throw error
+  return data.id
+}
+
+/**
+ * 店データの店と結べた Google の店の places の行を用意し、`places.id` を返す(harema#454)。引数は `matchGooglePlace` の戻りだけ
+ * (端末から来た値を渡さない)。在る行は座標も `cached_at` も変えない。
+ * 無い時は座標なしで足す。`cached_at` を今にしないのは、今にすると「新しい行」とみなされ、自分の座標を持たない人が同じ店を
+ * 取り込んだ時に、取り直しの対象に選ばれずピンが出ないため。
+ */
+export async function ensurePlaceId(googlePlaceId: string): Promise<string> {
+  if (!googlePlaceId) throw new Error('Invalid place payload')
+  const admin = createAdminClient()
+  const { error: insertError } = await admin
+    .from('places')
+    .upsert(
+      { google_place_id: googlePlaceId, latitude: null, longitude: null, cached_at: '1970-01-01T00:00:00Z' },
+      { onConflict: 'google_place_id', ignoreDuplicates: true },
+    )
+  if (insertError) throw insertError
+  const { data, error } = await admin.from('places').select('id').eq('google_place_id', googlePlaceId).single()
   if (error) throw error
   return data.id
 }

@@ -1,0 +1,167 @@
+/*
+ * 書く行と候補だけの組み。色・字・列は memo.css の変数。
+ * memo.css のほうが後に読まれるので、`.memo-row` などの値を替える所は `.memo-w-slot` を前に付けて強くする。
+ */
+.memo-w-slot {
+  scroll-margin-top: calc(var(--memo-sa) + 46px);
+}
+
+/* 入力の行 */
+.memo-w-slot .memo-w-row {
+  align-items: center;
+  padding-top: 0;
+}
+.memo-w-back {
+  height: 48px;
+  margin-left: -24px;
+  padding-left: 24px;
+  text-align: right;
+  font-size: 14px;
+  line-height: 48px;
+  color: var(--memo-sub);
+  white-space: nowrap;
+}
+.memo-w-back > svg {
+  display: inline-block;
+  margin-right: 7px;
+  vertical-align: -1px;
+}
+.memo-w-field {
+  position: relative;
+  min-width: 0;
+  height: 48px;
+}
+.memo-w-input {
+  display: block;
+  width: 100%;
+  height: 36px;
+  margin-top: 6px;
+  padding: 0;
+  font-size: 22px;
+  line-height: 36px;
+  caret-color: var(--memo-ink);
+  outline: none;
+}
+.memo-w-field > .memo-line {
+  position: absolute;
+  left: 0;
+  top: 41px;
+}
+
+/* リストの札。入った札は字が濃く、下にリストの色の線 */
+.memo-w-slot .memo-w-lists {
+  margin-top: -1px;
+  padding-top: 0;
+}
+.memo-w-lists > .memo-row-side {
+  line-height: 46px;
+}
+.memo-w-slot .memo-w-lists .memo-icon {
+  margin-right: -2px;
+  vertical-align: -5px;
+}
+.memo-w-tags {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 22px;
+  min-width: 0;
+}
+.memo-w-tag {
+  position: relative;
+  min-height: 46px;
+  line-height: 46px;
+  text-align: left;
+  color: var(--memo-sub);
+}
+.memo-w-tag::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 7px;
+  width: min(100%, var(--memo-line));
+  height: 1px;
+  background: var(--memo-line-color, var(--memo-sub));
+  transform: scaleX(0);
+  transform-origin: 0 0;
+  transition: transform 0.22s;
+}
+.memo-w-tag[aria-pressed='true'] {
+  color: var(--memo-ink);
+}
+.memo-w-tag[aria-pressed='true']::after {
+  transform: none;
+}
+
+/* 候補 */
+.memo-w-candidate {
+  position: relative;
+}
+.memo-w-candidate[data-held] {
+  opacity: 0.55;
+}
+.memo-w-slot .memo-w-name {
+  padding-right: calc(var(--memo-right) + 58px);
+}
+/* 上でそろえる。WebKit は 2 行以上の `inline-block` の最後の行を基準にするので、baseline だと字が上の候補に重なる */
+.memo-w-slot .memo-w-name[data-raw] {
+  align-items: start;
+}
+/* 日本語だけ。英語の「詳細」は幅が広く、同じ余白だと長い名前と重なる */
+.memo-w-slot .memo-w-name[data-raw]:lang(ja) {
+  padding-right: calc(var(--memo-right) + 34px);
+}
+.memo-w-detail {
+  position: absolute;
+  right: calc(var(--memo-right) - 12px);
+  top: 4px;
+  height: 46px;
+  padding: 0 12px;
+  font-size: 14px;
+  line-height: 46px;
+  color: var(--memo-sub);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--memo-ul);
+  text-underline-offset: 6px;
+}
+/* 「Google Maps」の印。左の位置と大きさは memo.css。上下の空きは iPhone と同じ(Google の決まりの下限) */
+.memo-w-google {
+  padding-top: 10px;
+  padding-bottom: 5px;
+}
+/* 折れ方は normal。全体の決まりの keep-all だと、WebKit は「 の直後で折り、1 行目が「 だけになる */
+.memo-w-raw {
+  font-size: 16px;
+  word-break: normal;
+  color: var(--memo-sub);
+}
+.memo-w-raw > span {
+  display: inline-block;
+  max-width: 100%;
+}
+/* 「 の字の左半分の空きの分だけ、頭を左へ出す(英語の “ には空きが無い) */
+.memo-w-raw:lang(ja) > span:first-child {
+  margin-left: -0.5em;
+}
+/* 英語は、2 つの塊の間に語の空きが要る */
+.memo-w-raw:not(:lang(ja)) > span:first-child {
+  margin-right: 0.25em;
+}
+
+/* 下の段。送っても下端に留まる */
+.memo-w-draft .memo-w-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  justify-content: flex-end;
+  padding: 10px var(--memo-right) calc(var(--memo-sb) + 14px) 30px;
+  background: var(--memo-bg);
+}
+.memo-w-save {
+  height: 48px;
+  font-size: 17px;
+  line-height: 48px;
+}
+.memo-w-save[data-held] {
+  opacity: 0.55;
+}

@@ -74,20 +74,20 @@ describe('LP の知らせの合図', () => {
     assert.deepEqual([...LP_NOTICE_LINES.withdraw], ['退会しました。', 'ご利用ありがとうございました。'])
   })
   it('ログアウトは呼ぶ前に logout の印を置き、失敗(ok:false・例外)で消し、成功の移動はサーバの redirect に任せる', () => {
-    const src = read('../../app/account/drawer.tsx')
+    const src = read('../../app/account/use-logout.ts')
     assert.equal(src.split("markLpNotice('logout')").length - 1, 1)
     assert.equal(src.split('clearLpNotice()').length - 1, 1)
     const iMark = src.indexOf("markLpNotice('logout')")
     const iCall = src.indexOf('await signOut()')
     const iRethrow = src.indexOf('unstable_rethrow(error)')
     const iClear = src.indexOf('clearLpNotice()')
-    const iFail = src.indexOf('setLogoutFailed(true)')
+    const iFail = src.indexOf('setFailed(true)')
     assert.ok(iMark >= 0 && iMark < iCall)
     assert.ok(iRethrow >= 0 && iRethrow < iClear && iClear < iFail)
-    // unstable_rethrow は catch (error) { の後の最初の文(コメント行は飛ばす)
-    assert.match(src, /catch \(error\) \{\s*\n(?:\s*\/\/[^\n]*\n)*\s*unstable_rethrow\(error\)/)
+    // unstable_rethrow は catch (error) { の後の最初の文(コメント行は飛ばす)。投げ直す前にトップページへ移る
+    assert.match(src, /catch \(error\) \{\s*\n(?:\s*\/\/[^\n]*\n)*\s*try \{\s*unstable_rethrow\(error\)\s*\} catch \(redirected\) \{\s*leaveToTop\(\)\s*throw redirected\s*\}/)
     // 印を消す行と失敗の文は catch を閉じた後(値の失敗も例外も通る所)にある
-    assert.match(src, /unstable_rethrow\(error\)\s*\n(?:\s*\/\/[^\n]*\n)*\s*\}\s*\n(?:\s*\/\/[^\n]*\n)*\s*clearLpNotice\(\)\s*\n\s*setLogoutFailed\(true\)/)
+    assert.match(src, /throw redirected\s*\}\s*\n(?:\s*\/\/[^\n]*\n)*\s*\}\s*\n(?:\s*\/\/[^\n]*\n)*\s*clearLpNotice\(\)\s*\n\s*setFailed\(true\)/)
     assert.equal(src.includes('location.assign'), false)
   })
   it('ログアウトの成功は cookie を消した後に LP へ replace で redirect し、try の中に置かない', () => {
@@ -108,10 +108,12 @@ describe('LP の知らせの合図', () => {
     const r = { ...fakeStorage(), removeItem: boom }
     assert.doesNotThrow(() => clearLpNotice(() => r))
   })
-  it('退会の done の枝で、router.replace の直前に withdraw の印を置き、ほかの枝には置かない', () => {
+  it('退会の done の枝で、leaveToTop() の前に withdraw の印を置き、ほかの枝には置かない', () => {
     const src = read('../../app/account/withdraw-dialog.tsx')
     assert.equal(src.split("markLpNotice('withdraw')").length - 1, 1)
-    assert.match(src, /outcome\.kind === 'done'\) \{[^\n]*\n(?:[^\n]*\/\/[^\n]*\n)?\s*markLpNotice\('withdraw'\)\s*\n\s*router\.replace\('\/'\)/)
+    assert.match(src, /outcome\.kind === 'done'\) \{[^\n]*\n(?:[^\n]*\/\/[^\n]*\n)?\s*markLpNotice\('withdraw'\)\s*\n(?:\s*\/\/[^\n]*\n)*\s*discardCreateDraft\(\)\s*\n\s*leaveToTop\(\)\s*\n\s*return\n/)
+    assert.equal(src.split('leaveToTop()').length - 1, 1)
+    assert.doesNotMatch(src, /router\./)
   })
   it('LP の知らせは頭の行の直後に置く', () => {
     // LP の本体は PR4 で _public/home-view.tsx に移った。知らせは日本語の LP だけが出す(英語の頁へは戻らない)。

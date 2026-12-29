@@ -1,11 +1,10 @@
 'use client'
 
-import { useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { LOCALES, LOCALE_NAMES, type Locale } from '@harema/shared/i18n'
-import { setLocale } from '@/i18n/actions'
 import { GlobeIcon } from './globe-icon'
+import { useSetLocale } from './use-set-locale'
 
 /**
  * 言語の切り替え(地球の印 +「日本語｜English」の 2 つ並び。所有者の決定・harema#150 の案 B)。
@@ -33,7 +32,7 @@ export function LangSwitch({
 }) {
   const current = useLocale()
   const t = useTranslations('web.common')
-  const [pending, setPending] = useState(false)
+  const { pending, change } = useSetLocale({ reload, onPendingChange })
   const router = useRouter()
   const pathname = usePathname()
 
@@ -44,24 +43,7 @@ export function LangSwitch({
       router.replace(`${pathname}?lang=${next}`)
       return
     }
-    setPending(true)
-    onPendingChange?.(true)
-    // 読み直しを始めたら、新しい頁が届くまで押せないままにする(ログアウトも同じ)。
-    let reloading = false
-    try {
-      const result = await setLocale(next)
-      if (result.ok && reload) {
-        reloading = true
-        window.location.reload()
-      }
-    } catch {
-      // 通信の失敗・古い頁の Server Action の不一致。表示は今の言語のまま(押し直せる)。
-    } finally {
-      if (!reloading) {
-        setPending(false)
-        onPendingChange?.(false)
-      }
-    }
+    await change(next)
   }
 
   return (

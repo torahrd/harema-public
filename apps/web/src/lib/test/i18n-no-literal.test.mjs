@@ -14,6 +14,13 @@ import { en as publicEn } from '../../app/_public/copy/en.ts'
 const root = fileURLToPath(new URL('../../../../../', import.meta.url))
 const rows = listStrings(root)
 
+// 店の名前の照らし(match-core.ts の KIND_WORDS)だけに使う、店の種類の語。語ごとに名指しする(ほかの日本語が混ざったら落ちる)。
+const SHOP_KIND_WORDS = [
+  '居酒屋', 'カフェ', 'ラーメン', 'レストラン', '食堂', '寿司', '焼肉', '中華料理', '喫茶店', '焼き鳥', '焼きとり',
+  'うどん', 'そば処', 'とんかつ', 'うなぎ', 'お好み焼き', 'たこ焼き', 'もつ鍋', 'ステーキ', 'ハンバーガー', 'カレー',
+  'ピザ', 'ビストロ', 'ダイニング', 'イタリアン', 'フレンチ', 'コーヒー', 'コーヒーショップ', 'スナック', 'パン屋',
+]
+
 // 名指しで日本語のままにする文。出どころを添える。
 const EXCEPTIONS = [
   {
@@ -22,6 +29,11 @@ const EXCEPTIONS = [
     source:
       '投票先の変更の確かめの本文を、承認済みの折り方(V-6-5 の案 B)の「を」の後で 2 つの塊に分ける位置の探し方で、表示する文ではない。辞書の文(vote.changeConfirmBody)の中から探し、無ければ(英語など)分けずに出す。一時リストの作り直し 工程 7(harema#385)',
   },
+  ...SHOP_KIND_WORDS.map((text) => ({
+    file: 'apps/web/src/lib/places/match-core.ts',
+    text,
+    source: '店の名前の照らしだけに使う店の種類の語で、表示する文ではない(harema#454)',
+  })),
 ]
 
 // 面 C(mobile)で名指しで日本語のままにする文。
@@ -58,6 +70,8 @@ describe('T5(1) アプリの画面に日本語の直書きが無い', () => {
       ([area, file, , text]) =>
         area === AREA.A &&
         file !== 'packages/shared/i18n/ja.ts' &&
+        // メモの画面の辞書は画面ごとに分けて ja.ts に入る(1 ファイルに ja と en)。
+        !file.startsWith('packages/shared/i18n/memo/') &&
         !(file === 'packages/shared/i18n/locale.ts' && text === '日本語') &&
         // iOS のメニューの「言語 / Language」は、どちらの言語の画面でも同じ字なので en の辞書にも入る(i18n-dictionary の除外と同じ・harema#150)。
         !(file === 'packages/shared/i18n/en.ts' && text === '言語 / Language'),

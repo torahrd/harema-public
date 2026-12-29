@@ -8,7 +8,8 @@ import type { ListMode } from '@harema/shared/validations'
 import { SwatchPicker } from '../_ui/swatch-picker'
 import { Pin } from '../map/pin'
 import { LABEL_JA, META, heading } from '../text-styles'
-import { markSessionNotice } from '@/lib/session-notice'
+import { runAction } from '@/lib/action-hold'
+import { leaveToLogin } from '@/lib/session-ended'
 import { usePinSettings } from '@/lib/pin-settings/context'
 import { savePinSettings } from './pin-settings-actions'
 
@@ -38,7 +39,7 @@ function Segmented<T extends string>({
       aria-label={label}
       style={{
         display: 'flex',
-        background: 'var(--bg-sunken)',
+        background: 'var(--segment-track)',
         border: '1px solid var(--border)',
         borderRadius: 'var(--radius-control)',
         padding: 3,
@@ -68,7 +69,7 @@ function Segmented<T extends string>({
                 ? {
                     fontWeight: 700,
                     color: 'var(--fg-1)',
-                    background: 'var(--surface)',
+                    background: 'var(--segment-selected)',
                     borderRadius: 4,
                     boxShadow: 'var(--segment-selected-shadow)',
                   }
@@ -98,11 +99,18 @@ function SegmentPin({ status, base }: { status: PinStatus; base: string | null }
  * 表示の設定のダイアログ(ピンの色・リストの分け方)。ユーザー名変更のダイアログ(`username-dialog.tsx`)と同じ形
  * (角 12・余白 24/22・題 20px・ボタン 2 つ「キャンセル」「更新する」)。「開いているときだけ mount される」前提。
  * 段「ピンの色」は「行きたい / また行きたい」の切り替え(`Segmented`・項目の頭に今の色のピン 0.8 倍)と丸の色見本の格子 1 つ(`SwatchPicker`)、
- * 文字のボタン「既定の色に戻す」(2 色とも既定に戻す。書くのは「更新する」の時)。どちらの色を選ぶかの切り替え(`target`)は画面の中の state で、保存しない。
+ * 文字のボタン「既定の色に戻す」(切り替えで見ている側の色だけを既定に戻す。見ている側が既定の時は押せない。書くのは「更新する」の時)。どちらの色を選ぶかの切り替え(`target`)は画面の中の state で、保存しない。
  * 段「リストの分け方」は「アイコン」「色」の切り替え(同じ `Segmented`)。「更新する」で 3 つ(2 色と分け方)を 1 回で書く。
  * 色の null = 既定(今の藍・金)。見本を押した値は `storedBase` で持つ(既定の見本は null)。選んだ印は null の時、既定の見本(藍・金)に付く。
  */
-export function DisplaySettingsDialog({ onClose }: { onClose: () => void }) {
+export function DisplaySettingsDialog({
+  onClose,
+  refresh,
+}: {
+  onClose: () => void
+  /** 通った後の読み直し。渡さなければ `router.refresh()`(`/memo` は、履歴の動きと重ならない自分の読み直しを渡す)。 */
+  refresh?: () => void
+}) {
   const router = useRouter()
   const t = useTranslations('web.displaySettings')
   const status = useTranslations('savedPlaceStatus')
@@ -121,15 +129,17 @@ export function DisplaySettingsDialog({ onClose }: { onClose: () => void }) {
     setPending(true)
     setError(null)
     try {
-      const result = await savePinSettings({ wantToGoColor: wantColor, visitAgainColor: againColor, listMode: mode })
+      const result = await runAction(() =>
+        savePinSettings({ wantToGoColor: wantColor, visitAgainColor: againColor, listMode: mode }),
+      )
       if (result.ok) {
-        router.refresh()
+        if (refresh === undefined) router.refresh()
+        else refresh()
         onClose()
         return
       }
       if (result.reason === 'unauthenticated') {
-        markSessionNotice()
-        router.replace('/login')
+        leaveToLogin()
         return
       }
       setError(common('actionError'))
@@ -142,6 +152,7 @@ export function DisplaySettingsDialog({ onClose }: { onClose: () => void }) {
 
   const colors = { want_to_go: wantColor, visit_again: againColor } as const
   const setColor = { want_to_go: setWantColor, visit_again: setAgainColor } as const
+  const resetDisabled = pending || colors[target] === null
 
   return (
     <>
@@ -160,6 +171,8 @@ export function DisplaySettingsDialog({ onClose }: { onClose: () => void }) {
           position: 'absolute',
           left: 24,
           right: 24,
+          maxWidth: 354,
+          marginInline: 'auto',
           top: '50%',
           transform: 'translateY(-50%)',
           zIndex: 51,
@@ -200,11 +213,8 @@ export function DisplaySettingsDialog({ onClose }: { onClose: () => void }) {
         </div>
         <button
           type="button"
-          disabled={pending || (wantColor === null && againColor === null)}
-          onClick={() => {
-            setWantColor(null)
-            setAgainColor(null)
-          }}
+          disabled={resetDisabled}
+          onClick={() => setColor[target](null)}
           style={{
             // 位置の許可の知らせの「再試行」と同じ文字のボタン(`map/location-permission-banner.tsx`)。
             display: 'flex',
@@ -218,8 +228,8 @@ export function DisplaySettingsDialog({ onClose }: { onClose: () => void }) {
             color: 'var(--accent)',
             textDecoration: 'underline',
             textUnderlineOffset: 3,
-            cursor: pending ? 'default' : 'pointer',
-            opacity: wantColor === null && againColor === null ? 0.5 : 1,
+            cursor: resetDisabled ? 'default' : 'pointer',
+            opacity: resetDisabled ? 0.5 : 1,
           }}
         >
           {t('resetColors')}

@@ -9,6 +9,14 @@ export const SOURCE_TEXT_MAX_LENGTH = 1000
 export const SOURCE_TITLE_MAX_LENGTH = 200
 
 /**
+ * 本人の行に持つ店の名前・ジャンル・場所の字数の上限(harema#454)。DB CHECK(`saved_places` の `shop_name`・`genre`・`area`・
+ * 38 本目 `20261231000001_saved_shop_fields.sql`)と鏡像。基準は char_length(コードポイント)。
+ */
+export const SHOP_NAME_MAX_LENGTH = 100
+export const GENRE_MAX_LENGTH = 20
+export const AREA_MAX_LENGTH = 40
+
+/**
  * google_place_id の上限だけは DB CHECK に対応物が無い(places.google_place_id は text unique)。
  * クライアントから来る唯一の外部 ID を無制限に受けないための防御的上限で、Google の Place ID
  * (実測 27〜200 文字台)に対して十分な余裕を取った値。
@@ -63,3 +71,17 @@ export const SHARED_LIST_DAYS_MAX = 90
 export const SHARED_LIST_VOTERS_MAX = 100
 export const SHARED_LIST_NICKNAME_MAX_LENGTH = 15
 export const SHARED_LIST_TOKEN_LENGTH = 64
+
+/**
+ * Google マップの保存リストの取り込み(harema#119)の、端末の中で読む時の上限と、1 回にサーバへ送る店の数。
+ * ファイルの上限は、圧縮爆弾や大きすぎるファイルで画面が固まらないための値(`packages/shared/place-import`)。
+ * 1 日の件数と合計の上限はここに持たない(DB の `claim_place_import`・`place_import_state` だけが持つ)。
+ * `PLACE_IMPORT_BATCH_MAX` は、選んだ全部を 1 回で送る数の上限。DB の 1 人 1 日の数(`place_import_state`・`claim_place_import` の
+ * `c_user_day`)と、`save_imported_places` の店の数の上限と同じ値(`import-wiring.test.mjs` が 4 か所を照らす)。
+ */
+export const PLACE_IMPORT_FILE_MAX_BYTES = 20 * 1024 * 1024
+export const PLACE_IMPORT_CSV_MAX_COUNT = 500
+export const PLACE_IMPORT_CSV_MAX_BYTES = 5 * 1024 * 1024
+export const PLACE_IMPORT_TOTAL_MAX_BYTES = 20 * 1024 * 1024
+export const PLACE_IMPORT_MAX_ROWS = 5000
+export const PLACE_IMPORT_BATCH_MAX = 15

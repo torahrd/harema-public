@@ -50,10 +50,10 @@ describe('T4(b) Server Action', () => {
       assert.equal((body.match(/revalidateSavedPages\(\)/g) ?? []).length, 1)
     })
   }
-  it('取り直しは /map と /saved の 2 つ。redirect も cookie も使わない', () => {
+  it('取り直しは /memo・/map・/saved の 3 つ。redirect も cookie も使わない', () => {
     const fn = actions.slice(actions.indexOf('function revalidateSavedPages'))
     const body = fn.slice(0, fn.indexOf('\n}'))
-    assert.deepEqual([...body.matchAll(/revalidatePath\('([^']+)'\)/g)].map((m) => m[1]), ['/map', '/saved'])
+    assert.deepEqual([...body.matchAll(/revalidatePath\('([^']+)'\)/g)].map((m) => m[1]), ['/memo', '/map', '/saved'])
     assert.ok(!/redirect\(|cookies\(/.test(actions))
   })
   it('getVerifiedUser と要求ごとの client(openDb の中)を使う', () => {

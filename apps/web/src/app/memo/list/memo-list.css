@@ -1,0 +1,289 @@
+/*
+ * メモの一覧(最初に開く画面)。色・組み・字は memo.css の変数とクラスを使い、ここには一覧だけの寸法を置く。
+ * 寸法の正本は harema#454 で決まった見た目。行・見出し・選ぶ一覧の箱は height で固定しない(字が大きくなっても重ならないように)。
+ */
+.ml {
+  position: absolute;
+  inset: 0;
+}
+
+/* 頭(タブ・見出し・選ぶ一覧・位置の帯)。一覧の上に重なる */
+.ml-head {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.ml-head > * {
+  pointer-events: auto;
+}
+.ml[data-writing] > .ml-head {
+  opacity: 0;
+}
+.ml[data-writing] > .ml-head * {
+  pointer-events: none;
+}
+
+/* 「＋」と、「ジャンル」「新しい順」 */
+.ml-ct {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--memo-sa) + 112px);
+  z-index: 5;
+  display: grid;
+  grid-template-columns: var(--memo-left) minmax(0, 1fr);
+  column-gap: var(--memo-gap);
+  min-height: 40px;
+  padding-right: var(--memo-right);
+  font-size: 14px;
+  line-height: 40px;
+  color: var(--memo-sub);
+  pointer-events: none;
+  transition: top var(--memo-tight), opacity 0.2s;
+}
+.ml[data-tight] .ml-ct {
+  top: calc(var(--memo-sa) + 78px);
+}
+.ml-ct[data-solid] {
+  background: var(--memo-bg);
+}
+.ml-ct[data-solid]::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 12px;
+  background: linear-gradient(var(--memo-bg), transparent);
+}
+.ml-ct[data-hidden] {
+  opacity: 0;
+}
+.ml-ct button {
+  pointer-events: auto;
+}
+.ml-ct[data-hidden] button {
+  pointer-events: none;
+}
+.ml-ct-side {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
+.ml-ct-main {
+  display: flex;
+}
+.ml-ct-menu > svg {
+  display: inline;
+  width: 10px;
+  height: 7px;
+  margin-left: 6px;
+  vertical-align: baseline;
+}
+.ml-ct-menu {
+  animation: ml-ct 0.22s linear;
+}
+@keyframes ml-ct {
+  from {
+    opacity: 0;
+  }
+}
+.ml-plus {
+  position: absolute;
+  right: calc(var(--memo-right) - 15.5px);
+  bottom: 0;
+  width: 44px;
+  line-height: inherit;
+  text-align: center;
+}
+.ml-plus > svg {
+  display: inline;
+  vertical-align: -1px;
+}
+
+/* 選ぶ一覧の置き場所(見た目は genre-filter.css) */
+.ml .ml-dd {
+  top: calc(var(--memo-sa) + 152px);
+  bottom: calc(var(--memo-sb) + 78px);
+}
+.ml[data-tight] .ml-dd {
+  top: calc(var(--memo-sa) + 118px);
+}
+
+/* 位置情報の帯。選ぶ一覧と同じ上端 */
+.ml-banner {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: calc(var(--memo-sa) + 152px);
+  z-index: 5;
+  transition: top var(--memo-tight);
+}
+.ml[data-tight] .ml-banner {
+  top: calc(var(--memo-sa) + 118px);
+}
+
+/* 横に並べた頁。左右に払うとタブが替わる */
+.ml-pager {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.ml-pager::-webkit-scrollbar,
+.ml-page::-webkit-scrollbar {
+  display: none;
+}
+.ml-page {
+  position: relative;
+  flex: none;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  scrollbar-width: none;
+  padding: calc(var(--memo-sa) + 140px) 0 calc(var(--memo-sb) + 118px);
+  transition: padding-top var(--memo-tight);
+}
+.ml[data-open] .ml-page {
+  padding-top: calc(var(--memo-sa) + 160px);
+}
+
+/* 行。店を開くのは字の所だけで、残りは余白。memo.css が後に読まれるので、重なる性質は詳しさを上げて勝たせる */
+.ml-row {
+  content-visibility: auto;
+  /* 描く前の仮の高さは、上の余白(13)を除いた中身の分。余白まで入れると、下の行の位置がずれる */
+  contain-intrinsic-size: auto 60px;
+}
+.ml-row > .ml-genre {
+  position: relative;
+  justify-self: end;
+  max-width: 100%;
+  margin: -13px 0 -12px;
+  padding: 13px 0 12px 14px;
+  overflow: visible;
+}
+.ml-genre::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 min(0px, 100% - 44px);
+}
+.ml-row > .ml-shop {
+  justify-self: start;
+  min-width: 64px;
+  max-width: 100%;
+  padding-right: 14px;
+  text-align: left;
+}
+.ml-wait {
+  display: block;
+  width: 120px;
+  height: 10px;
+  margin: 9px 0;
+}
+/* 書いたばかりの店の縦棒 */
+.ml-row[data-mark]::before {
+  animation: ml-mark 2.2s 0.4s both;
+}
+@keyframes ml-mark {
+  to {
+    opacity: 0;
+  }
+}
+
+/* 末尾のペン。薄い字の色の 75%(決まった画像のとおり) */
+.ml-pen {
+  color: var(--memo-sub);
+  opacity: 0.75;
+}
+/* 店が 1 つも無い頁 */
+.ml-pen:only-child {
+  margin-top: 20px;
+}
+.ml-pen:active {
+  opacity: 0.55;
+}
+.ml-pen > .memo-row-main {
+  padding-bottom: 20px;
+}
+.ml-pen .memo-icon {
+  margin-left: -2.5px;
+  vertical-align: -5px;
+}
+
+/* 「また行きたい」「もういい」の見出し */
+.ml-heading {
+  display: block;
+  width: 100%;
+  padding: 34px 0 2px calc(var(--memo-left) + var(--memo-gap));
+  font-size: 14px;
+  line-height: 28px;
+  text-align: left;
+  color: var(--memo-sub);
+}
+.ml-fold {
+  padding-bottom: 14px;
+}
+.ml-fold > svg {
+  display: inline;
+  margin-left: 9px;
+  vertical-align: baseline;
+  transition: transform 0.2s;
+}
+.ml-fold[aria-expanded='true'] > svg {
+  transform: scaleY(-1);
+}
+.ml-none {
+  padding: 20px var(--memo-right) 0 calc(var(--memo-left) + var(--memo-gap));
+  font-size: 16px;
+  color: var(--memo-sub);
+  /* 幅 320 では 2 行になる。文の終わりの 1、2 字だけを 2 行目に落とさない */
+  text-wrap: balance;
+}
+.ml-all {
+  font-size: 18px;
+  line-height: 48px;
+  color: var(--memo-ink);
+}
+
+/* 末尾の「Google Maps」の印。地図の下の一覧も同じ */
+.ml-google {
+  padding-top: 30px;
+  padding-bottom: 14px;
+}
+
+/* 書いている間(払うと見える隣の頁も)。書く行より上は見えなくし、ほかは薄くする。字を書いたら全部見えなくする */
+.ml[data-writing] .ml-page {
+  padding-bottom: 92svh;
+}
+.ml[data-writing] .ml-pen {
+  display: none;
+}
+.ml[data-writing] :is(.ml-row, .ml-heading, .ml-google) {
+  opacity: 0.22;
+  transition: opacity 0.25s, visibility 0.25s;
+}
+.ml[data-writing] [data-above],
+.ml:has([data-memo-write='typed']) :is(.ml-row, .ml-heading, .ml-google) {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* 薄くせずに、消す時まで出しておく(消すのは画面の側) */
+  .ml-row[data-mark]::before {
+    animation: none;
+  }
+}
+
+/* 横に開いている店の縦棒(広い画面だけ)。閉じるまで消えない */
+.ml-row[data-mark='open']::before {
+  animation: none;
+}

@@ -14,3 +14,25 @@ index 2102e49d0412ddffa487c997c74c5521cf0d4a01..a1f97ff3567040fe1677f1def5e8460c
      _coordinates = coordinate;
  }
  
+diff --git a/ios/AirGoogleMaps/RNMapsGoogleMapView.mm b/ios/AirGoogleMaps/RNMapsGoogleMapView.mm
+index 1729f26135f2c35949740325b438c85db474e0ee..0d176ceb759fba571534168268600f10e6cceef8 100644
+--- a/ios/AirGoogleMaps/RNMapsGoogleMapView.mm
++++ b/ios/AirGoogleMaps/RNMapsGoogleMapView.mm
+@@ -77,7 +77,17 @@ using namespace facebook::react;
+ - (void)animateCamera:(NSString *)cameraJSON duration:(NSInteger)duration{
+     NSDictionary* cameraDic = [RCTConvert dictonaryFromString:cameraJSON];
+     GMSCameraPosition* camera = [RCTConvert GMSCameraPositionWithDefaults:cameraDic existingCamera:[_view camera]];
++    // hareMa: 500 is the JS default (no duration given); keep the SDK's own timing for those callers.
++    if (duration == 500) {
++        [_view animateToCameraPosition:camera];
++        return;
++    }
++    // hareMa: honor duration, easing out as 1 - (1 - u)^3.
++    [CATransaction begin];
++    [CATransaction setAnimationDuration:duration / 1000.0];
++    [CATransaction setAnimationTimingFunction:[CAMediaTimingFunction functionWithControlPoints:1.0f / 3 :1 :2.0f / 3 :1]];
+     [_view animateToCameraPosition:camera];
++    [CATransaction commit];
+ }
+ 
+ - (void)fitToElements:(NSString *)edgePaddingJSON animated:(BOOL)animated {

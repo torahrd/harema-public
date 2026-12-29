@@ -73,4 +73,36 @@ export const en = {
     caption: 'PRIVACY',
     revised: 'Last revised',
   },
+  // release と年度は tools/shop-data/data の manifest.json と同じ(tools/shop-data/load.test.mjs が照らす)。
+  licenses: {
+    title: 'Data Sources and Licenses | hareMa',
+    caption: 'LICENSES',
+    heading: 'Data Sources and Licenses',
+    lead: 'hareMa uses the following open data for place suggestions and for the names, genres, and areas of places.',
+    places: {
+      heading: 'Place data',
+      source: 'Place names, genres, and locations are based on the Places data (2026-12-16.0) published by the Overture Maps Foundation (https://overturemaps.org/).',
+      providersLead: 'The original data providers and licenses are as follows.',
+      providers: [
+        'Overture Maps Foundation, Meta, Microsoft, Uberall, PinMeTo: CDLA-Permissive-2.0 (https://cdla.dev/permissive-2-0/)',
+        'Foursquare: Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0)',
+        'AllThePlaces: CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/legalcode)',
+      ],
+      changes: 'hareMa has modified the data: we extract food and drink places in Japan, remove duplicates and places known to be closed, clean up place names, and reassign genres and area names.',
+    },
+    notice: {
+      heading: 'Foursquare notice',
+      lead: 'This is the full text of the notice (NOTICE.txt) that accompanies the Foursquare data.',
+    },
+    stations: {
+      heading: 'Station names',
+      source: 'Source: National Land Numerical Information download site, Ministry of Land, Infrastructure, Transport and Tourism of Japan (https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html)',
+      note: 'Area names are created by the operator of hareMa by processing the National Land Numerical Information (Railway Data, fiscal year 2025) of the Ministry. The original data is licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).',
+    },
+    towns: {
+      heading: 'City and town names',
+      source: 'Source: Location Reference Information (town level), Ministry of Land, Infrastructure, Transport and Tourism of Japan (https://nlftp.mlit.go.jp/isj/)',
+      note: 'City and town names are created by the operator of hareMa by processing this data (2025, 19.0b).',
+    },
+  },
 } satisfies PublicCopy

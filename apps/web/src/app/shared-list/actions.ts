@@ -202,6 +202,7 @@ export async function voteSharedList(input: unknown): Promise<VoteSharedListResu
 export async function importSharedList(input: unknown): Promise<ImportSharedListResult> {
   const result = await runImportSharedList(input, importEnv())
   if (result.ok) {
+    revalidatePath('/memo')
     revalidatePath('/map')
     revalidatePath('/saved')
   }

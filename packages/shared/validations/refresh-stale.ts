@@ -8,8 +8,9 @@ import { PLACE_REFRESH_BATCH_LIMIT, type SavedPlaceStatus } from '../constants'
  *
  * - `map`: 地図に出す状態(行きたい・また行きたい)。web の `/map` に当たる。
  * - `saved`: もういい。web の `/saved` の取り直しに当たる。
+ * - `memo`: メモ型の画面(harema#454)。全部の状態のうち、店データの座標を持たない行(絞りはサーバの `refreshTargets`)。
  */
-export const REFRESH_STALE_SCOPES = ['map', 'saved'] as const
+export const REFRESH_STALE_SCOPES = ['map', 'saved', 'memo'] as const
 
 export const refreshStaleScopeSchema = z.enum(REFRESH_STALE_SCOPES)
 
@@ -33,6 +34,7 @@ export type RefreshStaleResponse = z.output<typeof refreshStaleResponseSchema>
  * 同じ 1 つの規則を読む(片方だけ変わる漏れを防ぐ)。
  */
 export function isStatusInRefreshScope(status: string, scope: RefreshStaleScope): boolean {
+  if (scope === 'memo') return true
   const hiddenOnMap: SavedPlaceStatus = 'no_thanks'
   return scope === 'saved' ? status === hiddenOnMap : status !== hiddenOnMap
 }

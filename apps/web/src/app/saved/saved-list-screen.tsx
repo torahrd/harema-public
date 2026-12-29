@@ -21,6 +21,7 @@ import { filterByList, pinMarkFor, type PinMark } from '@harema/shared/lists'
 import type { CreateDraftItem } from '@harema/shared/validations'
 import { FullViewportShell } from '@/app/full-viewport-shell'
 import { clientEnv } from '@/env/client'
+import { HOME_PATH } from '@/lib/home-path'
 import {
   LIST_PARAM,
   parseListParam,
@@ -81,9 +82,11 @@ import {
   listRegionHeight,
 } from './list-map-layout'
 import { SavedListMap } from './saved-list-map'
+import { claimDisplayFetch, namedDisplays } from './saved-rows'
 import type { PlaceDisplay, SavedListCounts, SavedListRow } from './types'
+import { useMemoBack } from '../memo/memo-keep'
 import { BODY, META, NUM, heading } from '../text-styles'
-import { markSessionNotice } from '@/lib/session-notice'
+import { leaveToLogin } from '@/lib/session-ended'
 import { markSharedAddedNotice } from '@/lib/shared-lists/added-notice'
 
 type SavedListScreenProps = {
@@ -108,6 +111,8 @@ type SavedListScreenProps = {
    * 印があり、下書きが本人の物で在る時だけ、一時リストの下書きの選ぶ形(帯のボタンは 1 つ・チェックはタブと札を替えても残る)で開く。
    */
   initialPick: PickMode | null
+  /** 「Google マップから取り込む」の入口を出すか(保存が 1 件も無く、取り込みの門が開いている人だけ真。判定は page.tsx)。 */
+  importOpen: boolean
 }
 
 /** トースト退場アニメの尺。globals.css の `--dur-slow: 240ms` と一致させる。 */
@@ -137,6 +142,7 @@ export function SavedListScreen({
   userId,
   consentNotice,
   initialPick,
+  importOpen,
 }: SavedListScreenProps) {
   // 地図の SDK の言語は表示言語に合わせる。region は国の書式と順位の指定なので JP のまま。
   const locale = useLocale()
@@ -152,6 +158,7 @@ export function SavedListScreen({
         userId={userId}
         consentNotice={consentNotice}
         initialPick={initialPick}
+        importOpen={importOpen}
       />
     </APIProvider>
   )
@@ -167,10 +174,14 @@ function SavedListView({
   userId,
   consentNotice,
   initialPick,
+  importOpen,
 }: SavedListScreenProps) {
   const t = useTranslations('web.savedList')
   const router = useRouter()
+  const memoBack = useMemoBack(router)
   const lt = useTranslations('web.lists')
+  const importT = useTranslations('web.placeImport')
+  const detail = useTranslations('web.placeDetail')
   // 色のモードの時、行の札はリストの色の丸(アイコンのモード・閉じている間は今のアイコン)。
   const { listMode } = usePinSettings()
   const common = useTranslations('web.common')
@@ -294,6 +305,10 @@ function SavedListView({
   // リトライは日次 cap を二重に焼く)。
   const startedRef = useRef<Set<string>>(new Set())
 
+  // 店名を自分で持つ行の表示(取得しない)。Google から取れた表示と合わせて、行と、一時リストを作るシートに渡す。
+  const named = useMemo(() => namedDisplays(rows), [rows])
+  const shownDisplays = useMemo(() => new Map([...displays, ...named]), [displays, named])
+
   const markFailed = useCallback((googlePlaceId: string) => {
     setFailed((previous) => new Set(previous).add(googlePlaceId))
   }, [])
@@ -341,15 +356,15 @@ function SavedListView({
    * ライブラリが未ロードのあいだは null を返し、行に監視を始めさせない。解決した時点で
    * 参照が変わり、行の effect が張り直されて交差判定がやり直される —— 取りこぼしも
    * 発火待ちキューも要らなくなる(observe した瞬間に、既に交差している要素へ 1 回届く)。
+   * 店名を自分で持つ店は取らない(一時リストを作るシートの `ensureName` も同じ口を通る)。
    */
   const handleRowVisible = useMemo(() => {
     if (places === null) return null
     return (googlePlaceId: string) => {
-      if (startedRef.current.has(googlePlaceId)) return
-      startedRef.current.add(googlePlaceId)
+      if (!claimDisplayFetch(googlePlaceId, named, startedRef.current)) return
       void loadDisplay(places, googlePlaceId)
     }
-  }, [places, loadDisplay])
+  }, [places, loadDisplay, named])
 
   const selectStatus = useCallback(
     (next: SavedPlaceStatus) => {
@@ -409,8 +424,7 @@ function SavedListView({
         }
         // ログインが切れていたら、保存のシート・リストの編集と同じくログインへ送る(待っても直らない)。
         if (result.reason === 'unauthenticated') {
-          markSessionNotice()
-          router.replace('/login')
+          leaveToLogin()
           return
         }
       } catch {
@@ -420,7 +434,7 @@ function SavedListView({
       }
       showToast('list-error')
     },
-    [showToast, endSelecting, router],
+    [showToast, endSelecting],
   )
 
   // チェックを付けた行(付けた順)。一覧の全ての行から引く(選ぶ形ではタブをまたいでチェックが残る)。
@@ -517,8 +531,7 @@ function SavedListView({
         })
         if (result.ok) return true
         if (result.reason === 'unauthenticated') {
-          markSessionNotice()
-          router.replace('/login')
+          leaveToLogin()
           return false
         }
         showToast(
@@ -537,7 +550,7 @@ function SavedListView({
       showToast('shared-error')
       return false
     },
-    [checkedIds, showToast, router],
+    [checkedIds, showToast],
   )
 
   const applySharedAdd = useCallback(
@@ -608,8 +621,7 @@ function SavedListView({
           return
         }
         if (result.reason === 'unauthenticated') {
-          markSessionNotice()
-          router.replace('/login')
+          leaveToLogin()
           return
         }
       } catch {
@@ -619,7 +631,7 @@ function SavedListView({
       }
       showToast('bulk-error')
     },
-    [checkedIds, status, showToast, endSelecting, router],
+    [checkedIds, status, showToast, endSelecting],
   )
 
   // 一括の削除。確認(BulkDeleteDialog)の「削除する」から。成功しても知らせは出さない(店が一覧から消える)。確認は結果の後に必ず閉じる。
@@ -632,8 +644,7 @@ function SavedListView({
         return
       }
       if (result.reason === 'unauthenticated') {
-        markSessionNotice()
-        router.replace('/login')
+        leaveToLogin()
         return
       }
     } catch {
@@ -643,7 +654,7 @@ function SavedListView({
       setDeleteConfirmOpen(false)
     }
     showToast('bulk-error')
-  }, [checkedIds, showToast, endSelecting, router])
+  }, [checkedIds, showToast, endSelecting])
 
   // ピンを押したら、一覧の器をその行まで即時に動かす。滑らかに動かすと途中のフレームで間の行が
   // 領域を通り、通った行がすべて取得される(課金が増える)。Places は呼ばない。
@@ -690,8 +701,9 @@ function SavedListView({
         }}
       >
         <Link
-          href={pathWithList('/map', activeListId)}
-          aria-label={t('backToMap')}
+          href={pathWithList(HOME_PATH, activeListId)}
+          aria-label={memoBack.label ?? detail('backLabel')}
+          onClick={memoBack.onClick}
           style={{
             flex: 'none',
             width: 36,
@@ -889,6 +901,25 @@ function SavedListView({
             }}
           >
             {statusRows.length === 0 ? t('empty') : lt('empty')}
+            {/* 値は位置情報の知らせの再試行の文字のボタン(map/location-permission-banner.tsx)と同じ。 */}
+            {importOpen && (
+              <Link
+                href="/import"
+                prefetch={false}
+                data-testid="saved-import-entry"
+                style={{
+                  ...META,
+                  display: 'block',
+                  width: 'fit-content',
+                  margin: '8px auto 0',
+                  color: 'var(--accent)',
+                  textDecoration: 'underline',
+                  textUnderlineOffset: 3,
+                }}
+              >
+                {importT('title')}
+              </Link>
+            )}
           </span>
         ) : (
           <>
@@ -899,7 +930,7 @@ function SavedListView({
                 number={index + 1}
                 selected={row.id === selectedId}
                 googlePlaceId={row.googlePlaceId}
-                display={displays.get(row.googlePlaceId)}
+                display={shownDisplays.get(row.googlePlaceId)}
                 failed={mapsFailed || failed.has(row.googlePlaceId)}
                 onVisible={handleRowVisible}
                 mark={pinMarkFor(row.listIds, lists, activeListId, listMode)}
@@ -979,7 +1010,7 @@ function SavedListView({
             zBase={20}
             items={sharedSheet.items}
             initial={sharedSheet.fields}
-            displays={displays}
+            displays={shownDisplays}
             failedIds={failed}
             ensureName={handleRowVisible}
             consentNotice={consentNotice}
@@ -1041,7 +1072,7 @@ type SavedRowProps = {
  * リンクで包むだけで、内側の padding / border / 行構造は変えない(`white-space:nowrap` も
  * `text-overflow:ellipsis` も足さない)。
  *
- * 画面に見えた行だけを取りに行く(ユーザー裁定 2026-08-12)。**先読みしない** ——
+ * 画面に見えた行だけを取りに行く(ユーザー裁定 2026-08-12。店名を自分で持つ行は取らない)。**先読みしない** ——
  * `rootMargin` を足すと、見ていない行まで課金する。
  */
 function SavedRow({

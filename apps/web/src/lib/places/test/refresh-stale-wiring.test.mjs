@@ -12,6 +12,7 @@ const wiring = read('../refresh-stale.ts')
 const core = read('../refresh-stale-core.ts')
 const mapPage = read('../../../app/(app)/map/page.tsx')
 const savedPage = read('../../../app/(app)/saved/page.tsx')
+const memoPage = read('../../../app/(app)/memo/page.tsx')
 
 describe('T-W1 route', () => {
   it('export は POST と runtime だけ', () => {
@@ -38,6 +39,9 @@ describe('T-W2 refresh-stale.ts(配線)', () => {
   })
   it('readRows は渡された client の saved_places を読み、user_id で絞らない・失敗は投げる', () => {
     assert.match(wiring, /supabase\s*\.from\('saved_places'\)\s*\.select\('status, places\(google_place_id, cached_at\)'\)/)
+    // 店データの座標の列は scope が memo の時だけ読む
+    assert.match(wiring, /if \(scope === 'memo'\) \{[\s\S]{0,120}?\.select\('status, shop_latitude, places\(google_place_id, cached_at\)'\)/)
+    assert.equal((wiring.match(/shop_latitude/g) ?? []).length, 1)
     assert.ok(!/\.eq\('user_id'/.test(wiring))
     assert.match(wiring, /if \(error\) throw error/)
   })
@@ -57,7 +61,7 @@ describe('T-W2 refresh-stale.ts(配線)', () => {
   })
 })
 
-describe('T-W3 web の 2 ページ', () => {
+describe('T-W3 web の 3 ページ', () => {
   it('map は after() の中で refreshTargets(rows ?? [], \'map\') を渡す', () => {
     const body = mapPage.slice(mapPage.indexOf('after('), mapPage.indexOf('const savedPlaces'))
     assert.match(body, /refreshStalePlaces\(supabase, refreshTargets\(rows \?\? \[\], 'map'\)\)/)
@@ -65,5 +69,17 @@ describe('T-W3 web の 2 ページ', () => {
   it('saved は after() の中で refreshTargets(rows ?? [], \'saved\') を渡す', () => {
     const body = savedPage.slice(savedPage.indexOf('after('), savedPage.indexOf('const savedRows'))
     assert.match(body, /refreshStalePlaces\(supabase, refreshTargets\(rows \?\? \[\], 'saved'\)\)/)
+  })
+  it('memo は after() の中で refreshTargets(saved ?? [], \'memo\') の 1 本だけを渡す', () => {
+    assert.match(memoPage, /after\(\(\) => refreshStalePlaces\(supabase, refreshTargets\(saved \?\? \[\], 'memo'\)\)\)/)
+    assert.equal((memoPage.match(/refreshTargets\(/g) ?? []).length, 1)
+    // 店データの座標が在る行を除く判定が、いつも素通りにならない
+    assert.match(memoPage, /\.select\(\s*'[^']*\bshop_latitude\b/)
+  })
+  it('memo の open は、本人の同意の口(readShopFieldsOpen)が読んだ値だけ', () => {
+    const [names, reads] = memoPage.match(/const \[([^=]*)\] = await Promise\.all\(\[([\s\S]*?)\n  \]\)/)?.slice(1) ?? ['', '']
+    assert.match(names, /, open$/)
+    assert.match(reads, /readShopFieldsOpen\(supabase\),$/)
+    assert.match(memoPage, /\sopen=\{open\}\s/)
   })
 })

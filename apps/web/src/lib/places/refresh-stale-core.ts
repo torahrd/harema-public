@@ -28,17 +28,21 @@ export type RefreshablePlace = {
 /** 対象を選ぶ元の行(`saved_places` の `status` と、join した `places`)。 */
 export type RefreshSourceRow = {
   status: string
+  /** 店データの座標(scope `memo` の時だけ読む)。在る行は、Google の座標を使わないので取り直さない。 */
+  shop_latitude?: number | null
   places: RefreshablePlace | null
 }
 
-/** places の無い行は落とし、scope の状態の行だけを返す。 */
+/** places の無い行は落とし、scope の状態の行だけを返す。`memo` は、自分の座標(店データ)を持つ行も落とす。 */
 export function refreshTargets(
   rows: readonly RefreshSourceRow[],
   scope: RefreshStaleScope,
 ): RefreshablePlace[] {
-  return rows.flatMap((row) =>
-    row.places && isStatusInRefreshScope(row.status, scope) ? [row.places] : [],
-  )
+  return rows.flatMap((row) => {
+    if (row.places === null || !isStatusInRefreshScope(row.status, scope)) return []
+    if (scope === 'memo' && typeof row.shop_latitude === 'number') return []
+    return [row.places]
+  })
 }
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000
@@ -118,7 +122,7 @@ export async function runStaleRefresh(
 
 export type MobileRefreshStaleDeps = {
   /** 本人のトークンの client(own-only RLS)で保存の行を読む。失敗は投げる(包みが 500 にする)。 */
-  readRows: () => Promise<RefreshSourceRow[]>
+  readRows: (scope: RefreshStaleScope) => Promise<RefreshSourceRow[]>
   /** 対象の行を取り直す(実物は `runStaleRefresh`)。 */
   refresh: (places: readonly RefreshablePlace[]) => Promise<StaleRefreshResult>
   /** 一部が失敗したときの記録(実物は `console.error`)。応答には出さない。 */
@@ -136,7 +140,7 @@ export async function runMobileRefreshStale(
   const parsed = refreshStaleRequestSchema.safeParse(body)
   if (!parsed.success) return { status: 400, body: { ok: false, error: 'invalid_input' } }
 
-  const rows = await deps.readRows()
+  const rows = await deps.readRows(parsed.data.scope)
   const result = await deps.refresh(refreshTargets(rows, parsed.data.scope))
   if (result.failures.length > 0) {
     deps.report(

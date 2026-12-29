@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { SignInProvider } from '@/lib/auth/core'
 import type { SsoProvider } from '@/lib/auth/browser-flow'
@@ -12,7 +11,7 @@ import { SsoButton } from '../_auth-ui/sso-button'
 import { asLines } from '@/i18n/lines'
 import { JpText } from '../_ui/jp-text'
 import { prepareWithdraw, reauthenticateAndWithdraw } from './withdraw-client'
-import { markSessionNotice } from '@/lib/session-notice'
+import { leaveToLogin, leaveToTop } from '@/lib/session-ended'
 
 /**
  * E-4 退会確認ダイアログ(login-replace の FREEZE: compare-v3 の ③ の「新」)。
@@ -35,7 +34,6 @@ export function WithdrawDialog({
   provider: SignInProvider | null
   onCancel: () => void
 }) {
-  const router = useRouter()
   const t = useTranslations('web.drawer')
   const common = useTranslations('web.common')
   const [pendingProvider, setPendingProvider] = useState<SsoProvider | null>(null)
@@ -62,14 +60,13 @@ export function WithdrawDialog({
         if (outcome.kind === 'done') {
           // LP の知らせの印を置いてから移る。遷移を待つ間はボタンを二度押させない(pending のまま)
           markLpNotice('withdraw')
-          router.replace('/')
           // 作る途中の一時リストの下書き(同じタブの sessionStorage)は、退会で捨てる。
           discardCreateDraft()
+          leaveToTop()
           return
         }
         if (outcome.kind === 'unauthenticated') {
-          markSessionNotice()
-          router.replace('/login')
+          leaveToLogin()
           return
         }
         setPendingProvider(null)

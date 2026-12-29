@@ -1,7 +1,7 @@
 // 共有の受け口 → 地図へ渡す中身(sessionStorage・1 回だけ・10 分)。実行: `pnpm --filter web test`
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { SHARE_PENDING_KEY, handoffFromParsed, putPendingShare, takePendingShare } from '../share-pending.ts'
+import { SHARE_PENDING_KEY, handoffFromParsed, hasPendingShare, putPendingShare, takePendingShare } from '../share-pending.ts'
 
 function fakeStorage(init = {}) {
   const m = new Map(Object.entries(init))
@@ -68,6 +68,29 @@ describe('共有の続き', () => {
     assert.doesNotThrow(() => put(broken))
     assert.equal(takePendingShare(() => broken, NOW), null)
     assert.equal(takePendingShare(() => { throw new Error('denied') }, NOW), null)
+  })
+
+  it('T9 hasPendingShare は、読んでも消えない(後から受け取れる)', () => {
+    const s = fakeStorage()
+    assert.equal(hasPendingShare(() => s, NOW), false)
+    put(s)
+    assert.equal(hasPendingShare(() => s, NOW + 1000), true)
+    assert.equal(hasPendingShare(() => s, NOW + 1000), true)
+    assert.deepEqual(takePendingShare(() => s, NOW + 1000), { query: 'すし匠', sourceText: 'https://tabelog.com/x' })
+    assert.equal(hasPendingShare(() => s, NOW + 1000), false)
+  })
+
+  it('T9 hasPendingShare は、受け取れない物(期限・先の時刻・壊れた中身・使えない環境)を在ると言わない', () => {
+    const s = fakeStorage()
+    put(s)
+    assert.equal(hasPendingShare(() => s, NOW + TEN_MIN), true)
+    assert.equal(hasPendingShare(() => s, NOW + TEN_MIN + 1), false)
+    put(s, NOW + 60_000 + 1)
+    assert.equal(hasPendingShare(() => s, NOW), false)
+    for (const raw of ['not json', JSON.stringify({ v: 2, query: 'a', sourceText: null, createdAt: NOW })]) {
+      assert.equal(hasPendingShare(() => fakeStorage({ [SHARE_PENDING_KEY]: raw }), NOW), false, raw)
+    }
+    assert.equal(hasPendingShare(() => { throw new Error('denied') }, NOW), false)
   })
 
   it('スキーマに通らない共有(検索が長すぎる)は置かない', () => {

@@ -242,6 +242,7 @@ async function performDelete(
   // **成功したときだけ**一覧を作り直す。失敗経路でここへ来ない位置に置いてある ——
   // 消えていないのに一覧が「消えた」と読める面を作らないため。0 行 DELETE は DB エラーでは
   // ないので成功側で、作り直す(観測側の対は /saved の行と件数バッジ)。
+  revalidatePath('/memo')
   revalidatePath('/saved')
   return { ok: true }
 }

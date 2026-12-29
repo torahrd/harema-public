@@ -1,4 +1,5 @@
 import type { SavedPlaceStatus } from '../constants'
+import { memoJa } from './memo'
 
 /**
  * 日本語リソース(辞書の正本)。`en.ts` は同じ形(`Messages`)で英語を持つ。
@@ -12,6 +13,8 @@ export const ja = {
     visit_again: 'また行きたい',
     no_thanks: 'もういい',
   },
+  // メモの画面(一覧・地図・店・書く所)。web と iPhone で共有する。画面ごとに `memo/*.ts` に分ける。
+  memo: memoJa,
   web: {
     site: {
       // 検索とリンクのカードの文(画面には出ない)。所有者の決定 2026-11-14(harema#150・Q3 の A)で「日本語」を外した。
@@ -140,7 +143,7 @@ export const ja = {
     homeScreen: {
       title: 'ホーム画面に追加',
       body1: 'ホーム画面に追加すると、ほかのアプリの共有から保存できます。',
-      body2: '右のメニューからも、あとで追加できます。',
+      body2: '「設定」からも、あとで追加できます。',
       never: 'もう表示しない',
       add: '追加する',
     },
@@ -190,6 +193,136 @@ export const ja = {
       backToMap: '地図へ戻る',
       empty: '保存した店は、まだありません。',
       detailsUnavailable: '店舗の情報を読み込めませんでした。',
+    },
+    // Google マップの保存リストの取り込み(web。harema#119)。文の出どころは、所有者が 2026-12-27 02:24 JST に採った 5 画面・同 13:10 JST に採った 14 場面(記録のフォルダの DESIGN.md 12 章)と、
+    // 入口の答え(2026-12-26 01:06 JST)。ここに無い文は今の鍵を使う: 「すべて」= `lists.filterAll`・「名前」= `lists.nameLabel`・「アイコン」= `lists.iconLabel`・
+    // 期限の欄 = `sharedList.create.expiry*`・「リンクをコピーする」= `sharedList.link.copy`・圏外 = `map.offline`・始められない = `common.errorTryLater`・「行きたい」= `savedPlaceStatus.want_to_go`。
+    placeImport: {
+      // メニューの行・保存が 1 件も無い人の一覧の文字・取り込み中と取り込んだ後の頭。
+      title: 'Google マップから取り込む',
+      steps: { file: 'ファイル', places: '店', target: '追加先' },
+      // ファイルを選ぶ
+      start: {
+        heading: 'Google マップの店を取り込む',
+        // 絵の中の、Google マップのリストの名前の例。
+        exampleLists: ['行ってみたい', 'お気に入り'],
+        from: 'Google マップ',
+        to: '(web とアプリ)',
+        noFile: 'ファイルを持っていない時',
+        guide: {
+          open: { title: 'Google データ エクスポートを開く', notes: ['Google マップと同じアカウントでログインします。'] },
+          choose: { title: '「保存済み」だけを選ぶ', notes: ['ほかのサービスは、チェックを外します。'] },
+          create: { title: '「次のステップ」を押し、.zip を選ぶ', notes: ['最後に、「エクスポートを作成」を押します。'] },
+          download: {
+            title: 'メールのリンクからダウンロードする',
+            notes: ['届くまで、数分から数日かかります。', '待つ間は、この画面を閉じてかまいません。', 'ダウンロードの期限は 7 日ほどです。'],
+          },
+          choice: { title: 'ダウンロードしたファイルを選ぶ', notes: ['この画面に戻り、下のボタンを押します。'] },
+        },
+        starred: '「スター付き」の場所は取り込めません。',
+        choose: 'Google マップのファイルを選ぶ',
+        // ファイルを読めない時
+        errors: {
+          unsupported: '.zip か .csv のファイルを選んでください。',
+          tgz: '.tgz のファイルは読み込めません。形式を .zip にして、もう一度作成してください。',
+          tooLarge: 'ファイルか中身が大きすぎて、読み込めません。「保存済み」だけを選んで作成したか、確かめてください。',
+          tooMany: 'ファイルの中のリストか店が多すぎます。.zip を展開して、.csv のファイルを選んでください。',
+          noLists: 'Google マップのリストが見つかりません。「保存済み」のファイルか、確かめてください。',
+          broken: 'ファイルを読み込めませんでした。もう一度ダウンロードして、お試しください。',
+        },
+      },
+      // 上限に達した時(ファイルを選ぶ前・店を選ぶ所・取り込めなかった店の理由)
+      limit: {
+        day: '1 日の上限に達しました。',
+        all: '利用者全員の 1 日の上限に達しました。',
+        total: '合計の上限に達しました。',
+        capacity: 'hareMa 全体の上限に達しました。',
+        now: '今は、これ以上取り込めません。',
+        again: '次は、{date} から取り込めます。',
+        sameFile: '{date} から、同じファイルを選ぶと取り込めます。',
+        manual: '地図からは、これまでどおり保存できます。',
+      },
+      // 店を選ぶ
+      pick: {
+        heading: '取り込む店を選ぶ',
+        lists: 'Google マップのリスト',
+        count: '{n} 件',
+        countPicked: '{n} 件中 {k} 件を選択',
+        // 上の 2 つに続けて出す。
+        countSaved: '(保存済み {n} 件)',
+        saved: '保存済み',
+        // 選んだ数(大きい字)に続けて出す。
+        max: '/ {n} 件',
+        room: 'あと {n} 件選べます',
+        full: '上限まで選びました',
+        dayMax: '1 日に取り込めるのは、{n} 件までです。',
+        dayUsed: '1 日の上限 {n} 件のうち、{u} 件を使いました。',
+        allUsers: '利用者全員の 1 日の上限のため、今回は、{n} 件までです。',
+        totalMax: '合計の上限のため、あと {n} 件までです。',
+        others: 'ほかの店は、{date} から、同じファイルを選ぶと取り込めます。',
+        // 選んだ数が、選べる数を超えた時({n} = 超えた数)
+        over: '{n} 件を外してください',
+        overlap: '同じ店が 2 つ以上のリストにある時は、1 件と数えます。',
+        cannot: 'ほかに、取り込めない店が {n} 件あります。',
+        next: '次へ',
+      },
+      // 追加先を選ぶ
+      target: {
+        heading: 'リストに追加しますか？',
+        none: '追加しない',
+        list: 'リスト',
+        shared: '一時リスト',
+        saves: '「行きたい」に保存します。',
+        savesNot: '「行きたい」には保存しません。',
+        listNote: '自分だけが見る、期限の無いリストです。',
+        sharedNote: 'リンクで人に見せられる、期限つきのリストです。',
+        expire: '期限を過ぎると、リストも店も消えます。',
+        noMemo: 'Google マップのメモは、追加しません。',
+        newShared: '新しい一時リスト',
+        // 今ある一時リストに入りきらない時(1 つ・全部)
+        sharedOver: '「{name}」は、店が {n} 件あり、20 件を超えます。',
+        sharedAllOver: '2 個まで作成できます。どれも、20 件を超えます。',
+        begin: '取り込みを始める',
+      },
+      // 取り込み中と、取り込んだ後
+      run: {
+        running: '{n} 件を取り込んでいます',
+        closing: '画面を閉じても、取り込みは続きます。',
+        ended: '{n} 件を取り込みました',
+        endedPart: '{t} 件のうち、{n} 件を取り込みました',
+        finished: '取り込みが終わりました',
+        memoCut: '{n} 件のメモは、500 字までを保存しました。',
+        listGone: '削除されたため、リストには、{n} 件を追加していません。',
+        sharedGone: '期限が過ぎたか削除されたため、一時リストには、{n} 件を追加していません。',
+        listLimit: 'リストは 3 個までのため、作成していません。',
+        listNotMade: 'リストは作成していません。',
+        sharedNotMade: '一時リストは作成していません。',
+        listNotAdded: 'リストには、{n} 件を追加していません。',
+        savedTo: '保存先',
+        addedTo: '追加先',
+        toMap: '地図で見る',
+        toShared: '一時リストを見る',
+      },
+      // 取り込めなかった店の段
+      missed: {
+        notFood: '飲食店以外の場所',
+        notFoodNote: '取り込めるのは、飲食店だけです。',
+        notFound: '見つからなかった店',
+        notFoundNote: 'Google マップで確かめられませんでした。',
+        failed: '取り込めなかった店',
+        failedNote: '読み取れないか、途中でエラーが発生しました。',
+        searchNote: '地図で検索して保存できる場合があります。',
+      },
+      // 送った後に、応答だけが切れた時
+      lost: {
+        heading: '接続が切れました',
+        notes: ['取り込みは、続いていることがあります。', '少し待って、下のボタンから確かめてください。'],
+        // {mark} = 店を選ぶ所で、取り込めた店に付く印
+        mark: '取り込めた店には、「{mark}」と表示されます。',
+        back: '店を選ぶ画面に戻る',
+        // `map.offline.title` は題で句点が無いので、文として別に持つ。続く文は `map.offline.body`
+        offline: 'ネットワークに接続できません。',
+      },
     },
     // リストの画面(仮の決定・所有者の再確認待ち・harema#152)。文言の出どころ: 単位 lists-web の DESIGN.md の 5。
     lists: {
@@ -299,7 +432,7 @@ export const ja = {
         title: ['一時リスト：', 'を作成しました'],
         linkLabel: 'リンク',
         until: '{date} まで閲覧できます。',
-        note: '期限の変更や削除はメニューの「リスト」からできます。',
+        note: '期限の変更や削除は「設定」の「一時リスト」からできます。',
       },
       link: {
         copy: 'リンクをコピーする',
@@ -461,6 +594,16 @@ export const ja = {
       // 位置情報の帯の次の一手の 2 節目。1 節目は web と同じ(`web.map.locationBanner.reloadHint[0]`)。
       retryHintSettings: '端末の設定を確認してください。',
     },
+    // 13 歳未満と分かった人のアプリを止める画面(iPhone・harema#451)。文は所有者が承認した(2026-12-27 13:20 JST)。年齢の情報を変えるよう促す文は書かない。
+    ageStop: {
+      heading: ['13 歳未満の方は', '利用できません。'],
+      body: 'Apple から受け取った年齢の区分が、13 歳未満でした。',
+      recheck: 'もう一度確かめる',
+    },
+    // Apple の「大きな変更の知らせ」の画面に渡す文の 2 行目(iPhone・harema#451)。1 行目は DB の改定のお知らせの段落。見出しとボタンは Apple が決める。文は所有者が承認した(2026-12-28・harema#451 のコメント 8138425865)。改定が変わっても古くならないよう、日付・番号・改定の中身は書かない。
+    updateNotice: {
+      body: '改定の内容は、各ページの冒頭に掲載しています。続けて利用するには、改定後の内容への同意が必要です。',
+    },
     // 共有の拡張(Share Extension)の文言。所有者が確かめた物(2026-11-03・2026-11-05・harema#46)。
     share: {
       header: 'hareMa に保存',
@@ -474,4 +617,4 @@ export const ja = {
       consentBody: ['利用規約とプライバシーポリシーを改定しました。', 'hareMa を開いて同意すると、', 'この共有の続きから一時リストに入れられます。'],
     },
   },
-} satisfies { savedPlaceStatus: Record<SavedPlaceStatus, string>; web: object; mobile: object }
+} satisfies { savedPlaceStatus: Record<SavedPlaceStatus, string>; memo: object; web: object; mobile: object }

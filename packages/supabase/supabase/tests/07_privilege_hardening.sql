@@ -232,7 +232,7 @@ select is(
 select is((select count(*)::int from v_public_rel), 11, 'public のリレーションは 11 件(増減したら本テストの期待値を更新する。shared_lists・shared_list_places・shared_list_votes を足し、34 本目で pin_settings を足した)');
 select is(
   (select count(*)::int from pg_proc p join pg_namespace n on n.oid = p.pronamespace and n.nspname = 'public'),
-  30, 'public の関数は 30 件(増減したら本テストの期待値を更新する。agreement_state・agree_current を足し、一時リストの 8 つ(shared_lists_open・shared_list_view・shared_list_vote_status・import_shared_list・create_shared_list・set_shared_list_expiry・shared_list_vote・shared_list_vote_counts)を足し、31 本目で shared_list_vote の 5 引数の形を足し、32 本目で shared_lists_search_open と computed relationship の saved_places(shared_list_places) を足し、34 本目で pin_settings_state を足した。private の agree_share_terms・share_search_ok・pin_color_ok は数えない)'
+  39, 'public の関数は 39 件(増減したら本テストの期待値を更新する。agreement_state・agree_current を足し、一時リストの 8 つ(shared_lists_open・shared_list_view・shared_list_vote_status・import_shared_list・create_shared_list・set_shared_list_expiry・shared_list_vote・shared_list_vote_counts)を足し、31 本目で shared_list_vote の 5 引数の形を足し、32 本目で shared_lists_search_open と computed relationship の saved_places(shared_list_places) を足し、34 本目で pin_settings_state を足し、36 本目で place_import_state・claim_place_import・save_imported_places を足し、38 本目で shop_fields_open・save_memo_shop を足し、39 本目で search_shops・get_shop を足し、40 本目で claim_shop_name_checks・finish_shop_name_check を足した。private の agree_share_terms・share_search_ok・pin_color_ok・place_import_ok・shop_fields_ok・find_shops_near などは数えない)'
 );
 
 -- ===== §7 pg_default_acl(将来オブジェクトの既定)—— per-schema 行と global 行の両方を見る =====

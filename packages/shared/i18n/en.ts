@@ -1,4 +1,5 @@
 import type { Messages } from './index'
+import { memoEn } from './memo'
 
 /**
  * 英語リソース。形は `ja.ts` と同じ(`satisfies Messages`)。米語・短く・UI の標準の語。
@@ -13,6 +14,7 @@ export const en = {
     visit_again: 'Would go back',
     no_thanks: 'Not for me',
   },
+  memo: memoEn,
   web: {
     site: {
       description: 'An app for bookmarking restaurants',
@@ -148,7 +150,7 @@ export const en = {
     homeScreen: {
       title: 'Add to Home Screen',
       body1: 'Add hareMa to your Home Screen to save places shared from other apps.',
-      body2: 'You can also add it later from the menu on the right.',
+      body2: 'You can also add it later from “Settings”.',
       never: 'Don’t show again',
       add: 'Add',
     },
@@ -200,6 +202,118 @@ export const en = {
       backToMap: 'Back to map',
       empty: 'No saved places yet.',
       detailsUnavailable: 'Couldn’t load this place’s info.',
+    },
+    // Google マップの保存リストの取り込み(ja の `web.placeImport` と同じ鍵。英語は Claude が決める・harema#119)。
+    placeImport: {
+      title: 'Import from Google Maps',
+      steps: { file: 'File', places: 'Places', target: 'Add to' },
+      start: {
+        heading: 'Import places from Google Maps',
+        exampleLists: ['Want to go', 'Favorites'],
+        from: 'Google Maps',
+        to: '(web and app)',
+        noFile: 'If you don’t have the file',
+        guide: {
+          open: { title: 'Open Google Takeout', notes: ['Log in with the same account you use for Google Maps.'] },
+          choose: { title: 'Select only “Saved”', notes: ['Deselect the other products.'] },
+          create: { title: 'Press “Next step” and choose .zip', notes: ['Then press “Create export”.'] },
+          download: {
+            title: 'Download it from the link in the email',
+            notes: ['The email can take minutes or days to arrive.', 'You can close this screen while you wait.', 'The download expires in about 7 days.'],
+          },
+          choice: { title: 'Choose the downloaded file', notes: ['Come back to this screen and press the button below.'] },
+        },
+        starred: 'Starred places can’t be imported.',
+        choose: 'Choose your Google Maps file',
+        errors: {
+          unsupported: 'Choose a .zip or .csv file.',
+          tgz: '.tgz files can’t be read. Set the format to .zip and create the export again.',
+          tooLarge: 'The file or its contents are too large to read. Check that you selected only “Saved” for the export.',
+          tooMany: 'The file has too many lists or places. Unzip it and choose the .csv files.',
+          noLists: 'No Google Maps lists found. Check that this is the “Saved” file.',
+          broken: 'Couldn’t read the file. Download it again and retry.',
+        },
+      },
+      limit: {
+        day: 'You’ve reached the daily limit.',
+        all: 'The daily limit shared by all users has been reached.',
+        total: 'The total limit has been reached.',
+        capacity: 'hareMa has reached its overall limit.',
+        now: 'No more places can be imported right now.',
+        again: 'You can import again from {date}.',
+        sameFile: 'You can import these from {date} by choosing the same file.',
+        manual: 'You can still save places from the map.',
+      },
+      pick: {
+        heading: 'Choose places to import',
+        lists: 'Google Maps lists',
+        count: 'Places: {n}',
+        countPicked: 'Selected: {k} of {n}',
+        countSaved: ' (saved: {n})',
+        saved: 'Saved',
+        max: '/ {n}',
+        room: 'You can choose {n} more',
+        full: 'Limit reached',
+        dayMax: 'You can import up to {n} places a day.',
+        dayUsed: 'You’ve used {u} of your {n} imports for the day.',
+        allUsers: 'Because of the daily limit shared by all users, you can import up to {n} this time.',
+        totalMax: 'Because of the total limit, you can import up to {n} more.',
+        others: 'You can import the rest from {date} by choosing the same file.',
+        over: 'Remove {n}',
+        overlap: 'A place in two or more lists counts as one.',
+        cannot: 'Other places that can’t be imported: {n}',
+        next: 'Next',
+      },
+      target: {
+        heading: 'Add to a list?',
+        none: 'Don’t add',
+        list: 'List',
+        shared: 'Temporary list',
+        saves: 'Saved to “Want to go”.',
+        savesNot: 'Not saved to “Want to go”.',
+        listNote: 'Only you can see it. It doesn’t expire.',
+        sharedNote: 'You can share it with a link. It expires.',
+        expire: 'When it expires, the list and its places are deleted.',
+        noMemo: 'Notes from Google Maps are not added.',
+        newShared: 'New temporary list',
+        sharedOver: '“{name}” (places: {n}) would go over 20.',
+        sharedAllOver: 'You can create up to 2. Both would go over 20 places.',
+        begin: 'Start importing',
+      },
+      run: {
+        running: 'Importing places: {n}',
+        closing: 'You can close this screen. The import will continue.',
+        ended: 'Places imported: {n}',
+        endedPart: 'Places imported: {n} of {t}',
+        finished: 'Import finished',
+        memoCut: 'Notes shortened to 500 characters: {n}',
+        listGone: 'Not added because the list was deleted: {n}',
+        sharedGone: 'Not added because the temporary list expired or was deleted: {n}',
+        listLimit: 'The list wasn’t created because you can have up to 3.',
+        listNotMade: 'The list wasn’t created.',
+        sharedNotMade: 'The temporary list wasn’t created.',
+        listNotAdded: 'Not added to the list: {n}',
+        savedTo: 'Saved to',
+        addedTo: 'Added to',
+        toMap: 'View on map',
+        toShared: 'View temporary list',
+      },
+      missed: {
+        notFood: 'Not places to eat',
+        notFoodNote: 'Only places to eat can be imported.',
+        notFound: 'Places not found',
+        notFoundNote: 'We couldn’t confirm these on Google Maps.',
+        failed: 'Places not imported',
+        failedNote: 'These couldn’t be read, or something went wrong.',
+        searchNote: 'You may be able to find and save them on the map.',
+      },
+      lost: {
+        heading: 'Connection lost',
+        notes: ['The import may still be running.', 'Wait a moment, then check with the button below.'],
+        mark: 'Imported places are marked “{mark}”.',
+        back: 'Back to choosing places',
+        offline: 'No network connection.',
+      },
     },
     // リストの画面(仮の決定・所有者の再確認待ち・harema#152)。
     lists: {
@@ -288,7 +402,7 @@ export const en = {
         title: ['Temporary list: ', ' created'],
         linkLabel: 'Link',
         until: 'Viewable until {date}.',
-        note: 'You can change the expiry or delete it from Lists in the menu.',
+        note: 'You can change the expiry or delete it from “Temporary lists” in “Settings”.',
       },
       link: {
         copy: 'Copy link',
@@ -429,6 +543,16 @@ export const en = {
     map: {
       // 前に `web.map.locationBanner.reloadHint[0]`(「If nothing changes, 」)が付くので小文字で始める。
       retryHintSettings: 'check your device settings.',
+    },
+    // 文は所有者が承認した(2026-12-27 13:20 JST・harema#451)。
+    ageStop: {
+      heading: ['People under 13', 'can’t use hareMa.'],
+      body: 'The age range we received from Apple is under 13.',
+      recheck: 'Check again',
+    },
+    // 文は所有者が承認した(2026-12-28・harema#451 のコメント 8138425865)。置き方は ja の注釈のとおり。
+    updateNotice: {
+      body: 'The details of the revision are at the top of each page. To keep using hareMa, you need to agree to the revised content.',
     },
     share: {
       header: 'Save to hareMa',

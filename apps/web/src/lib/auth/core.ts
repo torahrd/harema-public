@@ -816,11 +816,11 @@ export async function acceptLogin(input: LoginInput, deps: LoginDeps): Promise<L
 
 // ── ログインの後の戻り先(LR-A10) ──────────────────────────────────────
 
-export const DEFAULT_NEXT_PATH = '/map'
+export const DEFAULT_NEXT_PATH = '/memo'
 
 /**
  * `next` は `/` で始まり、2 文字目が `/` でも `\` でもなく、制御文字を含まず、
- * `appUrl` と同じ origin のときだけ従う。それ以外は `/map`。
+ * `appUrl` と同じ origin のときだけ従う。それ以外は最初の画面(`home-path.ts` の `HOME_PATH` と同じ値)。
  */
 export function safeNextPath(next: unknown, appUrl: string): string {
   if (typeof next !== 'string' || next.length === 0 || next.length > 2048) return DEFAULT_NEXT_PATH

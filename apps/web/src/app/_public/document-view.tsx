@@ -1,7 +1,10 @@
+import { Fragment } from 'react'
 import { newsDateTime, newsText, visibleNews } from './news'
 import { NewsSentence } from './news-sentence'
 import { legalDocument } from './legal-switch'
 import { LegalBody } from './linkify'
+import { splitLinks } from './linkify-core'
+import { FOURSQUARE_NOTICE } from './foursquare-notice'
 import { BackToTop } from './back-to-top'
 import { SiteHeader } from './site-header'
 import { SiteFooter } from './site-footer'
@@ -9,7 +12,7 @@ import { SiteAnalytics } from './site-analytics'
 import { publicCopy, type PublicLocale } from './copy'
 
 /**
- * 公開 3 頁(/news・/terms・/privacy とその英語版 /en/…)の本体。頁(page.tsx)は metadata を持ち、この部品を言語を引数にして呼ぶ。
+ * 公開 4 頁(/news・/terms・/privacy・/licenses とその英語版 /en/…)の本体。頁(page.tsx)は metadata を持ち、この部品を言語を引数にして呼ぶ。
  * 言語は要求から決めず引数で受けるので、頁は静的のまま。
  */
 export function NewsView({ locale, now }: { locale: PublicLocale; now: number }) {
@@ -29,6 +32,38 @@ export function PrivacyView({ locale, now }: { locale: PublicLocale; now: number
   const c = publicCopy(locale)
   const doc = legalDocument('privacy', locale, now)
   return <main className="public"><SiteHeader locale={locale} /><div className="public-content public-document"><BackToTop {...backProps(locale)} /><span className="caption-lead">{c.privacy.caption}</span><h1>{doc.title}</h1><p className="public-revised">{c.privacy.revised + ' '}{doc.revisedOn}</p><LegalBody document={doc} name="privacy" lang={locale} /></div><SiteFooter page="privacy" locale={locale} /><SiteAnalytics /></main>
+}
+
+/** 折らない塊(「」で囲んだ名前と、URL を含まない「(…)」)と、URL の前に残る「(」。 */
+const UNBROKEN = /(「[^「」]*」|\([^()]*\)|\()/
+/** URL の中で折ってよい位置。「/」の後(「://」の 2 本は除く)。 */
+const URL_BREAK = /(?<=[^:/]\/)(?!$)/
+
+/**
+ * データの出典とライセンスの 1 文。リンクは `Linkify` と同じで、折ってよい位置に `<wbr />` を足し、括弧の塊は折らない(字は変えない)。
+ * 公開の文書は語の間でしか折らないので、版の数字と URL が長い 1 語につながり、「2.」と「0」の間などで折れるため。
+ */
+function SourceText({ text }: { text: string }) {
+  return splitLinks(text).map((part, index) => {
+    if (part.kind === 'url') return <a key={index} href={part.value} target="_blank" rel="noopener">{part.value.split(URL_BREAK).map((piece, n) => <Fragment key={n}>{n > 0 && <wbr />}{piece}</Fragment>)}</a>
+    // 奇数番目が UNBROKEN に当たった字。
+    return <span key={index}>{part.value.split(UNBROKEN).map((piece, n) => n % 2 === 0 ? piece : <Fragment key={n}>{piece.startsWith('(') && <wbr />}{piece === '(' ? piece : <span className="nw">{piece}</span>}</Fragment>)}</span>
+  })
+}
+
+/**
+ * データの出典とライセンス。骨組みは規約・ポリシーと同じで、見出しが「第 N 条」になる `LegalBody` は使わない。
+ * Foursquare の告知文は、文末の「.」が URL に入るのでリンクにしない(空の行は、段の間が作るので描かない)。
+ */
+export function LicensesView({ locale }: { locale: PublicLocale }) {
+  const c = publicCopy(locale).licenses
+  return <main className="public"><SiteHeader locale={locale} /><div className="public-content public-document"><BackToTop {...backProps(locale)} /><span className="caption-lead">{c.caption}</span><h1>{c.heading}</h1><div className="public-legal-body">
+<p>{c.lead}</p>
+<section><h2>{c.places.heading}</h2><p><SourceText text={c.places.source} /></p><p>{c.places.providersLead}</p><ul>{c.places.providers.map((text) => <li key={text}><SourceText text={text} /></li>)}</ul><p><NewsSentence text={c.places.changes} locale={locale} /></p></section>
+<section><h2>{c.notice.heading}</h2><p><SourceText text={c.notice.lead} /></p><blockquote lang="en">{FOURSQUARE_NOTICE.map((line, n) => line.trim() === '' ? null : <p key={n}>{line}</p>)}</blockquote></section>
+<section><h2>{c.stations.heading}</h2><p><SourceText text={c.stations.source} /></p><p><SourceText text={c.stations.note} /></p></section>
+<section><h2>{c.towns.heading}</h2><p><SourceText text={c.towns.source} /></p><p><SourceText text={c.towns.note} /></p></section>
+</div></div><SiteFooter page="licenses" locale={locale} /><SiteAnalytics /></main>
 }
 
 /** 戻る道。日本語は今までどおり(既定の語と `/`)、英語は英語の語と `/en`。 */

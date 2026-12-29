@@ -1,4 +1,5 @@
 import { listIdSchema } from '@harema/shared/validations'
+import type { HOME_PATH } from '../home-path'
 
 // リストの絞りを URL の query(`list`)に出し入れする純粋な関数(react・DB は import しない。node のテストが直接読む)。
 // 出どころ: 単位 lists-filter-carry の PLAN 1。値は client で `listIdSchema`(uuid)を通し、
@@ -27,6 +28,6 @@ export function searchWithList(search: string, listId: string | null): string {
 }
 
 /** 行き先の path に、絞りを付ける(「すべて」なら付けない)。 */
-export function pathWithList(path: '/map' | '/saved' | '/lists', listId: string | null): string {
+export function pathWithList(path: typeof HOME_PATH | '/saved' | '/lists', listId: string | null): string {
   return `${path}${searchWithList('', listId)}`
 }
