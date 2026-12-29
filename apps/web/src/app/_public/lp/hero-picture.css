@@ -1,0 +1,81 @@
+/* トップの絵(hero-picture.tsx)の中の規則。地図の座標は viewBox の単位で、1 単位 = --z。位置の変数(--z・--ry・--rp・--rx・--bx・--lw)は home.css の .hero が決める。 */
+.home .pic {
+  --p-lnd: #f7f9fb;
+  --p-rd: #fff;
+  --p-re: #dde6ee;
+  --p-wt: #d0dde9;
+  --p-gr: #e9f0ec;
+  --p-rl: #b3c4d5;
+  --p-tw: #5a6f84;
+  /* ピン。want = 行きたい・again = また行きたい */
+  --p-want: #fff;
+  --p-want-line: #171918;
+  --p-again: #2a2d2b;
+  --p-again-line: #171918;
+}
+@media (prefers-color-scheme: dark) {
+  .home .pic {
+    --p-lnd: #1b2b39;
+    --p-rd: #2f475e;
+    --p-re: #14222f;
+    --p-wt: #101f2b;
+    --p-gr: #1d3338;
+    --p-rl: #4a6178;
+    --p-tw: #a5b8ca;
+    --p-want: #2a2d2b;
+    --p-want-line: #fafafa;
+    --p-again: #fafafa;
+  }
+}
+.home .plate { position: absolute; right: 0; top: calc(var(--h-s) * 20); bottom: 0; width: calc(var(--h-s) * 420 + var(--h-o)); overflow: hidden; background: var(--p-lnd); }
+.home .plate svg.m { position: absolute; left: calc(var(--h-s) * 90 + (70 - 112) * var(--z)); top: calc(var(--ry) - var(--h-s) * 20 + (300 - 382) * var(--z)); width: calc(120 * var(--z)); height: calc(150 * var(--z)); }
+.home .m use { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.home .m .wa { fill: var(--p-wt); }
+.home .m .gr { fill: var(--p-gr); }
+.home .m .e1 { stroke: var(--p-re); stroke-width: 8; }
+.home .m .e2 { stroke: var(--p-re); stroke-width: 13; }
+.home .m .d0 { stroke: var(--p-rd); stroke-width: 2.6; }
+.home .m .d1 { stroke: var(--p-rd); stroke-width: 6; }
+.home .m .d2 { stroke: var(--p-rd); stroke-width: 10.5; }
+.home .m .xr { stroke: var(--p-rl); stroke-width: 1.4; }
+.home .at { position: absolute; left: calc(var(--bx) + (var(--x) - 112) * var(--z)); top: calc(var(--ry) + (var(--y) - 382) * var(--z)); white-space: nowrap; }
+.home .tn { font-size: 13px; line-height: 18px; color: var(--p-tw); transform: translate(-50%, -50%); }
+.home .me { width: 20px; height: 20px; margin: -10px; border-radius: 50%; background: #1a73e8; border: 3px solid #fff; box-shadow: 0 0 0 1px #0002; }
+.home .cr { position: absolute; right: 8px; bottom: 6px; left: 8px; text-align: right; font: 9.5px/13px -apple-system, Arial, sans-serif; color: var(--p-tw); }
+.home .cr a { text-decoration: none; white-space: nowrap; }
+.home .men { font-size: 14px; line-height: 20px; transform: translate(16px, -50%); }
+.home .r { position: absolute; left: var(--rx); top: calc(var(--ry) + var(--i) * var(--rp)); width: calc(var(--bx) + (var(--x) - 112) * var(--z) - var(--rx)); }
+.home .r .n { position: absolute; left: 0; bottom: calc(11px + var(--h-s) * 8); font-size: calc(var(--h-s) * 38); line-height: 1.4; white-space: nowrap; }
+.home .r .p { display: flex; align-items: center; height: 28px; margin-top: -14px; font-size: max(14px, calc(var(--h-s) * 17)); color: var(--h-sub); white-space: nowrap; }
+.home .r .p i { flex: none; width: calc(var(--h-s) * 28); height: var(--lw); background: var(--c); margin-right: .6em; }
+.home .r .p i + span + i { flex: 1; margin: 0 0 0 .7em; }
+.home .r .pin { position: absolute; right: 0; top: 0; width: calc(var(--h-s) * 32); height: calc(var(--h-s) * 40); transform: translate(50%, -95.3%); overflow: visible; }
+.home .pin .want { fill: var(--p-want); stroke: var(--p-want-line); stroke-width: 1.7; }
+.home .pin .again { fill: var(--p-again); stroke: var(--p-again-line); stroke-width: 1; }
+.home .pin circle { fill: var(--c); }
+.home .src { left: var(--h-m); width: calc(var(--rx) - var(--h-m)); }
+.home .src .n { margin-bottom: calc(var(--h-s) * 6); }
+
+@media (max-width: 1000px) {
+  .home .pic { position: relative; height: calc(var(--h-s) * 410); margin-top: calc(var(--h-s) * 38); }
+  .home .plate { top: 0; bottom: 0; width: calc(var(--h-s) * 168); }
+  .home .plate svg.m { left: calc(var(--h-s) * 22 + (70 - 112) * var(--z)); top: calc(var(--ry) + (300 - 382) * var(--z)); }
+  .home .m .e1 { stroke-width: 6; }
+  .home .m .e2 { stroke-width: 10; }
+  .home .m .d0 { stroke-width: 2; }
+  .home .m .d1 { stroke-width: 4.4; }
+  .home .m .d2 { stroke-width: 8; }
+  .home .src { top: calc(var(--h-s) * 46); width: auto; }
+  .home .src .p i + span + i { display: none; }
+  .home .src::after { content: ""; position: absolute; left: calc(var(--h-s) * 8); top: calc(var(--lw) / -2); width: calc(var(--rx) - var(--h-m) - var(--h-s) * 8 + 1px); height: calc(var(--ry) - var(--h-s) * 46 + var(--lw)); background: linear-gradient(var(--h-c2) 0 0) 0 0 / var(--lw) 100% no-repeat, linear-gradient(var(--h-c2) 0 0) 0 100% / 100% var(--lw) no-repeat; }
+  .home .tn { font-size: 11px; }
+  .home .out { display: none; }
+  .home .me { width: 17px; height: 17px; margin: -8.5px; }
+  .home .men { font-size: 12px; transform: translate(12px, -50%); }
+  .home .cr { font-size: 8px; line-height: 11px; }
+  .home .r .n { font-size: calc(var(--h-s) * 23); bottom: calc(13px + var(--h-s) * 6); }
+  .home .r .p { font-size: calc(var(--h-s) * 13); }
+  .home .r .p i { width: calc(var(--h-s) * 18); margin-right: .5em; }
+  .home .r .p i + span + i { margin-left: .5em; }
+  .home .r .pin { width: calc(var(--h-s) * 24); height: calc(var(--h-s) * 30); }
+}

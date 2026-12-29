@@ -19,7 +19,7 @@ import { requestNonce } from '@/lib/security/nonce'
  *    referrer のうち公開ページの一覧(PUBLIC_ANALYTICS_PATHS)の外の物は、origin だけ(末尾の `/` 付き)にして渡す。
  *    別の origin の referrer は今のまま(その origin 自身が決めた値で、こちらの URL ではない)。
  * `/login` へのリンクを押した回数は、`data-ga-event` の名前だけのイベント(`click_start_top`・`click_start_bottom`・
- * `click_login_header`)で送る(harema#452)。session の cookie がある要求では送らない(プライバシーポリシー第 12 条 2 項)。
+ * `click_start_header`・`click_login_header`)で送る(harema#452)。session の cookie がある要求では送らない(プライバシーポリシー第 12 条 2 項)。
  * `ga4-init` は文書につき 1 回しか動かないので、cookie が無い要求でだけ目印 `data-ga-clicks` を描き、押した時に有無を見る。
  * 限界: 開いたままの頁や、同じ文書のままの戻る・進むで出た頁は描き直さないので、別のタブでログインした後に押すと送られうる。
  * 測定 ID が無い build(local・Preview の既定)では何も出さない。

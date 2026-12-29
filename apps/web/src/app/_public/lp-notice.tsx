@@ -40,9 +40,9 @@ export function LpNotice() {
   const lines = LP_NOTICE_LINES[kind]
   return (
     <div className="lp-in">
-      <div role="status" className="lp-ntc hd">
+      <div role="status" className="lp-ntc">
         <span className="lp-ntc-ck">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--lp-signal)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" /></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ntc-signal)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" /></svg>
         </span>
         <span className="lp-ntc-t">
           {lines.map((line, i) => (
@@ -53,7 +53,7 @@ export function LpNotice() {
           ))}
         </span>
         <button type="button" className="lp-ntc-x" aria-label={LP_NOTICE_CLOSE_LABEL} onClick={() => setKind(null)}>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--lp-fg2)" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--ntc-fg2)" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </div>
     </div>

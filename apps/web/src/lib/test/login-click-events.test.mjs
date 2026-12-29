@@ -1,4 +1,4 @@
-// 公開ページの /login へのリンクを押した回数(GA4 のイベント 3 種・harema#452)。
+// 公開ページの /login へのリンクを押した回数(GA4 のイベント 4 種・harema#452)。
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
@@ -12,12 +12,12 @@ const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8')
 const files = (dir) => readdirSync(dir).flatMap((n) => { const p = join(dir, n); return statSync(p).isDirectory() ? files(p) : /\.tsx$/.test(n) ? [p] : [] })
 
 describe('/login へのリンクの印', () => {
-  it('公開ページの /login へのリンクは 4 つで、全部が決まった名前の印を持つ', () => {
+  it('公開ページの /login へのリンクは 5 つで、全部が決まった名前の印を持つ', () => {
     const found = []
     for (const dir of ['_public', '(site)', 'en']) for (const f of files(join(APP, dir))) {
       for (const [tag] of readFileSync(f, 'utf8').matchAll(/<(?:Link|a)\b[^>]*href="\/login"[^>]*>/g)) found.push(`${f.slice(APP.length)} ${/data-ga-event="([^"]*)"/.exec(tag)?.[1]}`)
     }
-    assert.deepEqual(found.sort(), ['_public/home-view.tsx click_login_header', '_public/home-view.tsx click_start_bottom', '_public/home-view.tsx click_start_top', '_public/site-header.tsx click_login_header'])
+    assert.deepEqual(found.sort(), ['_public/home-view.tsx click_login_header', '_public/home-view.tsx click_start_bottom', '_public/home-view.tsx click_start_header', '_public/home-view.tsx click_start_top', '_public/site-header.tsx click_login_header'])
   })
 })
 

@@ -80,9 +80,9 @@ describe('英語の頁の行き先は英語の頁を指す(R2)', () => {
   })
   it('足の切り替えは足のリンクの並び(<nav>)の最後の項目(案 B の画像・所有者の決定)', () => {
     const home = read('_public/home-view.tsx')
-    const footer = home.slice(home.indexOf('<footer className="lp-foot'))
+    const footer = home.slice(home.indexOf('<footer className="foot"'))
     assert.ok(footer.indexOf('<LangLinks') < footer.indexOf('</nav>'))
-    assert.ok(footer.indexOf('</nav>') < footer.indexOf('lp-copy'))
+    assert.ok(footer.indexOf('</nav>') < footer.indexOf('© hareMa'))
     assert.match(footer, /<\/Link><LangLinks [^>]*\/><\/nav>/)
     const pub = read('_public/site-footer.tsx')
     assert.ok(pub.indexOf('<LangLinks') < pub.indexOf('</nav>'))
@@ -95,11 +95,8 @@ describe('英語の頁の行き先は英語の頁を指す(R2)', () => {
 })
 
 describe('公開ページの文(copy)', () => {
-  it('日本語と英語は同じ形(キーと配列の長さ。段 1 の一文 lead だけは日本語が 3 行の組、英語は語の間で折れるので 1 つ)', () => {
-    const withoutLead = (copy) => ({ ...copy, home: { ...copy.home, lead: undefined } })
-    assert.deepEqual(shapeOf(withoutLead(en)), shapeOf(withoutLead(ja)))
-    assert.equal(ja.home.lead.length, 3)
-    assert.equal(en.home.lead.length, 1)
+  it('日本語と英語は同じ形(キーと配列の長さ)', () => {
+    assert.deepEqual(shapeOf(en), shapeOf(ja))
   })
   it('日本語の LP の文に、閉じていない折れの印が無い', () => {
     const pairs = [['⟦', '⟧'], ['⟨', '⟩'], ['⟪', '⟫'], ['⟮', '⟯']]
@@ -109,7 +106,12 @@ describe('公開ページの文(copy)', () => {
   })
   it('LP のログインと「はじめる」は言語を持たない /login を指す', () => {
     const home = read('_public/home-view.tsx')
-    assert.equal((home.match(/href="\/login"/g) ?? []).length, 3)
+    assert.equal((home.match(/href="\/login"/g) ?? []).length, 4)
+  })
+  it('「このアプリについて」の行き先(id="about")が LP に 1 つ在る(ログイン画面・各頁の足・/about・iPhone のアプリが開く)', () => {
+    const home = read('_public/home-view.tsx')
+    assert.equal((home.match(/ id="about"/g) ?? []).length, 1)
+    assert.match(home, /<section className="write" id="about"/)
   })
 })
 
@@ -120,5 +122,7 @@ describe('App Store のバッジは表示の言語に合わせる', () => {
     assert.match(home, /import appStoreBadgeJa from '@\/app\/_public\/lp\/app-store-badge-ja\.svg'/)
     assert.match(home, /locale === 'en' \? appStoreBadgeEn : appStoreBadgeJa/)
     assert.match(home, /<AppStoreBadge [^>]*locale=\{locale\}/)
+    // 1 つの画面構成に 1 つ(Apple の決まり・所有者の決定 2026-11-07)
+    assert.equal((home.match(/<AppStoreBadge /g) ?? []).length, 1)
   })
 })

@@ -370,8 +370,9 @@
      for headings, body and labels; Source Code Pro + Noto Sans JP for numerals only.
      The var() fallbacks keep the stack valid where next/font's class is absent
      (global-error.tsx has no font class on <html>).
-     Noto Serif JP / Cormorant / Space Grotesk stay loaded only for the LP
-     (lp.css and .wordmark); no app token points at them. */
+     Noto Serif JP / Cormorant / Space Grotesk are leftovers of the
+     previous LP; the current LP (_public/lp/home.css) does not use them
+     (harema#459) and no app token points at them. */
   --ff-heading-jp: var(--font-noto-sans, 'Noto Sans'), var(--font-noto-sans-jp, 'Noto Sans JP'), 'Noto Sans', 'Noto Sans JP', sans-serif;
   --ff-serif: var(--font-noto-sans, 'Noto Sans'), var(--font-noto-sans-jp, 'Noto Sans JP'), 'Noto Sans', 'Noto Sans JP', sans-serif;
   --ff-sans: var(--font-noto-sans, 'Noto Sans'), var(--font-noto-sans-jp, 'Noto Sans JP'), 'Noto Sans', 'Noto Sans JP', sans-serif;
@@ -554,8 +555,9 @@ a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; bor
 /* Wordmark — hareMa (camelCase: lower h-a-r-e, capital M, lower a).
    Cormorant Garamond Italic 500. Use the .wordmark class on the
    element and put the literal "hareMa" inside.
-   The family is pinned to the old --ff-serif value: the LP (lp.css, PR #20)
-   still shows the Cormorant logo while the app tokens are sans. */
+   The family is pinned to the old --ff-serif value: a leftover of
+   the previous LP (PR #20). The current LP (_public/lp/home.css) does not
+   use it (harema#459); lp.css and .public-header override it with sans. */
 .wordmark {
   font-family: var(--font-cormorant), var(--font-noto-serif-jp), 'Hiragino Mincho ProN', 'Yu Mincho', serif;
   font-style: italic;
@@ -844,9 +846,8 @@ body:has(.qs-page) .edge-tint { background: var(--qs-bg); }
 .qs-lsw-seg :is(button[aria-pressed='true'], [aria-current='true']) { font-weight: 700; color: var(--fg-1); background: var(--segment-selected); box-shadow: var(--segment-selected-shadow); }
 .qs-lsw-seg button:disabled { cursor: default; }
 /* 公開ページ(/・/news・/terms・/privacy とその英語版)の足の切り替え(足のリンクの並び <nav> の最後の項目。リンクの間と © までの間は足の今の値): 相手の言語の同じ頁へのリンク(<a>)と、今の言語の字(<span aria-current>)。値は上の 3 行と同じ。
-   地球の印の色(--qs-fg2 は .qs の中でしか定義が無い)は、足のリンクの字の色の変数を読む。 */
+   地球の印の色(--qs-fg2 は .qs の中でしか定義が無い)は、足のリンクの字の色の変数を読む(LP の分は _public/lp/home.css)。 */
 .qs-lsw-seg [aria-current] { cursor: default; }
-.lp .lp-foot .qs-lsw { color: var(--lp-fg); }
 .public-footer .qs-lsw { color: var(--fg-2); }
 /* 幅 360 未満(頭に収まらない): 切り替えを 1 行下の「戻る」の行の右に下ろす(所有者の決定・harema#150 の案 1)。流れから外して頭の高さは今のまま。 */
 @media (max-width: 359.98px) {

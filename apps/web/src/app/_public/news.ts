@@ -44,7 +44,7 @@ export type NewsItem = {
 
 /** 新しい順。 */
 export const NEWS: readonly NewsItem[] = [
-  // メモ型のアプリ(harema#454)と、表示の設定の直し(harema#438・#447)の Web と Android の件。同じ日と同じ札の件は 1 件にまとめる(所有者 2026-11-12)。
+  // メモ型のアプリ(harema#454)と、表示の設定の直し(harema#438・#447)と、トップページの見た目(harema#459)の Web と Android の件。同じ日と同じ札の件は 1 件にまとめる(所有者 2026-11-12)。
   { date: '2026.12.29', targets: ['Web', 'Android'], title: '画面構成の変更と機能の改善', texts: [
     'アプリを開くと、/保存した店の一覧が/最初に表示されます。',
     '店の名前を/入力すると/候補が表示され、/選ぶと保存できます。',
@@ -59,6 +59,7 @@ export const NEWS: readonly NewsItem[] = [
     '「表示の設定」の/「既定の色に戻す」で、/「行きたい」と/「また行きたい」のうち、/選んでいる方の/ピンの色だけが/戻るようにしました。',
     'パソコンなどの/広い画面で、/「表示の設定」と/「ユーザー名変更」の画面が/横に広がりすぎないように/しました。',
     '暗い外観のとき、/「表示の設定」などの/切り替えで、/選んでいる項目を/見分けやすくしました。',
+    'トップページのデザインを/新しくしました。',
   ],
     en: { title: 'New layout and improvements', texts: [
       'The app now opens to the list of places you saved.',
@@ -74,6 +75,7 @@ export const NEWS: readonly NewsItem[] = [
       '“Reset to default colors” in “Display settings” now resets only the pin color you have selected, “Want to go” or “Would go back”.',
       'On wide screens such as computers, the “Display settings” and “Change username” screens no longer stretch too wide.',
       'In dark appearance, the selected option is now easier to see in switches such as those in “Display settings”.',
+      'The home page has a new design.',
     ] } },
   // iPhone 3.0.0 の件(harema#454・#451)。文は、App Store の「このバージョンの最新情報」(3.0.0)と同じ。配信までは「審査中」の 1 件(runbook R7「更新情報」)。配信されたら「公開」の件に書き換える。
   { date: '2026.12.29', targets: ['iPhone'], title: 'バージョン 3.0.0 を審査中', texts: [

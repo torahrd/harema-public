@@ -15,11 +15,11 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', title: home.title, description: home.description, images: [OG_IMAGE] },
 }
 
-// ブラウザのツールバーの色を LP の地(Quiet Field の paper / ink)に合わせる。
+// ブラウザのツールバーの色を LP の地(home.css の --h-bg)に合わせる。
 export const viewport: Viewport = {
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#171918' },
+    { media: '(prefers-color-scheme: dark)', color: '#000000' },
   ],
 }
 

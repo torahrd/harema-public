@@ -4,7 +4,7 @@ import localFont from 'next/font/local'
 /**
  * メモの画面の書体(harema#454)。和文は BIZ UD明朝、欧文と数字は EB Garamond を 108% に拡大して混ぜる。どちらも標準の太さだけ。
  * EB Garamond は拡大(`size-adjust`)を付けるために自前で置く(ラテンの字だけ・SIL Open Font License 1.1 の全文は `fonts/OFL.txt`)。
- * 字体の変数は `/memo` の画面だけに付け、ほかの頁には読ませない。
+ * 字体の変数は `/memo` と LP(`/`・`/en`)だけに付け、ほかの頁には読ませない。
  */
 const mincho = BIZ_UDMincho({
   weight: '400',

@@ -42,7 +42,7 @@ const notoSansJp = Noto_Sans_JP({
   preload: false,
 });
 
-// Cormorant・Noto Serif JP・Space Grotesk はアプリ本体では使わない(LP の lp.css と .wordmark のためだけに残す)。
+// Cormorant・Noto Serif JP・Space Grotesk はアプリ本体では使わない。前の LP のために残した読み込みで、今の LP(_public/lp/home.css)は使わない(harema#459)。
 // login-replace(作業 WUI の追補)の 5 面が使うデザインシステム Quiet Signal の字体
 // (tokens.json type.families = Noto Sans / Noto Sans JP / Source Code Pro)。アプリ本体と 5 面と LP が使うので preload する。
 const notoSans = Noto_Sans({
@@ -96,7 +96,7 @@ export async function RootShell({
 }>) {
   // CSP の nonce(proxy.ts が要求のヘッダーに載せる)。読むので、この殻を使う全ての頁が要求ごとの描画になる。
   const nonce = await requestNonce();
-  // 6 つの変数は全部残す。cormorant / notoSerifJp / spaceGrotesk は LP の lp.css と globals.css の .wordmark が直に読む。
+  // 6 つの変数は全部残す。cormorant / notoSerifJp / spaceGrotesk は前の LP のために残した読み込みで、今の LP(_public/lp/home.css)は使わない(harema#459)。名前を書いた宣言は globals.css の .wordmark に残る。
   return (
     <html
       lang={lang}

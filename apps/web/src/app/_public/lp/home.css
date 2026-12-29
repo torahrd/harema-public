@@ -1,0 +1,248 @@
+/* hareMa の LP(`/`・`/en`)の見た目(harema#459)。トップの絵の中は hero-picture.css。
+   寸法は、幅 1001 以上は 1440 の時、1000 以下は 393 の時の値に --h-s を掛ける。100cqw は .home の幅(スクロールバーを含まない)。 */
+
+/* 色。:has() の無いブラウザで両方が無効にならないよう、同じ値を別々の規則に書く(頁の地と上下の帯も LP の色にするため、:root にも置く) */
+.home {
+  --h-bg: #fff;
+  --h-fg: #262626;
+  --h-sub: #6b6b6b;
+  --h-ul: #b4b4b4;
+  --h-hair: #d9d9d9;
+  --h-band: #efefed;
+  --h-bezel: #1b1b1c;
+  color-scheme: light;
+}
+:root:has(.home) {
+  --h-bg: #fff;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  .home {
+    --h-bg: #000;
+    --h-fg: #eee;
+    --h-sub: #a0a0a0;
+    --h-ul: #5c5c5c;
+    --h-hair: #3a3a3a;
+    --h-band: #1c1c1d;
+    --h-bezel: #3a3a3c;
+    color-scheme: dark;
+  }
+  :root:has(.home) {
+    --h-bg: #000;
+    color-scheme: dark;
+  }
+}
+html:has(.home), body:has(.home) { background: var(--h-bg); }
+body:has(.home) .edge-tint { background: var(--h-bg); }
+
+/* 寸法と、頁の字。寸法の変数は子孫だけで使う(.home 自身では 100cqw が .home の幅にならない) */
+.home {
+  --h-c1: #657fc7;
+  --h-c2: #76b171;
+  --h-s: calc(min(100cqw, 1680px) / 1440);
+  --h-o: calc(max(0px, 100cqw - 1680px) / 2);
+  --h-m: calc(var(--h-o) + var(--h-s) * 64);
+  --h-ax: calc(var(--h-o) + var(--h-s) * 500);
+  --h-gap: calc(var(--h-s) * 210);
+  --h-serif: var(--font-memo-garamond), var(--font-memo-mincho), 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  width: 100%;
+  container-type: inline-size;
+  overflow-x: clip;
+  background: var(--h-bg);
+  color: var(--h-fg);
+  font: 400 17px/32px var(--h-serif);
+  letter-spacing: normal;
+  word-break: keep-all;
+  line-break: strict;
+  overflow-wrap: anywhere;
+  text-rendering: auto;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* 製品の要素の規則(globals.css の h1〜h3・p・small・a:hover)の打ち消し。下の規則と同じ強さなので、必ず先頭に置く */
+.home * { min-width: 0; }
+.home :where(h1, h2, h3, p, small, dl, dt, dd, ul, ol, li, figure) {
+  margin: 0;
+  padding: 0;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 400;
+  line-height: inherit;
+  letter-spacing: normal;
+  color: inherit;
+  text-wrap: wrap;
+  list-style: none;
+}
+.home :where(a):hover { color: inherit; text-decoration-thickness: 1px; }
+
+.home a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--h-ul); text-underline-offset: 7px; }
+.home a:focus-visible { outline: 1px solid var(--h-fg); outline-offset: 4px; }
+
+/* 折れ方: .sent = 折れないかたまり(行より長い時だけ中で折れる)・.nw = 折らない・.lb = 1 行ずつ・.ln = 見出しと頭の文のかたまり */
+.home .sent { display: inline-block; }
+.home .nw { white-space: nowrap; }
+.home .lb, .home .ln { display: block; }
+
+.home .head { position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: center; height: 88px; padding: 0 var(--h-m); }
+.home .wm { font: 700 19px/24px var(--font-noto-sans), 'Helvetica Neue', Arial, sans-serif; letter-spacing: -.01em; }
+.home .head nav { display: flex; gap: 36px; }
+.home .head a, .home .foot nav > a { text-decoration: none; font-size: 16px; line-height: 48px; }
+.home .car { display: inline-block; width: 2px; height: 1.02em; background: var(--h-fg); vertical-align: -.14em; margin-left: .1em; animation: home-caret 1.15s steps(1) infinite; }
+@keyframes home-caret { 50% { opacity: 0; } }
+
+/* トップ。Instagram → 書いた店 → 地図のピンを、リストの色の線でつなぐ(絵の中は hero-picture.css) */
+.home .hero {
+  --z: calc(var(--h-s) * 9.6);
+  --ry: calc(var(--h-s) * 500);
+  --rp: calc(var(--z) * 10);
+  --rx: var(--h-ax);
+  --bx: calc(100cqw - var(--h-s) * 330 - var(--h-o));
+  --lw: 2px;
+  position: relative;
+  height: calc(var(--h-s) * 852);
+}
+.home .msg { position: absolute; z-index: 2; left: var(--h-m); top: calc(var(--h-s) * 8); }
+.home h1 { font-size: calc(var(--h-s) * 66); line-height: 1.45; margin-left: -.03em; white-space: nowrap; }
+.home .lead { margin-top: calc(var(--h-s) * 18); font-size: max(16px, calc(var(--h-s) * 20)); line-height: 1.8; }
+.home .go { display: flex; align-items: center; gap: 22px; margin-top: calc(var(--h-s) * 18); }
+.home .cta { flex: none; white-space: nowrap; display: inline-block; background: var(--h-fg); color: var(--h-bg); text-decoration: none; font-size: 18px; line-height: 48px; height: 48px; padding: 0 32px; border-radius: 9px; }
+.home .go img { display: block; height: 48px; width: auto; max-width: none; }
+.home .hero .go { position: absolute; left: calc(var(--h-ax) - var(--h-m)); bottom: calc(var(--h-s) * 12); margin: 0; }
+.home .fine { font-size: 14px; line-height: 26px; color: var(--h-sub); margin-top: 18px; text-wrap: balance; }
+
+/* 記録する。書いた 2 字と候補を大きく置き、次に、残った店と投稿を線でつなぐ */
+.home .write { position: relative; padding-top: var(--h-gap); }
+.home h2 { font-size: calc(var(--h-s) * 44); line-height: 1.5; margin-left: -.03em; }
+.home .ld { margin-top: calc(var(--h-s) * 20); font-size: max(16px, calc(var(--h-s) * 19)); line-height: 1.9; }
+.home .write .tx { position: absolute; left: var(--h-m); }
+.home .ty { padding-left: var(--h-ax); font-size: calc(var(--h-s) * 150); line-height: 1; letter-spacing: -.02em; margin-top: calc(var(--h-s) * 8); }
+.home .ty .car { width: calc(var(--h-s) * 3); margin-left: .06em; }
+.home .cd { margin: calc(var(--h-s) * 88) 0 0 var(--h-ax); }
+.home .cd li { position: relative; height: calc(var(--h-s) * 98); }
+.home .cd b { display: block; font-weight: 400; font-size: calc(var(--h-s) * 33); line-height: 1.4; white-space: nowrap; }
+.home .cd .p { display: flex; align-items: center; font-size: max(14px, calc(var(--h-s) * 17)); line-height: 1.6; color: var(--h-sub); }
+.home .p i { flex: none; }
+.home .cd .p i { width: calc(var(--h-s) * 28); height: 1px; background: var(--h-sub); margin-right: .6em; }
+.home .cd .j { position: absolute; right: calc(100% + var(--h-s) * 32); top: calc(var(--h-s) * 10); white-space: nowrap; font-size: calc(var(--h-s) * 18); color: var(--h-sub); }
+.home .cd li:nth-child(2) { opacity: .62; }
+.home .cd li:nth-child(3) { opacity: .34; }
+
+/* 残った店。店の画面の「Instagram で見る」の行から線を引く。--y の 500 は、画像の中の行の高さに合わせた値(tools/lp-shots/shoot.mjs の LINK_Y が見張る) */
+.home .kept { --y: calc(var(--h-s) * 500); position: relative; height: calc(var(--h-s) * 760); margin-top: calc(var(--h-s) * 150); }
+.home .kept .big { position: absolute; left: var(--h-m); bottom: calc(100% - var(--y) + 11px + var(--h-s) * 14); font-size: calc(var(--h-s) * 62); line-height: 1.3; white-space: nowrap; }
+.home .kept .p { position: absolute; z-index: 1; left: var(--h-m); right: calc(var(--h-m) + var(--h-s) * 280); top: calc(var(--y) - 14px); height: 28px; display: flex; align-items: center; font-size: max(14px, calc(var(--h-s) * 19)); color: var(--h-sub); white-space: nowrap; }
+.home .kept .p i { width: calc(var(--h-s) * 28); height: 2px; background: var(--h-c2); margin-right: .6em; }
+.home .kept .p i + span + i { flex: 1; margin: 0 0 0 .7em; }
+
+/* 引き出す */
+.home .read { position: relative; margin-top: calc(var(--h-gap) * .9); background: var(--h-band); height: calc(var(--h-s) * 960); }
+.home .read .tx { position: absolute; left: var(--h-ax); top: calc(var(--h-s) * 330); }
+.home .read .tx p { margin-top: calc(var(--h-s) * 24); font-size: max(16px, calc(var(--h-s) * 19)); line-height: 2; }
+.home .phs figure { position: absolute; top: calc(var(--h-s) * 100); width: calc(var(--h-s) * 362); }
+.home .phs figure:first-child { left: var(--h-m); }
+.home .phs figure:last-child { right: var(--h-m); }
+
+/* 画面の画像の枠。画像を流れから外す(流れの中に置くと、WebKit で枠が縁の太さだけ縦に伸び、線が行からずれる) */
+.home .ph { --k: calc(var(--h-s) * .87); position: relative; border: calc(var(--k) * 11) solid var(--h-bezel); border-radius: calc(var(--k) * 60); overflow: hidden; background: var(--h-bg); aspect-ratio: 415 / 874; }
+.home .ph img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.home .kept .ph { position: absolute; right: var(--h-m); top: 0; width: calc(var(--h-s) * 362); }
+
+/* 終わり */
+.home .end { padding: var(--h-gap) 0 var(--h-gap) var(--h-ax); }
+.home .end .go { margin-top: 32px; }
+.home .f { display: grid; grid-template-columns: calc(var(--h-ax) - var(--h-m)) minmax(0, 1fr); padding: 0 var(--h-m); font-size: 15px; line-height: 28px; }
+.home .f h2 { font-size: 21px; line-height: 32px; margin: 0; }
+.home .f dd a { white-space: nowrap; }
+.home .f dl > div, .home .f li { position: relative; padding: 0 0 22px; }
+.home .f dt, .home .f time { position: absolute; right: calc(100% + 32px); white-space: nowrap; color: var(--h-sub); }
+.home .f + .f { margin-top: 56px; }
+.home .f li { padding-bottom: 10px; }
+.home .f li small { font-size: 13px; color: var(--h-sub); margin-left: 14px; }
+/* 日本語の題は 1 行に置く(折れると、終わりの 1 字だけが次の行に落ちる幅がある)。350 以下は、日付を題の上に置いて場所を空ける(ファイルの末尾) */
+.home .f li:lang(ja) p { white-space: nowrap; }
+
+.home .foot { margin-top: 96px; padding: 24px var(--h-m) 48px; border-top: 1px solid var(--h-hair); font-size: 13px; line-height: 24px; color: var(--h-sub); }
+.home .foot nav { display: flex; flex-wrap: wrap; align-items: center; column-gap: 36px; color: var(--h-fg); }
+.home .foot .qs-lsw { color: var(--h-fg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .home .car { animation: none; }
+}
+
+@media (max-width: 1000px) {
+  .home {
+    --h-s: calc(min(100cqw, 560px) / 393);
+    --h-o: 0px;
+    --h-m: calc(var(--h-s) * 28);
+    --h-ax: var(--h-m);
+    --h-gap: calc(var(--h-s) * 120);
+    font-size: 16px;
+    line-height: 30px;
+  }
+  .home .head { height: 60px; }
+  .home .head nav { gap: 24px; }
+  .home .head a { font-size: 15px; }
+  .home .hero {
+    --z: calc(var(--h-s) * 7.6);
+    --lw: 1.5px;
+    --ry: calc(var(--h-s) * 132);
+    --rx: calc(var(--h-s) * 62);
+    --bx: calc(100cqw - var(--h-s) * 146);
+    height: auto;
+  }
+  .home .msg { position: static; padding: calc(var(--h-s) * 30) var(--h-m) 0; }
+  .home h1 { font-size: calc(var(--h-s) * 29.5); line-height: 1.55; }
+  .home .lead { margin-top: calc(var(--h-s) * 14); font-size: calc(var(--h-s) * 15); }
+  .home .ln { display: inline-block; }
+  .home .go, .home .hero .go { position: static; margin-top: calc(var(--h-s) * 18); gap: 14px; }
+
+  .home h2 { font-size: calc(var(--h-s) * 28); }
+  .home .ld { margin-top: calc(var(--h-s) * 12); font-size: calc(var(--h-s) * 16); }
+  .home .write .tx { position: static; padding: 0 var(--h-m); }
+  .home .ty { padding-left: calc(var(--h-s) * 119); font-size: calc(var(--h-s) * 92); margin-top: calc(var(--h-s) * 52); }
+  .home .ty .car { width: 2px; }
+  .home .cd { margin: calc(var(--h-s) * 34) 0 0 calc(var(--h-s) * 119); }
+  .home .cd li { height: calc(var(--h-s) * 74); }
+  .home .cd b { font-size: calc(var(--h-s) * 22); }
+  .home .cd .p { font-size: calc(var(--h-s) * 13); }
+  .home .cd .p i { width: calc(var(--h-s) * 18); }
+  .home .cd .j { right: calc(100% + var(--h-s) * 20); top: calc(var(--h-s) * 6); font-size: calc(var(--h-s) * 14); }
+
+  .home .kept { height: auto; margin-top: calc(var(--h-s) * 64); padding: 0 var(--h-m); display: flex; flex-direction: column; }
+  .home .kept .big, .home .kept .p { position: static; }
+  .home .kept .big { font-size: calc(var(--h-s) * 32); order: 0; }
+  .home .kept .p { display: block; height: auto; order: 1; white-space: normal; color: var(--h-fg); font-size: calc(var(--h-s) * 16); line-height: 1.9; margin-top: calc(var(--h-s) * 12); }
+  .home .kept .p i { display: none; }
+  .home .ph { --k: calc(var(--h-s) * .636); }
+  .home .kept .ph { position: relative; right: auto; order: 2; width: calc(var(--h-s) * 264); margin-top: calc(var(--h-s) * 28); }
+
+  .home .read { height: auto; padding: calc(var(--h-s) * 72) 0; }
+  .home .read .tx { position: static; padding: 0 var(--h-m); }
+  .home .read .tx p { margin-top: calc(var(--h-s) * 12); font-size: calc(var(--h-s) * 16); }
+  .home .phs { display: flex; gap: calc(var(--h-s) * 16); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: calc(var(--h-s) * 36) var(--h-m) 0; scroll-padding: 0 var(--h-m); }
+  .home .phs::-webkit-scrollbar { display: none; }
+  .home .phs figure, .home .phs figure:first-child, .home .phs figure:last-child { position: static; flex: none; width: calc(var(--h-s) * 264); scroll-snap-align: start; }
+
+  .home .end { padding-right: var(--h-m); }
+  .home .end .go { margin-top: calc(var(--h-s) * 18); }
+  .home .f { display: block; }
+  .home .f h2 { margin-bottom: 20px; }
+  .home .f dt, .home .f time { position: static; }
+  .home .f li { display: grid; grid-template-columns: 86px minmax(0, 1fr); column-gap: 10px; }
+  .home .f li small { margin-left: 0; display: block; }
+  .home .f + .f { margin-top: 44px; }
+  .home .foot { margin-top: 72px; padding-top: 20px; }
+  .home .foot nav { column-gap: 26px; }
+}
+/* 言語の切り替えが 1 行下に落ちる幅では、次の行との間を空ける */
+@media (max-width: 600px) {
+  .home .foot .qs-lsw { margin-bottom: 12px; }
+}
+@media (max-width: 350px) {
+  .home .cta { padding: 0 22px; }
+  .home .go img, .home .cta { height: 44px; line-height: 44px; }
+  /* バッジの周りの余白は、高さの 1/4 以上(Apple の決まり) */
+  .home .go { gap: 11px; }
+  .home .f li { grid-template-columns: minmax(0, 1fr); }
+}
