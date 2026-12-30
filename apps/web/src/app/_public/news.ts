@@ -44,6 +44,15 @@ export type NewsItem = {
 
 /** 新しい順。 */
 export const NEWS: readonly NewsItem[] = [
+  // ログインとエラーの画面(harema#513)・更新情報や規約のページ(harema#490)の見た目と、同意のチェックの直し(harema#487)の Web と Android の件。
+  { date: '2026.12.30', targets: ['Web', 'Android'], title: 'デザインの変更と不具合の修正', texts: [
+    'ログイン・登録の画面と、/更新情報・/利用規約・/プライバシーポリシーなどの/ページのデザインを/新しくしました。',
+    'ログイン・登録の画面などで、/同意のチェックが/付いているように/見えても、/ボタンが/押せないことがある/不具合を/修正しました。',
+  ],
+    en: { title: 'New design and a bug fix', texts: [
+      'The login and sign-up screens, and pages such as the updates, the Terms of Use, and the Privacy Policy, have a new design.',
+      'Fixed an issue on screens such as the login and sign-up screen where the buttons sometimes could not be pressed even though the consent checkboxes looked checked.',
+    ] } },
   // メモ型のアプリ(harema#454)と、表示の設定の直し(harema#438・#447)と、トップページの見た目(harema#459)の Web と Android の件。同じ日と同じ札の件は 1 件にまとめる(所有者 2026-11-12)。
   { date: '2026.12.29', targets: ['Web', 'Android'], title: '画面構成の変更と機能の改善', texts: [
     'アプリを開くと、/保存した店の一覧が/最初に表示されます。',
@@ -77,8 +86,9 @@ export const NEWS: readonly NewsItem[] = [
       'In dark appearance, the selected option is now easier to see in switches such as those in “Display settings”.',
       'The home page has a new design.',
     ] } },
-  // iPhone 3.0.0 の件(harema#454・#451)。文は、App Store の「このバージョンの最新情報」(3.0.0)と同じ。配信までは「審査中」の 1 件(runbook R7「更新情報」)。配信されたら「公開」の件に書き換える。
-  { date: '2026.12.29', targets: ['iPhone'], title: 'バージョン 3.0.0 を審査中', texts: [
+  // iPhone 3.0.0 の件(harema#454・#451)。文は、App Store の「このバージョンの最新情報」(3.0.0)と同じ。
+  // 3.0.0(16)は 2026-12-29 23:29 JST に配信された(App Store の公開の情報。2026-12-30 09:00 JST に確かめた)ので、「審査中」の件を「公開」の件に書き換えた(runbook R7「更新情報」)。
+  { date: '2026.12.29', targets: ['iPhone'], title: 'バージョン 3.0.0 を公開', texts: [
     '画面を/新しくしました。',
     'アプリを開くと、/保存した店の一覧が/最初に表示されます。',
     '店の名前を/入力すると/候補が表示され、/選ぶと保存できます。',
@@ -93,7 +103,7 @@ export const NEWS: readonly NewsItem[] = [
     '「表示の設定」の/「既定の色に戻す」で、/「行きたい」と/「また行きたい」のうち、/選んでいる方の/ピンの色だけが/戻るようにしました。',
     '暗い外観のとき、/「表示の設定」などの/切り替えで、/選んでいる項目を/見分けやすくしました。',
   ],
-    en: { title: 'Version 3.0.0 in review', texts: [
+    en: { title: 'Version 3.0.0 released', texts: [
       'The app has a new design.',
       'The app now opens to the list of places you saved.',
       'Type a place name to see suggestions, then choose one to save it.',

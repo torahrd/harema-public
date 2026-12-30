@@ -3,12 +3,13 @@
 import { usePathname, useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { LOCALES, LOCALE_NAMES, type Locale } from '@harema/shared/i18n'
-import { GlobeIcon } from './globe-icon'
+import { MemoIcon } from '../memo/ui/memo-icon'
 import { useSetLocale } from './use-set-locale'
 
 /**
  * 言語の切り替え(地球の印 +「日本語｜English」の 2 つ並び。所有者の決定・harema#150 の案 B)。
- * 切り替えの形は保存のシートの 3 状態の切り替えと同じ値(globals.css の .qs-lsw)。
+ * row の形は保存のシートの 3 状態の切り替えと同じ値(globals.css の .qs-lsw)。head の形は _shell/entry.css の .e-lang(所有者の決定 2026-12-30・harema#513)。
+ * メニューの行の左と公開ページの足の印は globe-icon.tsx にある(公開ページは Server Action を持つこのファイルを読まない)。
  * 名前(日本語・English)は訳さず、どの言語の画面でも同じ字(LOCALE_NAMES)で出す。
  * row(ログイン後のメニュー): 押すと Server Action(setLocale)が言語を端末に覚えさせる。サーバが、ログイン済みで今の改定に同意した人にだけ書く。失敗(投げた時・{ ok: false })は何も変えない。
  * head(ログイン画面): 同意していない訪問者の端末に cookie を書かない(所有者 2026-11-21)。URL の `?lang=` を替えて、この画面の表示言語だけを替える
@@ -46,26 +47,30 @@ export function LangSwitch({
     await change(next)
   }
 
-  return (
-    <div className={variant === 'head' ? 'qs-lsw' : 'qs-lsw qs-lsw-row'} role="group" aria-label={t('language')}>
-      {variant === 'head' && <GlobeIcon />}
-      <div className="qs-lsw-seg">
-        {LOCALES.map((value) => (
-          <button
-            key={value}
-            type="button"
-            lang={value}
-            aria-pressed={value === current}
-            disabled={pending || disabled}
-            onClick={() => void choose(value)}
-          >
-            {LOCALE_NAMES[value]}
-          </button>
-        ))}
+  const names = LOCALES.map((value) => (
+    <button
+      key={value}
+      type="button"
+      lang={value}
+      aria-pressed={value === current}
+      disabled={pending || disabled}
+      onClick={() => void choose(value)}
+    >
+      {LOCALE_NAMES[value]}
+    </button>
+  ))
+  // メモの店の「リスト」の行と同じ形。
+  if (variant === 'head') {
+    return (
+      <div className="e-lang" role="group" aria-label={t('language')}>
+        <MemoIcon name="globe" size={18} />
+        {names}
       </div>
+    )
+  }
+  return (
+    <div className="qs-lsw qs-lsw-row" role="group" aria-label={t('language')}>
+      <div className="qs-lsw-seg">{names}</div>
     </div>
   )
 }
-
-/** 公開ページ(_public/lang-links.tsx)は Server Action を持つこのファイルを読まないよう、絵は globe-icon.tsx にある。 */
-export { GlobeIcon }

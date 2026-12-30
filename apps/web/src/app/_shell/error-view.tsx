@@ -3,6 +3,9 @@
 import { useRouter } from 'next/navigation'
 import { startTransition } from 'react'
 import { ERROR_EYEBROW } from '@/app/error-copy'
+import { JpText } from '@/app/_ui/jp-text'
+import { memoFontClass } from '@/app/memo/fonts'
+import '@/app/_shell/entry.css'
 
 /** 画面に出す文言。(site) は日本語の辞書、(app) は表示言語の辞書から渡す。 */
 export type ErrorViewCopy = { heading: readonly string[]; lede: string; action: string }
@@ -15,37 +18,8 @@ export type ErrorViewCopy = { heading: readonly string[]; lede: string; action: 
  * 内容はクライアントへ出さず固定文言のみ」)。報告先のサービスを持たないので `console.error`
  * も置かない —— 出す先が無いログは、開発者ツールに例外を二重に流すだけになる。
  *
- * 造形は not-found.tsx と同型(前例 = login の箱・H1_STYLE・.caption-lead / .whisper /
- * .btn-hairline)。アクションは「再試行」1 つだけ(中身は下の retry)。
+ * 造形は not-found-view.tsx と同じ(_shell/entry.css)。アクションは「再試行」1 つだけ(中身は下の retry)。
  */
-
-const MAIN_STYLE: React.CSSProperties = {
-  flex: 1,
-  width: '100%',
-  maxWidth: '27rem',
-  margin: '0 auto',
-  display: 'flex',
-  flexDirection: 'column',
-  padding: '16px 28px 28px',
-  paddingTop: 'max(16px, env(safe-area-inset-top))',
-}
-
-const BODY_STYLE: React.CSSProperties = {
-  flex: 1,
-  display: 'flex',
-  flexDirection: 'column',
-  marginTop: 64,
-}
-
-const H1_STYLE: React.CSSProperties = {
-  fontSize: 32,
-  lineHeight: 1.5,
-  letterSpacing: '0.01em',
-  fontFeatureSettings: '"palt"',
-  margin: '28px 0 0',
-}
-
-const LEDE_STYLE: React.CSSProperties = { margin: '16px 0 0', maxWidth: '37ch' }
 
 export default function ErrorView({ reset, copy }: { reset: () => void; copy: ErrorViewCopy }) {
   const router = useRouter()
@@ -67,22 +41,19 @@ export default function ErrorView({ reset, copy }: { reset: () => void; copy: Er
   }
 
   return (
-    <main style={MAIN_STYLE}>
-      <div style={BODY_STYLE}>
-        <span className="caption-lead">{ERROR_EYEBROW}</span>
-        <h1 style={H1_STYLE}>
+    <main className={`entry entry-lost ${memoFontClass}`}>
+      <div className="e-body">
+        <p className="e-tag"><i aria-hidden="true" />{ERROR_EYEBROW}</p>
+        <h1>
           {copy.heading[0]}
           <br />
           {copy.heading[1]}
         </h1>
-        <p className="whisper" style={LEDE_STYLE}>
-          {copy.lede}
-        </p>
+        <div className="e-act">
+          <p className="e-ld"><JpText text={copy.lede} /></p>
+          <button type="button" className="e-cta" onClick={retry}>{copy.action}</button>
+        </div>
       </div>
-
-      <button type="button" className="btn-hairline" onClick={retry}>
-        {copy.action} <span className="arrow">→</span>
-      </button>
     </main>
   )
 }

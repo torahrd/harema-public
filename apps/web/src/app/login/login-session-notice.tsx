@@ -1,20 +1,21 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useLocale } from 'next-intl'
-import { MapToast } from '../map/map-toast'
+import { useLocale, useTranslations } from 'next-intl'
+import { memoFontClass } from '../memo/fonts'
 
 /**
- * ログイン画面の「ログアウトされました。」の知らせ(単位 web-session-notice の 1.2・1.5。iPhone の `LoginScreen` の知らせと同じ形)。
+ * ログイン画面の「ログアウトされました。」の知らせ(単位 web-session-notice の 1.2・1.5。iPhone の `LoginScreen` の知らせと同じ文)。
  * 出すかどうかは呼び出し側が決めて `show` で渡す(この部品は判定を持たない)。`show` が真になった時に 1 回だけ出す。
  * 初めの描画は null(サーバの HTML と同じ)。mount の後に出し、4 秒で畳み始め、押すとその場で畳み始める。
- * 値は地図の知らせと同じ: 位置は地図の頭の行の枠(`map-chrome.tsx`)・畳み始め 4000ms(`map-screen.tsx`)・畳む尺 240ms(`--dur-slow`)・重なり 16。
- * 外枠は `position: fixed`(ログイン画面の本文を押し下げない・動かしても留まる)。`<main>` の外に置いて使う
- * ため、`?lang=` で選んだ言語の属性をここで `lang` に付ける(文は `NextIntlClientProvider` から届く)。
+ * 見た目の値は `_shell/entry.css` の `.entry-note`(頭の行を地の色で覆い、字だけを置く。所有者の決定 2026-12-30・harema#454)。畳み始め 4000ms・畳む尺 240ms。
+ * 帯は `position: fixed`(ログイン画面の本文を押し下げない・動かしても留まる)。`<main>` の外に置いて使う
+ * ため、`?lang=` で選んだ言語の属性と字体の変数をここで付ける(文は `NextIntlClientProvider` から届く)。
  * ログインを始めたら(`harema:login-started`・`LoginForm` の `onSso` が出す)、畳む尺を置かずに外す(iPhone の `login_started` と同じ)。
  */
 export function LoginSessionNotice({ show }: { show: boolean }) {
   const locale = useLocale()
+  const t = useTranslations('web.login')
   const [mounted, setMounted] = useState(false)
   const [visible, setVisible] = useState(false)
   const exitTimerRef = useRef<number | null>(null)
@@ -65,18 +66,8 @@ export function LoginSessionNotice({ show }: { show: boolean }) {
 
   if (!mounted) return null
   return (
-    <div
-      lang={locale}
-      style={{
-        position: 'fixed',
-        top: 'calc(env(safe-area-inset-top) + 8px)',
-        left: 0,
-        right: 0,
-        padding: '0 12px',
-        zIndex: 16,
-      }}
-    >
-      <MapToast variant="session-ended" visible={visible} onDismiss={beginDismiss} />
+    <div lang={locale} role="alert" className={`entry-note ${memoFontClass}`} data-off={visible ? undefined : ''} onClick={beginDismiss}>
+      {t('sessionExpired')}
     </div>
   )
 }

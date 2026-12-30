@@ -1,0 +1,104 @@
+/* 読み物の 4 頁(/news・/licenses・/terms・/privacy と英語)の見た目(harema#490)。
+   頭・足・色・書体・寸法の変数・リンクは LP の lp/home.css をそのまま使い(根は `.home.doc`)、ここには読み物の組みだけを書く。
+   値は LP の規則から取る(括弧が元の規則)。左の列(--h-m)に題と見出し、軸(--h-ax)に本文。箇条の印と番号と引用の線は軸の左に出し、字の頭を軸にそろえる。 */
+
+/* 頭の hareMa。LP では字、ここではトップへのリンクなので、頭のリンクの字の大きさを受けないように LP の字(.wm)へ戻す */
+.home.doc .head .wm { font-size: 19px; }
+
+/* 題。戻る道 → 題 → 札。札は LP の「── 投稿の共有から」(.p)の形 */
+.doc .top { display: flex; flex-direction: column; align-items: flex-start; padding: 0 var(--h-m); }
+.doc .top h1 { order: 1; margin: calc(var(--h-s) * 8) 0 0 -.03em; font-size: calc(var(--h-s) * 44); line-height: 1.5; white-space: normal; }
+.doc .caption-lead { order: 2; }
+.doc .caption-lead, .doc .news-tags { display: flex; align-items: center; gap: 0 .5em; font: inherit; font-size: max(14px, calc(var(--h-s) * 17)); line-height: 1.6; letter-spacing: normal; text-transform: none; color: var(--h-sub); }
+.doc .caption-lead::before, .doc .news-tags::before { content: ''; flex: none; width: calc(var(--h-s) * 28); height: 0; border: 0; border-top: 1px solid var(--h-sub); margin-right: .1em; }
+.doc .back-top { justify-content: flex-start; margin: 0; }
+.doc .back-top-box { width: auto; height: auto; margin-left: -6px; border: 0; background: none; }
+.doc .back-top path { stroke: currentColor; }
+.home.doc a.back-top:focus-visible { outline: 1px solid var(--h-fg); outline-offset: 0; }
+
+/* 本文の行の長さの上限。和文は 42 字、英文(Foursquare の告知文を含む)は 1 行 85 字くらい */
+.doc { --d-w: 42em; }
+.doc:lang(en), .doc :lang(en) { --d-w: 36em; }
+/* 英文は語の間で折れるので、和文の折り方(keep-all と strict)を外す。付けたままだと、WebKit は「(」の後と「)」「,」の間で折る */
+.doc:lang(en) :is(main, main *), .doc main :lang(en) { word-break: normal; line-break: auto; }
+
+/* 本文の列(.f と同じ組み: 左の列に見出し 21/32、軸から本文) */
+.doc .public-legal-body, .doc .news-list { margin-top: calc(var(--h-s) * 88); padding: 0 var(--h-m); }
+.doc .public-legal-body { position: relative; }
+.doc .public-legal-body > :not(section), .doc .bd { max-width: var(--d-w); }
+.doc .public-legal-body > :not(section) { margin-left: calc(var(--h-ax) - var(--h-m)); }
+.doc .public-legal-body section { display: grid; grid-template-columns: calc(var(--h-ax) - var(--h-m)) minmax(0, 1fr); margin-top: 78px; }
+.doc .public-legal-body h2 { padding-right: 32px; margin: 0; font-size: 21px; line-height: 32px; }
+.doc .public-revised { position: absolute; right: calc(100% - var(--h-ax) + 32px); white-space: nowrap; color: var(--h-sub); }
+
+.doc .public-legal-body :is(p, li) { margin-bottom: 10px; }
+/* 項目名は、LP の「ログイン」「データ」(.f dt)と同じ灰色 */
+.doc .public-legal-body h3 { margin: 22px 0 0; color: var(--h-sub); }
+.doc .public-legal-body :is(ol, ul, blockquote, table) { margin-bottom: 22px; }
+.doc .public-legal-body :is(ol > li) { list-style: decimal; }
+/* 印は点で描く。小さくした ::marker の字は、WebKit で 1 行目の行間だけを広げる。list-style を none にすると VoiceOver が一覧と読まないので、空の印にする */
+.doc :is(.public-legal-body ul, .news-ul) > li { position: relative; list-style-type: ''; }
+.doc :is(.public-legal-body ul, .news-ul) > li::before { content: ''; position: absolute; left: -14px; top: calc(.5lh - 2px); border: 2px solid var(--h-sub); border-radius: 50%; }
+.doc li::marker { color: var(--h-sub); }
+.doc .public-legal-body li :is(ol, ul) { margin: 10px 0; padding-left: 1.5em; }
+.doc .public-legal-body blockquote { position: relative; margin-inline: 0; padding: 0; border: 0; font: inherit; color: inherit; max-width: var(--d-w); }
+.doc .public-legal-body blockquote::before { content: ''; position: absolute; left: -20px; top: 0; bottom: 0; border-left: 1px solid var(--h-hair); }
+/* 節の最後の余白は 0(節と節の間は、どの節も同じ) */
+.doc .bd > :last-child, .doc .bd > :last-child > :last-child, .doc .bd > :last-child > :last-child > :last-child { margin-bottom: 0; }
+.doc .bd > :first-child > h3:first-child { margin-top: 0; }
+.doc .public-legal-body table { display: block; overflow-x: auto; border-collapse: collapse; }
+.doc .public-legal-body :is(th, td) { min-width: 100px; padding: 10px 22px 10px 0; border-bottom: 1px solid var(--h-hair); text-align: left; vertical-align: top; font-weight: 400; }
+.doc .public-legal-body th { color: var(--h-sub); }
+.doc .public-legal-body :is(th, td):last-child { padding-right: 0; }
+
+/* 和文の塊。項の番号が 1 行目の横に出るよう、上でそろえる(基線でそろえると、2 行以上に折れた塊では最後の行の横に出る)。行に入る間は折らず、行より長い時だけ折る。長い塊(.run)は中の折ってよい位置(linkify.tsx の JA_CHUNK)で、短い塊と、その位置の無い塊(.fit)は、禁則を守って折る */
+.doc :is(.run, .fit) { display: inline-block; max-width: 100%; vertical-align: top; }
+.doc .fit { word-break: normal; }
+.doc .public-legal-body :is(h2, h3, th, td) { word-break: normal; }
+/* 升の幅を 1 語より狭くしない(狭いと、語の後の「,」だけが落ちる)。入らない幅では、表が横に流れる */
+.doc .public-legal-body table { overflow-wrap: break-word; }
+
+/* 更新情報。日付は軸の左(.f time)、題と札は LP の店の「喫茶 葉ずれ / ── 渋谷」(.cd)の順 */
+.doc .news-item { display: grid; grid-template-columns: calc(var(--h-ax) - var(--h-m) - 32px) minmax(0, var(--d-w)); column-gap: 32px; align-items: baseline; }
+.doc .news-item + .news-item { margin-top: 78px; }
+.doc :is(.news-meta, .news-t) { display: contents; }
+.doc .news-date { grid-area: 1 / 1; justify-self: end; white-space: nowrap; color: var(--h-sub); }
+.doc .news-ttl { grid-area: 1 / 2; font-size: 21px; line-height: 32px; }
+.doc .news-tags { grid-area: 2 / 2; white-space: nowrap; font-size: 14px; }
+.doc .news-tags::before { width: 28px; }
+.doc :is(.news-ul, .news-d) { grid-area: 3 / 2; margin-top: 14px; }
+.doc .news-ul li + li { margin-top: 10px; }
+.doc .news-item .sent { display: block; }
+
+@media (max-width: 1000px) {
+  .doc .top h1 { margin-top: calc(var(--h-s) * 14); font-size: calc(var(--h-s) * 28); }
+  .doc .caption-lead { font-size: calc(var(--h-s) * 13); }
+  .doc .caption-lead::before { width: calc(var(--h-s) * 18); }
+  .doc .news-tags::before { width: 18px; }
+  .doc .public-legal-body, .doc .news-list { margin-top: calc(var(--h-s) * 52); }
+  .doc .public-legal-body > :not(section) { margin-left: 0; }
+  .doc .public-legal-body section { display: block; margin-top: 66px; }
+  .doc .public-legal-body h2 { padding: 0; margin-bottom: 20px; }
+  .doc .public-revised { position: static; }
+  .doc .public-legal-body blockquote::before { left: calc(var(--h-m) / -2); }
+  .doc .public-legal-body :is(th, td) { padding-right: 14px; }
+  .doc .news-item { grid-template-columns: minmax(0, 1fr); }
+  .doc .news-item + .news-item { margin-top: 66px; }
+  .doc .news-date { grid-area: 1 / 1; justify-self: start; }
+  .doc .news-ttl { grid-area: 2 / 1; }
+  .doc .news-tags { grid-area: 3 / 1; }
+  .doc :is(.news-ul, .news-d) { grid-area: 4 / 1; }
+}
+/* 日本語の題は、LP の更新情報の題と同じく 1 行に置く(折れると、終わりの 1 字だけが次の行に落ちる)。今の一番長い題(15 字)は、368 より狭いと右の余白に入り、343 より狭い時と文字を大きくした時は画面に入らないので折る(21.43em = 16px の字で 342.9px) */
+@container (min-width: 21.43em) {
+  .doc .news-ttl:lang(ja) { white-space: nowrap; }
+}
+/* 18〜19 字の句が、折れずに画面の外へ出る幅。LP の .f の字(15/28)にする。日本語の題も、320 で 15 字が 1 行に入る字にする(折れると、14 字の題の終わりの 1 字だけが次の行に落ちる) */
+@media (max-width: 350px) {
+  .doc .news-ttl:lang(ja) { font-size: 18px; }
+  .doc :is(.news-ul, .news-d) { font-size: 15px; line-height: 28px; }
+}
+/* 1 行が 20 字に足りない時(320 より狭い幅・文字を大きくした時)は、折らない塊も折る(`.home` が横を切り取り、はみ出した字が読めなくなるため) */
+@container (max-width: 19.9em) {
+  .doc .nw { white-space: normal; }
+}

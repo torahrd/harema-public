@@ -130,7 +130,7 @@ export const ja = {
         ['はじめての方も、', 'ここから登録できます。'],
         ['登録の有無は', 'ログインの後に分かるため、', '登録済みの方も、', 'ログインのたびに', '同意が要ります。'],
       ],
-      // ログインが無効と分かってログイン画面に着いた時の知らせ(所有者 2026-11-11 21:18 の決定)。web は `MapToast` の `session-ended`、iOS は同じ鍵を `login-copy.ts` が読む。
+      // ログインが無効と分かってログイン画面に着いた時の知らせ(所有者 2026-11-11 21:18 の決定)。web は `login-session-notice.tsx`、iOS は同じ鍵を `login-copy.ts` が読む。
       sessionExpired: 'ログアウトされました。',
     },
     // 改定のお知らせ(地図を開いた時・同意の記録が今のバージョンに無い人だけ。web と iOS で同じ鍵)。本文(段落)は辞書に持たず、DB の `private.legal_revisions` の `notice_ja`・`notice_en` から `agreement_state()` が返す({date} は適用の日 = `notice_effective_on`)。

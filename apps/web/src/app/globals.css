@@ -557,7 +557,7 @@ a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; bor
    element and put the literal "hareMa" inside.
    The family is pinned to the old --ff-serif value: a leftover of
    the previous LP (PR #20). The current LP (_public/lp/home.css) does not
-   use it (harema#459); lp.css and .public-header override it with sans. */
+   use it (harema#459); lp.css overrides it with sans. */
 .wordmark {
   font-family: var(--font-cormorant), var(--font-noto-serif-jp), 'Hiragino Mincho ProN', 'Yu Mincho', serif;
   font-style: italic;
@@ -750,19 +750,19 @@ blockquote, .pull {
 #save-sheet-memo::placeholder { text-wrap: balance; }
 
 /* -------------------------------------------------------------
-   7. login-replace の 5 面 — デザインシステム Quiet Signal
-      (/login・ドロワー・退会のダイアログ・ログアウトの失敗・Onboarding の中止(M1 の中の小さな `.qs` の根)。
+   7. login-replace の面のうち web に残る 3 面 — デザインシステム Quiet Signal
+      (ドロワー・退会のダイアログ・ログアウトの失敗。/login と /onboarding の見た目は _shell/entry.css〔harema#513〕。
        正本 = FREEZE の compare-v3.dc.html の「新」の列・値は design/freeze/project/lr-qs.css と
        ds/quietsignal/tokens.json のまま)
    ------------------------------------------------------------- */
 
-/* 製品の :root のトークン(--bg・--fg など)は触らない。この 5 面だけが `.qs`(面の根)に付く。
+/* 製品の :root のトークン(--bg・--fg など)は触らない。`.qs`(面の根)は、この 3 面と、同じ部品を使う所
+   (改定のお知らせ・ホーム画面に追加・一時リストの同意の窓・取り込みと設定の一部・ログインの Apple / Google のボタン)だけに付く。
    変数は --qs- 接頭(製品の --bg・--fg と取り違えない)。値は tokens.json の token の色: paper / ink / coal / mist /
    vermilion。vermilion は印(線・棒・×)だけで、文字には使わない。fog は paper で 3.48:1 なので文字に使わない。
    暗い外観は tokens.json に無い(Light だけ)ので、lr-qs.css の .t-dark(snow / fog)を写し、地だけ ink にする(所有者の決定 2026-11-02)。
    暗い外観も prefers-color-scheme で当てる。メモの「設定」の「外観」で選んだ端末では、この条件を選びに合わせて書き換える(仕様 §6.6・§7)。 */
-.qs,
-:root:has(.qs-page) {
+.qs {
   --qs-bg: #ffffff;                    /* paper */
   --qs-fg: #171918;                    /* ink */
   --qs-fg2: #2a2d2b;                   /* coal: 本文 */
@@ -777,12 +777,10 @@ blockquote, .pull {
   --qs-s-line: #171918;                /* 副ボタンの枠 = ink */
   --qs-check: #171918;                 /* checkbox の accent-color = ink */
   --qs-sans: var(--font-noto-sans), var(--font-noto-sans-jp), 'Noto Sans', 'Noto Sans JP', sans-serif;
-  --qs-mono: var(--font-source-code-pro), ui-monospace, 'Source Code Pro', 'Noto Sans JP', monospace;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  .qs,
-  :root:has(.qs-page) {
+  .qs {
     --qs-bg: #171918;                  /* ink(所有者の決定 2026-11-02。旧: navy) */
     --qs-fg: #fafafa;                  /* snow */
     --qs-fg2: #fafafa;                 /* snow */
@@ -812,63 +810,26 @@ blockquote, .pull {
 .qs :where(p, h1, h2, h3) { margin: 0; color: inherit; font-family: inherit; text-wrap: initial; }
 .qs a:hover { color: inherit; }
 .qs a:focus-visible, .qs button:focus-visible, .qs input:focus-visible { outline: 2px solid var(--qs-fg); outline-offset: 2px; }
-.qs-ln { display: block; }
 .qs-ph { display: inline-block; max-width: 100%; }
-
-/* 全画面の面(/login)の背景。外側(余白・ブラウザの縁)も paper / ink にする。 */
-html:has(.qs-page), body:has(.qs-page) { background: var(--qs-bg); }
-body:has(.qs-page) .edge-tint { background: var(--qs-bg); }
-.qs-page { flex: 1; display: flex; flex-direction: column; width: 100%; background: var(--qs-bg); }
 
 /* ---- 文字の段(tokens.json Scale・README Japanese text) ---- */
 .qs-lab { font: 700 11px/16px var(--qs-sans); letter-spacing: 0.1125em; text-transform: uppercase; color: var(--qs-fg3); }
-.qs-h1 { margin-top: 12px; font: 700 36px/48px var(--qs-sans); letter-spacing: 0.01em; font-feature-settings: 'palt'; color: var(--qs-fg); }
-.qs-lede { margin-top: 16px; font: 400 16px/1.8 var(--qs-sans); letter-spacing: 0.04em; color: var(--qs-fg2); }
 
-/* ---- ① /login ---- */
-.qs-lg {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 480px;
-  margin: 0 auto;
-  padding: max(16px, env(safe-area-inset-top)) 24px max(16px, env(safe-area-inset-bottom));
-}
-.qs-hd { display: flex; justify-content: space-between; align-items: center; min-height: 48px; flex: none; position: relative; }
-.qs-hd-r { display: flex; align-items: center; gap: 20px; }
-/* 言語の切り替え(harema#150 の案 B)。切り替えの値は保存のシートの 3 状態の切り替え(map/save-sheet.tsx)と同じ。
+/* ---- 言語の切り替え・同意の行 ---- */
+/* 言語の切り替え(harema#150 の案 B)。メニューと公開ページの足(ログイン画面の頭は _shell/entry.css の `.e-lang`)。切り替えの値は保存のシートの 3 状態の切り替え(map/save-sheet.tsx)と同じ。
    字の左右の余白 12px だけ新しい(元は等分)。地球の印は 16px・線 1.5・印と切り替えの間 6px。 */
 .qs-lsw { display: flex; align-items: center; gap: 6px; flex: none; color: var(--qs-fg2); }
 .qs-lsw-seg { display: flex; gap: 3px; padding: 3px; background: var(--segment-track); border: 1px solid var(--border); border-radius: var(--radius-control); }
 .qs-lsw-seg :is(button, a, [aria-current]) { text-decoration: none; padding: 9px 12px; border: 0; border-radius: 4px; background: transparent; cursor: pointer; font-family: var(--ff-sans); font-size: 13px; line-height: 20px; letter-spacing: 0.02em; color: var(--fg-2); }
 .qs-lsw-seg :is(button[aria-pressed='true'], [aria-current='true']) { font-weight: 700; color: var(--fg-1); background: var(--segment-selected); box-shadow: var(--segment-selected-shadow); }
 .qs-lsw-seg button:disabled { cursor: default; }
-/* 公開ページ(/・/news・/terms・/privacy とその英語版)の足の切り替え(足のリンクの並び <nav> の最後の項目。リンクの間と © までの間は足の今の値): 相手の言語の同じ頁へのリンク(<a>)と、今の言語の字(<span aria-current>)。値は上の 3 行と同じ。
-   地球の印の色(--qs-fg2 は .qs の中でしか定義が無い)は、足のリンクの字の色の変数を読む(LP の分は _public/lp/home.css)。 */
+/* 公開ページ(LP と /news・/licenses・/terms・/privacy、その英語のページ)の足の切り替え(足のリンクの並び <nav> の最後の項目。リンクの間と © までの間は足の今の値): 相手の言語の同じ頁へのリンク(<a>)と、今の言語の字(<span aria-current>)。値は上の 3 行と同じ。
+   地球の印の色(--qs-fg2 は .qs の中でしか定義が無い)は、_public/lp/home.css が足のリンクの字の色にする。 */
 .qs-lsw-seg [aria-current] { cursor: default; }
-.public-footer .qs-lsw { color: var(--fg-2); }
-/* 幅 360 未満(頭に収まらない): 切り替えを 1 行下の「戻る」の行の右に下ろす(所有者の決定・harema#150 の案 1)。流れから外して頭の高さは今のまま。 */
-@media (max-width: 359.98px) {
-  .qs-hd .qs-lsw { position: absolute; top: 48px; right: 0; height: 48px; }
-}
-.qs-wm { font: 700 18px/24px var(--qs-sans); letter-spacing: -0.01em; color: var(--qs-fg); }
-.qs a.qs-lab { display: flex; align-items: center; min-height: 44px; text-decoration: none; }
-.qs-top48 { flex: none; height: 48px; display: flex; align-items: center; }
-.qs a.qs-wm { display: flex; align-items: center; min-height: 44px; text-decoration: none; }
-.qs-hero { flex: none; }
-.qs-gx { flex: 1 1 0; min-height: 24px; }
-.qs-cons { display: flex; flex-direction: column; flex: none; margin-top: 16px; }
 .qs-cr { display: flex; gap: 12px; align-items: flex-start; min-height: 44px; padding: 10px 0; box-sizing: border-box; font: 400 16px/1.8 var(--qs-sans); letter-spacing: 0.04em; color: var(--qs-fg2); cursor: pointer; }
 .qs-cr input { flex: none; width: 20px; height: 20px; margin: 4px 0 0; accent-color: var(--qs-check); }
 .qs-cr a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.qs-notes { display: flex; flex-direction: column; gap: 4px; flex: none; margin-top: 8px; }
-.qs-note { position: relative; padding-left: 1em; text-align: left; font: 400 13px/1.7 var(--qs-sans); letter-spacing: 0.04em; color: var(--qs-fg2); }
-.qs-note .m { position: absolute; left: 0; top: 0; }
 .nw { white-space: nowrap; }
-.qs-sso-s { display: flex; flex-direction: column; gap: 12px; flex: none; margin-top: 16px; }
-.qs-ft { display: flex; justify-content: space-between; align-items: center; min-height: 44px; margin-top: 12px; flex: none; }
 
 /* ---- Apple / Google の公式のボタン(色・表記・寸法は事業者の定めが勝つ) ----
    Apple = 黒地に白 / 暗い面は白地に黒、Google = 白地 / 暗い面は #131314(lr-qs.css の .ap-b・.ap-w・.go-l・.go-d)。 */
@@ -939,12 +900,15 @@ body:has(.qs-page) .edge-tint { background: var(--qs-bg); }
 .qs-dlg-b { margin-top: 12px; font: 400 16px/1.8 var(--qs-sans); letter-spacing: 0.04em; color: var(--qs-fg2); }
 .qs-dlg-b + .qs-dlg-b { margin-top: 8px; }
 /* 改定のお知らせの枠(map/notice-news-box.tsx)。値は承認された図のとおり(2026-11-25 22:56 JST・harema#152 コメント 7164529219)。
-   字は LP の更新情報(.news-ul・.news-t)と同じで、色だけ面の本文色(--qs-fg2)。標準のスクロールバーは隠し、図の印(.qs-nbx-thumb)を重ねる。 */
+   字は、承認された時の更新情報のページと同じ値(harema#490 で更新情報のページは新しい見た目になり、この枠だけが使う)。標準のスクロールバーは隠し、図の印(.qs-nbx-thumb)を重ねる。 */
 .qs-nbx { position: relative; margin-top: 12px; }
 .qs-nbx-in { height: 176px; overflow-y: auto; box-sizing: border-box; padding: 12px 14px; background: var(--qs-panel); border: 1px solid var(--qs-panel-rule); border-radius: var(--radius-control); scrollbar-width: none; }
 .qs-nbx-in::-webkit-scrollbar { display: none; }
 .qs-nbx-in:focus-visible { outline: 2px solid var(--qs-fg); outline-offset: 2px; }
-.qs-nbx-in .news-ul { margin: 0; color: var(--qs-fg2); }
+.qs-nbx-in .news-ul { margin: 0; padding-left: 16px; list-style: disc; font-size: 14px; line-height: 1.7; letter-spacing: .02em; word-break: keep-all; line-break: strict; color: var(--qs-fg2); }
+.qs-nbx-in .news-ul li + li { margin-top: 2px; }
+.qs-nbx-in .news-ul .sent { display: block; }
+.qs-nbx-in .news-ul .nw { white-space: nowrap; }
 .qs-nbx-track { position: absolute; inset: 1px; pointer-events: none; }
 .qs-nbx-thumb { position: absolute; right: 3px; width: 3px; border-radius: 2px; background: color-mix(in srgb, var(--qs-fg) 32%, transparent); }
 .qs-dlg-col { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; }
@@ -954,31 +918,11 @@ body:has(.qs-page) .edge-tint { background: var(--qs-bg); }
 .qs-btn-s { background: transparent; color: var(--qs-fg); border: 1px solid var(--qs-s-line); }
 .qs-btn:disabled { opacity: 0.38; cursor: default; }
 
-/* ---- ⑤ Onboarding の中止(M1 の中) ---- */
-.qs-tb { align-self: center; display: flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 8px; padding: 0 8px; border: 0; background: none; font: 500 16px/24px var(--qs-sans); letter-spacing: 0.04em; color: var(--qs-fg); text-decoration: underline; text-decoration-color: var(--qs-signal); text-decoration-thickness: 2px; text-underline-offset: 6px; cursor: pointer; flex: none; }
-.qs-tb:disabled { cursor: default; opacity: 0.5; }
-.qs-tb .spinner { color: var(--qs-fg2); }
-.qs-abort { display: flex; flex-direction: column; align-items: center; margin-top: 16px; }
-.qs-abort .auth-err { justify-content: center; margin-top: 8px; }
-.qs-abort-note { margin-top: 8px; text-align: center; font: 400 13px/1.7 var(--qs-sans); letter-spacing: 0.04em; color: var(--qs-fg2); }
-
-/* ---- /onboarding(ユーザー名の入力・所有者の決定 2026-11-02 案 A: ログインと同じ全画面・同じ列) ---- */
-.qs-fg { display: flex; flex-direction: column; margin-top: 32px; flex: none; }
-/* 入力欄: 枠 1px・角 8・高さ 48。枠は ink(暗い外観は snow)。mist の罫は paper で約 1.4:1 で、入力欄の境の 3:1 に足りない。 */
-.qs-field { display: flex; align-items: center; gap: 12px; height: 48px; margin-top: 8px; padding: 0 16px; box-sizing: border-box; border: 1px solid var(--qs-s-line); border-radius: var(--radius-control); background: var(--qs-bg); }
-.qs-field[data-invalid] { border-color: var(--qs-signal); }
-.qs-field:focus-within { outline: 2px solid var(--qs-fg); outline-offset: 2px; }
-/* 16px は iOS が focus で拡大しない下限。 */
-.qs-field input { flex: 1; min-width: 0; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; font: 400 16px/24px var(--qs-sans); letter-spacing: 0.04em; color: var(--qs-fg); outline: none; }
-.qs .qs-field input:focus-visible { outline: none; }
+/* ---- iPhone の照合だけが読む値(apps/mobile/src/ui/test/web-css.mjs。web に使い手は無い。iPhone の見た目を直す PR で消す・harema#513) ---- */
 .qs-field input::placeholder { color: var(--qs-fg3); opacity: 0.6; }
-.qs-count { flex: none; font: 400 13px/20px var(--qs-mono); font-variant-numeric: tabular-nums; color: var(--qs-fg3); }
-.qs-fg .auth-err { margin-top: 8px; }
-.qs-help { margin-top: 8px; font: 400 13px/1.7 var(--qs-sans); letter-spacing: 0.04em; color: var(--qs-fg3); flex: none; }
 /* 主ボタン(所有者の決定 2026-11-02 案 2・参考 Byredo): 墨の塗りはそのまま、字を中央の 400 の 14px(字送り 0.05em)
    にし、矢印を外し、説明の文からの余白を 48 に広げる。塗り・高さ 48・角 8 は .qs-btn-p のまま。 */
 .qs-go { margin-top: 48px; font: 400 14px/20px var(--qs-sans); letter-spacing: 0.05em; }
-.qs-go-err { margin-top: 12px; }
 
 /* 8. 保存した店 一覧 ⑤ — 取得中の行(design「hareMa 一覧 読み込み中」option 1c)
 
@@ -1056,65 +1000,9 @@ body:has(.qs-page) .edge-tint { background: var(--qs-bg); }
     --drawer-shadow: -10px 0 40px rgba(0, 0, 0, 0.5);
   }
 }
-/* login-back: トップへ戻る(/login・/terms・/privacy 共通。値は一覧・詳細の戻ると同じ) */
+/* login-back: トップへ戻る(/login と、読み物の 8 ページで共通の部品。見え方は、/login は _shell/entry.css、読み物のページは _public/doc.css が替える) */
 .back-top { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: -4px; flex: none; }
 .back-top-box { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface); }
-:is(.qs, .public) a.back-top:focus-visible { outline: none; }
-.qs a.back-top:focus-visible .back-top-box { outline: 2px solid var(--qs-fg); outline-offset: 2px; }
-.public a.back-top:focus-visible .back-top-box { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-
-/* WP-12.5: public pages — begin */
-
-.public { background: var(--bg); min-height: 100svh; flex: 1; color: var(--fg-1); }
-.public-header { max-width: 1100px; margin: auto; display: flex; justify-content: space-between; align-items: center; padding: 8px 24px; border-bottom: 1px solid var(--border); }
-.public-header .wordmark { font: 700 18px/24px var(--ff-sans); font-style: normal; letter-spacing: -0.01em; color: inherit; }
-.public-header a { display: flex; align-items: center; min-height: 44px; font: 700 11px/16px var(--ff-sans); letter-spacing: 0.05em; color: var(--fg-3); text-decoration: none; }
-.public-content { margin: 0 auto; padding: 8px 24px 48px; }
-.public-content > .back-top { margin-bottom: 16px; }
-.public-content h1 { font-family: var(--ff-heading-jp); font-size: 24px; line-height: 1.5; letter-spacing: 0.01em; font-feature-settings: 'palt'; font-weight: 700; margin: 14px 0 22px; }
-.public-document { max-width: 720px; }
-.public-revised { color: var(--fg-2); font: 400 13px/20px var(--ff-sans); letter-spacing: 0.02em; margin-bottom: 34px; }
-.public-legal-body { font-size: 16px; line-height: 1.7; letter-spacing: 0.02em; word-break: keep-all; overflow-wrap: anywhere; line-break: strict; }
-.public-legal-body section { margin-top: 28px; }
-.public-legal-body h2 { font-family: var(--ff-heading-jp); font-size: 18px; line-height: 1.5; font-weight: 700; margin-bottom: 12px; }
-.public-legal-body h3 { font-family: var(--ff-heading-jp); font-size: 16px; font-weight: 700; margin: 18px 0 8px; }
-.public-legal-body p { margin: 0 0 12px; }
-.public-legal-body ol { list-style: decimal; padding-left: 1.8em; margin-bottom: 12px; }
-.public-legal-body li { padding-left: .25em; margin-bottom: 8px; }
-.public-legal-body ul { list-style: disc; padding-left: 1.8em; margin-bottom: 12px; }
-.public-legal-body blockquote { border-left: 2px solid var(--border); padding-left: 16px; margin-bottom: 14px; }
-.public-legal-body table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; margin: 12px 0; }
-.public-legal-body th, .public-legal-body td { border: 1px solid var(--border); padding: 8px; min-width: 100px; text-align: left; }
-.public-legal-body a { color: var(--brand); text-decoration: underline; overflow-wrap: anywhere; }
-.public-footer { max-width: 1100px; margin: auto; padding: 22px 24px; border-top: 1px solid var(--border); display: block; justify-content: space-between; gap: 20px; color: var(--fg-2); font-family: var(--ff-sans); font-size: 13px; line-height: 20px; letter-spacing: 0.02em; }
-.public-footer nav { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 18px; }
-.public-footer nav > a { color: inherit; text-decoration: none; }
-@media (min-width: 768px) {
-  .public-content { padding: 8px 24px 56px; }
-  .public-content h1 { font-size: 30px; }
-  .public-header, .public-footer { padding-left: 36px; padding-right: 36px; }
-  .public-footer { display: flex; }
-  .public-footer nav { margin-bottom: 0; }
-}
-/* 更新情報のページ /news(所有者の決定 2026-11-09 案 A・案 2・harema#127。/terms と同じ型) */
-.news-list { border-left: 1px solid var(--border); }
-.news-item { position: relative; padding: 0 0 32px 20px; }
-.news-item:last-child { padding-bottom: 0; }
-.news-item::before { content: ""; position: absolute; left: 0; top: 10px; width: 12px; border-top: 1px solid var(--border); }
-/* 札は日付の下の行に置き、語の途中で折らない(LP のパソコン幅と同じ形。所有者の決定 2026-11-17 案 B。幅 320 で札 3 つが「We/b」と折れたため) */
-.news-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; }
-.news-date, .news-tag { white-space: nowrap; flex: none; }
-.news-date { width: 100%; }
-.news-date { font: 500 13px/20px var(--ff-mono); letter-spacing: 0; color: var(--fg-2); font-variant-numeric: tabular-nums; }
-.news-tag { font: 400 12px/18px var(--ff-sans); letter-spacing: .02em; padding: 0 6px; border: 1px solid var(--border); border-radius: var(--radius-image); color: var(--fg-2); }
-.news-t { margin: 4px 0 0; word-break: keep-all; line-break: strict; }
-.news-ttl { margin: 0; font-family: var(--ff-heading-jp); font-size: 18px; line-height: 28px; font-weight: 700; color: var(--fg-1); white-space: nowrap; }
-.news-d, .news-ul { margin: 6px 0 0; font-size: 14px; line-height: 1.7; letter-spacing: .02em; color: var(--fg-2); }
-.news-ul { list-style: disc; padding-left: 16px; }
-.news-ul li + li { margin-top: 2px; }
-.news-t .sent { display: block; }
-.news-t .nw { white-space: nowrap; }
-/* WP-12.5: public pages — end */
 
 /* リストの札の列(横に流れる)。スクロールバーを出さない(インラインの style では書けない)。
    仮の決定(所有者の再確認待ち・harema#152)。 */

@@ -12,6 +12,9 @@ import {
 import { abortOnboarding, completeOnboarding } from './actions'
 import { asLines } from '@/i18n/lines'
 import { ActionError } from '../_auth-ui/action-error'
+import { JpText } from '../_ui/jp-text'
+import { memoFontClass } from '../memo/fonts'
+import '../_shell/entry.css'
 import { HOME_PATH } from '@/lib/home-path'
 import { leaveToLogin } from '@/lib/session-ended'
 import { holdSessionNotice, releaseSessionNotice } from '@/lib/session-notice'
@@ -19,8 +22,7 @@ import { holdSessionNotice, releaseSessionNotice } from '@/lib/session-notice'
 /**
  * M1(ユーザー名の入力・登録・中止)の 1 段。同意はログイン画面の 2 つのチェック(harema#7 2026-11-02)。
  * ロジック(completeOnboarding / abortOnboarding / page ガード / RPC / username スキーマ)は据え置き、
- * ここは UI と配線のみ。見た目はログインと同じ全画面の Quiet Signal(globals.css 7. の `.qs`)。
- * 朱(vermilion)は印だけに使い、字には使わない(失敗は × の印 + 墨の字の ActionError)。
+ * ここは UI と配線のみ。見た目はログインと同じ `.entry`(_shell/entry.css)。
  */
 
 // 文言は辞書(web.onboarding・web.common)。不可視・制御・方向制御文字の誤り(design の M1 error 文言)は文ごとに 1 ブロック。
@@ -144,92 +146,87 @@ export function OnboardingForm() {
     }
   }
 
-  // 数の色: 上限に達したら墨(ink)、それ以外は小さい札の色。朱は字に使わない(Quiet Signal)ので、
-  // 見えない文字のときは枠を朱にし、字の色は墨にする。
-  const counterColor = hasForbidden || count >= USERNAME_MAX_LENGTH ? 'var(--qs-fg)' : 'var(--qs-fg3)'
-
-  // 全画面の Quiet Signal(所有者の決定 2026-11-02 案 A: ログインと同じ列・最大 480px・左右 24px)。
-  // 2026-07 の「ぼかした地図の上のカード」はこれで覆した(design-signup/DESIGN.md)。
+  // 左の列に見出しと説明、軸から欄とボタン、左下に中止(_shell/entry.css)。欄はメモで店の名前を書く時の形。
+  // 数は、上限に達した時と見えない文字の時だけ濃くする。
   return (
-    <main className="qs qs-page">
-      <div className="qs-lg">
-        <p className="qs-lab">WELCOME · USERNAME</p>
-        <h1 className="qs-h1">{t('heading')}</h1>
-        <p className="qs-lede">
-          {asLines(t.raw('lede')).map((line) => (
-            <span key={line} className="qs-ln">
-              {line}
-            </span>
-          ))}
-        </p>
-
-        <div className="qs-fg">
-          <label htmlFor="username" className="qs-lab">
-            USERNAME
-          </label>
-          <div className="qs-field" data-invalid={hasForbidden || undefined}>
-            <input
-              id="username"
-              value={username}
-              onChange={onChangeUsername}
-              onCompositionStart={handleCompositionStart}
-              onCompositionEnd={handleCompositionEnd}
-              onKeyDown={(event) => {
-                // Safari は変換を確定する Enter を compositionend の後に keyCode 229 で送る(WebKit Bug 165004)。
-                // その Enter で登録しないよう、変換中の 3 つの印を全部見る。
-                if (
-                  event.key === 'Enter' &&
-                  !isComposingRef.current &&
-                  !event.nativeEvent.isComposing &&
-                  event.keyCode !== 229
-                ) {
-                  event.preventDefault()
-                  void onRegister()
-                }
-              }}
-              type="text"
-              autoComplete="off"
-              enterKeyHint="done"
-              placeholder={t('placeholder')}
-              aria-invalid={hasForbidden || undefined}
-            />
-            <span className="qs-count" style={{ color: counterColor }}>
-              {count}/{USERNAME_MAX_LENGTH}
-            </span>
-          </div>
-          {hasForbidden && <ActionError lines={asLines(common.raw('invisibleCharError'))} className="qs-fg-err" />}
+    <main className={`entry entry-name ${memoFontClass}`}>
+      <div className="e-body">
+        <div className="e-say">
+          <p className="e-tag"><i aria-hidden="true" />WELCOME · USERNAME</p>
+          <h1>{t('heading')}</h1>
+          <p className="e-ld">
+            {asLines(t.raw('lede')).map((line) => (
+              <span key={line} className="e-ln">
+                {line}
+              </span>
+            ))}
+          </p>
         </div>
 
-        <p className="qs-help">{t('help')}</p>
+        <div className="e-do">
+          <div className="e-field">
+            <div className="e-cap">
+              <label htmlFor="username">USERNAME</label>
+              <span data-full={hasForbidden || count >= USERNAME_MAX_LENGTH ? '' : undefined}>
+                {count}/{USERNAME_MAX_LENGTH}
+              </span>
+            </div>
+            <div className="e-write" data-invalid={hasForbidden || undefined}>
+              <input
+                id="username"
+                value={username}
+                onChange={onChangeUsername}
+                onCompositionStart={handleCompositionStart}
+                onCompositionEnd={handleCompositionEnd}
+                onKeyDown={(event) => {
+                  // Safari は変換を確定する Enter を compositionend の後に keyCode 229 で送る(WebKit Bug 165004)。
+                  // その Enter で登録しないよう、変換中の 3 つの印を全部見る。
+                  if (
+                    event.key === 'Enter' &&
+                    !isComposingRef.current &&
+                    !event.nativeEvent.isComposing &&
+                    event.keyCode !== 229
+                  ) {
+                    event.preventDefault()
+                    void onRegister()
+                  }
+                }}
+                type="text"
+                autoComplete="off"
+                enterKeyHint="done"
+                placeholder={t('placeholder')}
+                aria-invalid={hasForbidden || undefined}
+              />
+            </div>
+          </div>
+          {hasForbidden && <ActionError lines={asLines(common.raw('invisibleCharError'))} />}
 
-        <button
-          type="button"
-          className="qs-btn qs-btn-p qs-go"
-          onClick={onRegister}
-          disabled={!canProceed || busy}
-          aria-busy={submitting}
-        >
-          {t('submit')}
-          {submitting && <span className="spinner" aria-hidden="true" />}
-        </button>
+          <p className="e-help e-fine"><JpText text={t('help')} /></p>
 
-        {actionError && <ActionError lines={[actionError]} className="qs-go-err" />}
-
-        {/* 登録の中止 = 文字は ink・下線だけ vermilion(FREEZE ⑤)。 */}
-        <div className="qs-abort">
           <button
             type="button"
-            className="qs-tb"
-            onClick={onAbort}
-            disabled={busy}
-            aria-busy={aborting}
+            className="e-cta e-go"
+            onClick={onRegister}
+            disabled={!canProceed || busy}
+            aria-busy={submitting}
           >
-            {t('abortLabel')}
-            {aborting && <span className="spinner" aria-hidden="true" />}
+            {t('submit')}
+            {submitting && <span className="spinner" aria-hidden="true" />}
           </button>
-          {abortFailed && <ActionError lines={asLines(t.raw('abortError'))} />}
-          <p className="qs-abort-note">{t('abortNote')}</p>
+
+          {/* 辞書では 2 文が 1 つの文字列なので、1 文ごとに 1 行に分ける。 */}
+          {actionError && <ActionError lines={actionError.match(/[^。.]+[。.]?\s?/g) ?? [actionError]} />}
         </div>
+      </div>
+
+      {/* 登録の中止。失敗は上に出し、押した所を動かさない。 */}
+      <div className="e-stop">
+        {abortFailed && <ActionError lines={asLines(t.raw('abortError'))} />}
+        <button type="button" onClick={onAbort} disabled={busy} aria-busy={aborting}>
+          {t('abortLabel')}
+          {aborting && <span className="spinner" aria-hidden="true" />}
+        </button>
+        <p><JpText text={t('abortNote')} /></p>
       </div>
     </main>
   )

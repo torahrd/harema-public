@@ -1,0 +1,260 @@
+/*
+ * ログイン・はじめての登録・見つからない時・開けない時の画面の見た目。根は `.entry`。
+ * 色・字・余白・縦の軸は LP(_public/lp/home.css)と、部品の値はメモの画面(memo/memo.css・memo/write/memo-write.css)と同じ値。
+ * 幅 1001 以上は 1440 の時、1000 以下は 393 の時の値に --e-s を掛ける。寸法の変数は子孫だけで使う(`.entry` 自身では 100cqw がその幅にならない)。
+ */
+.entry {
+  color-scheme: light;
+  --e-bg: #ffffff;
+  --e-fg: #262626;
+  --e-sub: #6b6b6b;
+  --e-ul: #b4b4b4;
+  --e-hair: #d9d9d9;
+  --e-fail: #d13c27; /* 失敗の文だけに使う(メモの --memo-fail と同じ値) */
+}
+:root:has(.entry) {
+  color-scheme: light;
+  --e-bg: #ffffff;
+  --e-fg: #262626; /* `.entry` の外に描く知らせ(.entry-note)が読む */
+}
+@media (prefers-color-scheme: dark) {
+  .entry {
+    color-scheme: dark;
+    --e-bg: #000000;
+    --e-fg: #eeeeee;
+    --e-sub: #a0a0a0;
+    --e-ul: #5c5c5c;
+    --e-hair: #3a3a3a;
+    --e-fail: #d94834;
+  }
+  :root:has(.entry) {
+    color-scheme: dark;
+    --e-bg: #000000;
+    --e-fg: #eeeeee;
+  }
+}
+html:has(.entry),
+body:has(.entry),
+body:has(.entry) .edge-tint {
+  background: var(--e-bg);
+}
+
+.entry {
+  --e-s: calc(min(100cqw, 1680px) / 1440);
+  --e-o: calc(max(0px, 100cqw - 1680px) / 2);
+  --e-m: calc(var(--e-o) + var(--e-s) * 64);
+  --e-ax: calc(var(--e-o) + var(--e-s) * 500);
+  /* 同意の箱の置き場。箱の左の端は、PC は軸、スマートフォンは左の余白 */
+  --e-box: 32px;
+  /* 字体の変数が無い時(root layout ごと落ちた時の global-error.tsx)も明朝にする */
+  --e-serif: var(--font-memo-garamond, 'EB Garamond'), var(--font-memo-mincho, 'Hiragino Mincho ProN'), 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  container-type: inline-size;
+  overflow-x: clip;
+  background: var(--e-bg);
+  color: var(--e-fg);
+  font: 400 17px/32px var(--e-serif);
+  letter-spacing: normal;
+  word-break: keep-all;
+  line-break: strict;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+/* 製品の要素の規則(globals.css の h1・p・a:hover)の打ち消し。下の規則より弱い */
+.entry * { min-width: 0; }
+.entry :where(h1, p) { margin: 0; font-family: inherit; font-size: inherit; font-weight: 400; line-height: inherit; letter-spacing: normal; color: inherit; text-wrap: wrap; }
+.entry :where(a) { color: inherit; text-decoration: none; }
+.entry :where(a):hover { color: inherit; text-decoration-thickness: 1px; }
+.entry :where(button) { font: inherit; letter-spacing: inherit; color: inherit; text-align: left; cursor: pointer; }
+.entry :where(button):disabled { cursor: default; }
+.entry :where(a, button, input):focus-visible { outline: 1px solid var(--e-fg); outline-offset: 4px; }
+
+/* 頭。LP の頭と同じ高さ・余白・字 */
+.entry .e-head { flex: none; display: flex; justify-content: space-between; align-items: center; height: 88px; padding: 0 var(--e-m); }
+.entry .e-wm { font: 700 19px/48px var(--font-noto-sans), 'Helvetica Neue', Arial, sans-serif; letter-spacing: -.01em; }
+.entry .e-nav { display: flex; align-items: center; gap: 36px; font-size: 16px; line-height: 48px; }
+/* 言語。メモの店の「リスト」の行と同じく、薄いアイコンの右に札を並べ、選んだ札を濃く、下に短い線 */
+.entry .e-lang { display: flex; align-items: center; gap: 22px; }
+.entry .e-lang > svg { flex: none; margin-right: -12px; fill: var(--e-sub); }
+.entry .e-lang > button { position: relative; min-height: 48px; line-height: 48px; color: var(--e-sub); white-space: nowrap; }
+.entry .e-lang > button[aria-pressed='true'] { color: var(--e-fg); }
+.entry .e-lang > button::after { content: ''; position: absolute; left: 0; bottom: 8px; width: 19.5px; height: 1px; background: var(--e-fg); transform: scaleX(0); transform-origin: 0 0; transition: transform .22s; }
+.entry .e-lang > button[aria-pressed='true']::after { transform: none; }
+
+/* 組み。左の余白に見出し、軸から中身(LP の「始める前に」と同じ 2 列) */
+.entry .e-body { flex: none; position: relative; display: grid; grid-template-columns: calc(var(--e-ax) - var(--e-m)) minmax(0, 1fr); align-items: baseline; padding: calc(var(--e-s) * 96) var(--e-m) 0; }
+.entry .e-say { position: relative; padding-right: 24px; }
+.entry h1 { font-size: calc(var(--e-s) * 44); line-height: 1.5; margin-left: -.03em; }
+.entry .e-ld { margin-top: calc(var(--e-s) * 20); font-size: max(16px, calc(var(--e-s) * 19)); line-height: 1.9; }
+.entry .e-ld > .e-ln { display: block; }
+.entry .e-fine { font-size: 14px; line-height: 26px; color: var(--e-sub); }
+/* 短い線と、薄い小さい字(LP の店の名前の下の「── 渋谷」) */
+.entry .e-tag { display: flex; align-items: baseline; font-size: max(14px, calc(var(--e-s) * 17)); line-height: 1.6; color: var(--e-sub); }
+.entry .e-tag > i { flex: none; width: calc(var(--e-s) * 28); height: 1px; margin-right: .6em; background: var(--e-sub); transform: translateY(-.32em); }
+/* 主のボタン(LP の「はじめる」) */
+.entry .e-cta { flex: none; display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 32px; border-radius: 9px; background: var(--e-fg); color: var(--e-bg); font-size: 18px; line-height: 48px; white-space: nowrap; }
+.entry .e-cta:disabled { opacity: .38; }
+
+/* 戻る道。部品は公開ページと同じ(_public/back-to-top.tsx)。枠を外し、山形を左の余白にそろえる。押せる範囲は 44 のまま */
+.entry .back-top { display: flex; align-items: center; justify-content: flex-start; width: 44px; height: 48px; margin: 0; color: var(--e-fg); }
+.entry .back-top-box { display: block; width: auto; height: auto; border: 0; background: none; }
+.entry .back-top svg { display: block; margin-left: -6px; }
+.entry .back-top path { stroke: currentColor; }
+/* 流れの外に置き、見出しの字と同意の 1 行目を同じ行にそろえる */
+@media (min-width: 1000.02px) {
+  .entry .back-top { position: absolute; left: 0; bottom: 100%; }
+}
+
+/* 同意 */
+.entry .e-row { position: relative; display: block; width: fit-content; max-width: 100%; min-height: 48px; padding: 8px 0 8px var(--e-box); cursor: pointer; }
+.entry .e-row .e-ph { display: inline-block; max-width: 100%; }
+.entry .e-row a { white-space: nowrap; text-decoration: underline 1px var(--e-ul); text-underline-offset: 7px; }
+.entry .e-row input { position: absolute; left: 0; top: 15px; appearance: none; width: 18px; height: 18px; margin: 0; border: 1px solid var(--e-sub); border-radius: 0; background: none; cursor: inherit; }
+.entry .e-row input::before { content: ''; position: absolute; left: 5px; top: 1px; width: 6px; height: 11px; border: solid var(--e-bg); border-width: 0 1.4px 1.4px 0; transform: rotate(42deg); opacity: 0; }
+.entry .e-row input:checked { background: var(--e-fg); border-color: var(--e-fg); }
+.entry .e-row input:checked::before { opacity: 1; }
+.entry .e-notes { margin-top: 14px; }
+.entry .e-note { position: relative; padding-left: 1.2em; }
+.entry .e-note > .m { position: absolute; left: 0; }
+
+/* Apple・Google のボタン。配色・ロゴ・字体は globals.css の `.qs .sso`(事業者の決まり)のまま、高さと角だけを LP のボタンにそろえる */
+.entry .e-sso { display: flex; flex-wrap: wrap; gap: 14px; max-width: 494px; margin-top: 34px; }
+.entry .e-sso .sso { flex: 1 1 0; width: auto; height: 48px; border-radius: 9px; }
+/* 焦点の印は、この画面のほかの物と同じ 1px・離れ 4px(globals.css の `.qs button:focus-visible` は 2px で、そちらが強い) */
+.entry .e-sso .sso:focus-visible { outline: 1px solid var(--e-fg); outline-offset: 4px; }
+.entry .e-sso .auth-err { flex: 1 0 100%; }
+
+/* 失敗の行。地と印を付けず、押したボタンか欄のそばに赤い字だけを置く。ログインの行は `.qs` の中にあるので、globals.css の `.qs .auth-err` より強い `.e-sso` の選択子も書く */
+.entry .auth-err,
+.entry .e-sso .auth-err { display: block; padding: 12px 0; font: 400 15px/24px var(--e-serif); letter-spacing: normal; color: var(--e-fail); }
+.entry .auth-err > .x { display: none; }
+.entry .auth-err > .tx > span { display: block; }
+
+/* 知らせ(「ログアウトされました。」)。頭の行を地の色で覆い、いつもの字の色で字だけを置く。高さは頭の行と、左は中身の列とそろえる。
+   `<main>` の外に在るので、左は `.entry` の変数でなく帯の幅(100%)から出す(100vw だとスクロールバーの分だけ軸からずれる)。
+   下の「戻る」に重ならないよう、動きは濃さだけにする */
+.entry-note { position: fixed; top: 0; left: 0; right: 0; z-index: 16; box-sizing: border-box; height: calc(env(safe-area-inset-top) + 88px); padding: calc(env(safe-area-inset-top) + 32px) 0 0 calc(max(0px, 100% - 1680px) / 2 + min(100%, 1680px) * 500 / 1440); background: var(--e-bg); color: var(--e-fg); font: 400 15px/24px var(--font-memo-garamond), var(--font-memo-mincho), 'Hiragino Mincho ProN', 'Yu Mincho', serif; letter-spacing: normal; -webkit-font-smoothing: antialiased; cursor: pointer; transition: opacity .22s; }
+.entry-note[data-off] { opacity: 0; }
+
+/* 足。LP の足の細い線と薄い小さい字を 1 行に。右の項目は軸から */
+.entry .e-foot { flex: none; display: grid; grid-template-columns: calc(var(--e-ax) - var(--e-m)) minmax(0, 1fr); margin-top: auto; padding: 0 var(--e-m); font-size: 13px; line-height: 48px; text-transform: uppercase; color: var(--e-sub); }
+.entry .e-foot::before { content: ''; grid-column: 1 / -1; height: 1px; margin: 72px calc(var(--e-m) * -1) 12px; background: var(--e-hair); }
+.entry .e-foot > a { justify-self: start; }
+.entry .e-foot::after { content: ''; grid-column: 1 / -1; height: calc(env(safe-area-inset-bottom) + 12px); }
+
+/* ユーザー名。メモで店の名前を書く時の、大きい字と細い線。見出しはログインの見出しと同じ高さに置き、欄の字を見出しの字と同じ行にそろえる(欄の上の小さい字 28 の分だけ、欄の側を上げる) */
+.entry-name .e-body { align-items: start; padding-top: calc(88px + var(--e-s) * 96); }
+.entry-name .e-do { margin-top: -28px; }
+/* 札は見出しの下に見せる(読み上げは今までどおり札が先) */
+.entry-name .e-say { display: flex; flex-direction: column; }
+.entry-name .e-tag { order: 1; }
+.entry-name .e-ld { order: 2; }
+.entry .e-field { max-width: 15.6em; font-size: calc(var(--e-s) * 44); }
+.entry .e-cap { display: flex; justify-content: space-between; font-size: max(14px, calc(var(--e-s) * 15)); line-height: 28px; color: var(--e-sub); }
+.entry .e-cap > [data-full] { color: var(--e-fg); }
+.entry .e-write { position: relative; padding-bottom: 4px; }
+.entry .e-write input { display: block; box-sizing: border-box; width: 100%; height: 1.5em; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; font: 400 1em/1.5 var(--e-serif); color: inherit; caret-color: var(--e-fg); outline: none; }
+.entry .e-write input::placeholder { color: var(--e-sub); opacity: .8; }
+.entry .e-write::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--e-sub); }
+.entry .e-write:focus-within::after { background: var(--e-fg); }
+.entry .e-write[data-invalid]::after { height: 2px; background: var(--e-fg); }
+/* 書く前の縦の棒(LP の「喫茶」の後と同じ)。欄に入ると本物のカーソルに替わる */
+.entry .e-write::before { content: ''; position: absolute; left: -.12em; top: .24em; width: 2px; height: 1.02em; background: var(--e-fg); animation: e-caret 1.15s steps(1) infinite; }
+.entry .e-write:focus-within::before,
+.entry .e-write:has(input:not(:placeholder-shown))::before { content: none; }
+@keyframes e-caret { 50% { opacity: 0; } }
+.entry .e-help { margin-top: 12px; }
+.entry .e-do > .auth-err { max-width: 480px; margin-top: 14px; }
+.entry .e-go { margin-top: 34px; }
+
+/* 登録の中止。メモの「退会」と同じ、左下の薄い字と、その横の説明 */
+.entry .e-stop { flex: none; display: grid; grid-template-columns: calc(var(--e-ax) - var(--e-m)) minmax(0, 1fr); align-items: baseline; margin-top: auto; padding: 72px var(--e-m) calc(env(safe-area-inset-bottom) + 24px); font-size: 14px; line-height: 48px; color: var(--e-sub); }
+.entry .e-stop > button { display: flex; align-items: center; gap: 10px; grid-column: 1; justify-self: start; min-height: 48px; white-space: nowrap; }
+.entry .e-stop > button:disabled { opacity: .5; }
+.entry .e-stop > .auth-err { grid-column: 2; max-width: 480px; margin-bottom: 8px; }
+.entry .e-stop > p { font-size: 13px; }
+
+/* 見つからない時・開けない時。LP の頭と同じ大きさの見出し。軸から文とボタン */
+.entry-lost .e-body { padding-top: calc(var(--e-s) * 210); padding-bottom: 72px; }
+.entry-lost h1 { order: -1; grid-column: 1 / -1; font-size: calc(var(--e-s) * 66); line-height: 1.45; }
+.entry-lost .e-tag, .entry-lost .e-act { margin-top: calc(var(--e-s) * 28); }
+.entry-lost .e-act { grid-column: 2; }
+.entry-lost .e-act > .e-ld { margin-top: 0; text-wrap: balance; }
+.entry-lost .e-cta { margin-top: 32px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .entry .e-write::before { animation: none; }
+  .entry .e-lang > button::after, .entry-note { transition: none; }
+}
+
+@media (max-width: 1000px) {
+  .entry {
+    --e-s: calc(min(100cqw, 560px) / 393);
+    --e-o: 0px;
+    --e-m: calc(var(--e-s) * 28);
+    --e-ax: var(--e-m);
+    font-size: 16px;
+    line-height: 30px;
+  }
+  .entry .e-head { height: 60px; }
+  .entry .e-nav { gap: 20px; font-size: 15px; }
+  .entry .e-lang { gap: 18px; }
+  .entry .e-lang > svg { margin-right: -10px; }
+  .entry .e-body { display: block; padding-top: 0; }
+  .entry .e-say { padding-right: 0; }
+  .entry h1 { font-size: calc(var(--e-s) * 28); }
+  .entry .e-ld { margin-top: calc(var(--e-s) * 12); font-size: 16px; }
+  .entry .e-fine { font-size: 13px; line-height: 24px; }
+  .entry .e-tag { font-size: max(13px, calc(var(--e-s) * 13)); }
+  .entry .e-tag > i { width: calc(var(--e-s) * 18); }
+  .entry .e-consent { margin-top: 24px; }
+  .entry .e-row { min-height: 46px; }
+  .entry .e-row input { top: 14px; }
+  .entry .e-sso { flex-direction: column; max-width: 480px; gap: 12px; }
+  .entry .e-sso .sso { flex: none; width: 100%; }
+  .entry-note { height: calc(env(safe-area-inset-top) + 60px); padding: calc(env(safe-area-inset-top) + 24px) 0 0 calc(min(100%, 560px) * 28 / 393); }
+  .entry .e-foot { display: flex; flex-wrap: wrap; justify-content: space-between; }
+  .entry .e-foot::before { flex: 0 0 calc(100% + var(--e-m) * 2); margin-top: 40px; }
+  .entry .e-foot::after { flex: 0 0 100%; }
+
+  .entry-name .e-body { padding-top: 108px; }
+  .entry-name .e-do { margin-top: 46px; }
+  .entry .e-field { max-width: 480px; font-size: 22px; }
+  /* 押せる高さ 44。足した 11px は下の余白に重ね、字と線の位置は変えない */
+  .entry .e-write input { height: 44px; padding-bottom: 11px; margin-bottom: -11px; }
+  .entry .e-cap { font-size: 14px; }
+  .entry .e-stop { grid-template-columns: max-content minmax(0, 1fr); column-gap: 20px; line-height: 24px; }
+  .entry .e-stop > .auth-err { grid-column: 1 / -1; }
+
+  /* 揃えは start。1 列で baseline のままだと、WebKit では本文が 2 行の時に札との間が約 30px 詰まる。 */
+  .entry-lost .e-body { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; padding-top: calc(var(--e-s) * 120); }
+  .entry-lost .e-act { grid-column: 1; }
+  .entry-lost h1 { font-size: calc(var(--e-s) * 29.5); line-height: 1.55; }
+  .entry-lost .e-tag { margin-top: calc(var(--e-s) * 8); }
+  .entry-lost .e-act { margin-top: calc(var(--e-s) * 34); }
+  .entry-lost .e-cta { margin-top: calc(var(--e-s) * 28); }
+}
+/* 説明の 1 文が横に入らない幅では、下の行に置く */
+@media (max-width: 374.98px) {
+  .entry .e-stop { grid-template-columns: minmax(0, 1fr); padding-top: 40px; }
+}
+/* 頭に収まらない幅: 言語の切り替えを「戻る」の行の右へ下ろす(今の決まりのまま) */
+@media (max-width: 359.98px) {
+  /* 重なりを上げる。無いと、後に描く見出しの箱(.e-say)が下ろした切り替えに重なり、押せない */
+  .entry .e-head { position: relative; z-index: 1; }
+  .entry .e-lang { position: absolute; right: var(--e-m); top: 60px; }
+}
+/* 強制カラー(Windows のコントラスト テーマ)。地の塗りで描いた形は画面の地と同じ色になって消えるので、枠と文字の色で描く。上の規則に勝つよう、最後に置く */
+@media (forced-colors: active) {
+  .entry .e-row input { appearance: auto; }
+  .entry .e-cta { border: 1px solid; }
+  .entry .e-write::after,
+  .entry .e-write:focus-within::after,
+  .entry .e-write[data-invalid]::after,
+  .entry .e-lang > button::after { background: CanvasText; }
+}

@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { startTransition } from 'react'
 import { matchLocale, messages } from '@harema/shared/i18n'
 import './globals.css'
+import './_shell/entry.css'
 
 /**
  * root layout 自身が落ちたときの最後の受け皿(spec §5)。root layout ごと置き換わるので、
@@ -18,34 +19,6 @@ import './globals.css'
  * 文言は error.tsx と同じ辞書(web.error.failed・web.common.retry)から取る(eyebrow だけ持たない最小版)。
  * root layout ごと置き換わって next-intl の provider が無いので、辞書を直に引く。
  */
-
-const MAIN_STYLE: React.CSSProperties = {
-  flex: 1,
-  width: '100%',
-  maxWidth: '27rem',
-  margin: '0 auto',
-  display: 'flex',
-  flexDirection: 'column',
-  padding: '16px 28px 28px',
-  paddingTop: 'max(16px, env(safe-area-inset-top))',
-}
-
-const BODY_STYLE: React.CSSProperties = {
-  flex: 1,
-  display: 'flex',
-  flexDirection: 'column',
-  marginTop: 64,
-}
-
-const H1_STYLE: React.CSSProperties = {
-  fontSize: 32,
-  lineHeight: 1.5,
-  letterSpacing: '0.01em',
-  fontFeatureSettings: '"palt"',
-  margin: '28px 0 0',
-}
-
-const LEDE_STYLE: React.CSSProperties = { margin: '16px 0 0', maxWidth: '37ch' }
 
 export default function GlobalError({ reset }: { reset: () => void }) {
   const router = useRouter()
@@ -68,21 +41,18 @@ export default function GlobalError({ reset }: { reset: () => void }) {
   return (
     <html lang={lang} suppressHydrationWarning className="h-full antialiased">
       <body className="min-h-full flex flex-col">
-        <main style={MAIN_STYLE}>
-          <div style={BODY_STYLE}>
-            <h1 style={H1_STYLE}>
+        <main className="entry entry-lost">
+          <div className="e-body">
+            <h1>
               {web.error.failed.heading[0]}
               <br />
               {web.error.failed.heading[1]}
             </h1>
-            <p className="whisper" style={LEDE_STYLE}>
-              {web.error.failed.lede}
-            </p>
+            <div className="e-act">
+              <p className="e-ld">{web.error.failed.lede}</p>
+              <button type="button" className="e-cta" onClick={retry}>{web.common.retry}</button>
+            </div>
           </div>
-
-          <button type="button" className="btn-hairline" onClick={retry}>
-            {web.common.retry}
-          </button>
         </main>
       </body>
     </html>

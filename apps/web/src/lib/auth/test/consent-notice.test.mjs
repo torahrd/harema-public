@@ -257,6 +257,14 @@ describe('画面と配線(ソースを読む検査)', () => {
     assert.match(css, /\.qs-nbx \{ position: relative; margin-top: 12px; \}/)
     assert.match(css, /\.qs-nbx-in::-webkit-scrollbar \{ display: none; \}/)
     assert.match(css, /\.qs-nbx-thumb \{[^}]*right: 3px; width: 3px; border-radius: 2px; background: color-mix\(in srgb, var\(--qs-fg\) 32%, transparent\)/)
+    // 枠の中の字の値。この枠だけが使う(harema#490)。iPhone の NOTICE_TEXT(apps/mobile/src/lists/list-style.ts)もこの値の写し
+    const text = css.match(/\.qs-nbx-in \.news-ul \{([^}]*)\}/)?.[1] ?? ''
+    for (const piece of ['padding-left: 16px', 'list-style: disc', 'font-size: 14px', 'line-height: 1.7', 'letter-spacing: .02em', 'word-break: keep-all', 'line-break: strict']) {
+      assert.ok(text.includes(piece), piece)
+    }
+    assert.match(css, /\.qs-nbx-in \.news-ul li \+ li \{ margin-top: 2px; \}/)
+    assert.match(css, /\.qs-nbx-in \.news-ul \.sent \{ display: block; \}/)
+    assert.match(css, /\.qs-nbx-in \.news-ul \.nw \{ white-space: nowrap; \}/)
   })
   it('同意の行はログイン画面と同じ文(web.login.consentTerms)・同じリンク先', () => {
     assert.match(dialog, /login\.rich\('consentTerms'/)

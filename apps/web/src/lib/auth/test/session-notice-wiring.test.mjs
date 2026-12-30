@@ -16,6 +16,7 @@ const stripComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s
 const mapToast = stripComments(read('../../../app/map/map-toast.tsx'))
 const mapTypes = stripComments(read('../../../app/map/types.ts'))
 const notice = stripComments(read('../../../app/login/login-session-notice.tsx'))
+const entryCss = stripComments(read('../../../app/_shell/entry.css'))
 const loginForm = stripComments(read('../../../app/login/login-form.tsx'))
 const mobileCopy = stripComments(read('../../../../../mobile/src/login/login-copy.ts'))
 const loginPage = stripComments(read('../../../app/(app)/login/page.tsx'))
@@ -27,21 +28,21 @@ const noticeCore = stripComments(read('../../session-notice.ts'))
 const GUARD_PAGES = ['map', 'saved', 'lists', 'import', 'places/[id]', 'onboarding']
 const guardPage = (name) => stripComments(read(`../../../app/(app)/${name}/page.tsx`))
 
-describe('W-6 知らせの部品(MapToast の session-ended)と文言の鍵', () => {
-  it('MapToastVariant に session-ended があり、MapToast は web.login.sessionExpired を読み、尾は空', () => {
-    assert.match(mapTypes, /export type SessionEndedToastVariant = 'session-ended'/)
-    assert.match(mapTypes, /\|\s*SessionEndedToastVariant/)
-    assert.match(mapToast, /useTranslations\('web\.login'\)/)
-    assert.match(mapToast, /variant === 'session-ended'\s*\?\s*\{ body: login\('sessionExpired'\), tail: '' \}/)
+describe('W-6 知らせの文言の鍵と、地図の知らせの器', () => {
+  it('LoginSessionNotice は web.login.sessionExpired を読む。MapToast は session-ended を持たない', () => {
+    assert.match(notice, /useTranslations\('web\.login'\)/)
+    assert.match(notice, /\{t\('sessionExpired'\)\}/)
+    assert.doesNotMatch(notice, /MapToast/)
+    assert.doesNotMatch(mapTypes, /session-ended|SessionEnded/)
+    assert.doesNotMatch(mapToast, /session-ended|sessionExpired/)
   })
 
-  it('session-ended は失敗の器(role=alert・茜の円と「!」)に入る(error が null にならない)', () => {
-    // error の三項の連なりの中に session-ended の枝があり、器の role は error の有無で決まる。
+  it('地図の知らせの失敗は role=alert・茜の円と「!」(error の有無で決まる)', () => {
     assert.match(mapToast, /role=\{error \? 'alert' : 'status'\}/)
     assert.match(mapToast, /stroke=\{error \? 'var\(--akane-text\)' : 'var\(--accent\)'\}/)
   })
 
-  it('器の値は変えていない(角・余白・影・動き)', () => {
+  it('地図の知らせの器の値は変えていない(角・余白・影・動き)', () => {
     for (const fragment of [
       "borderRadius: 'var(--radius-card)'",
       "padding: '11px 18px'",
@@ -72,15 +73,43 @@ describe('W-7 LoginSessionNotice の位置・タイマー・言語の包み', ()
     assert.match(notice, /\},\s*240\)/)
   })
 
-  it('位置は地図の頭の行の枠と同じ(上は safe-area + 8px・左右 0 と 12px の余白・重なり 16)で、fixed', () => {
-    assert.ok(notice.includes("position: 'fixed'"))
-    assert.ok(notice.includes("top: 'calc(env(safe-area-inset-top) + 8px)'"))
-    assert.match(notice, /left: 0,\s*right: 0,\s*padding: '0 12px'/)
-    assert.match(notice, /zIndex: 16/)
+  it('位置は頭の行を覆う帯(entry.css の .entry-note。fixed・上と左右 0・重なり 16・高さ 88 と 60・字の左は軸と余白)', () => {
+    const [wide, narrow, ...rest] = [...entryCss.matchAll(/^ *\.entry-note \{([^}]*)\}/gm)]
+    assert.equal(rest.length, 0)
+    for (const decl of [
+      'position: fixed',
+      'top: 0',
+      'left: 0',
+      'right: 0',
+      'z-index: 16',
+      'box-sizing: border-box',
+      'height: calc(env(safe-area-inset-top) + 88px)',
+      'padding: calc(env(safe-area-inset-top) + 32px) 0 0 calc(max(0px, 100% - 1680px) / 2 + min(100%, 1680px) * 500 / 1440)',
+      'background: var(--e-bg)',
+      'color: var(--e-fg)',
+    ]) {
+      assert.ok(wide[1].includes(` ${decl};`), decl)
+    }
+    assert.ok(narrow.index > entryCss.indexOf('@media (max-width: 1000px)'))
+    for (const decl of [
+      'height: calc(env(safe-area-inset-top) + 60px)',
+      'padding: calc(env(safe-area-inset-top) + 24px) 0 0 calc(min(100%, 560px) * 28 / 393)',
+    ]) {
+      assert.ok(narrow[1].includes(` ${decl};`), decl)
+    }
+    // <main> の外で読む地と字の色は、明暗とも :root の側にもある
+    const roots = [...entryCss.matchAll(/:root:has\(\.entry\) \{([^}]*)\}/g)].map((m) => m[1])
+    assert.equal(roots.length, 2)
+    for (const root of roots) assert.match(root, /--e-bg: #\w{6};\s*--e-fg: #\w{6};/)
   })
 
-  it('MapToast を variant="session-ended" で描き、押すと畳み始める(onDismiss)', () => {
-    assert.match(notice, /<MapToast variant="session-ended" visible=\{visible\} onDismiss=\{beginDismiss\} \/>/)
+  it('role="alert" の帯 1 つで描き、押すと畳み始め、畳む間は data-off が付く', () => {
+    assert.ok(
+      notice.includes(
+        '<div lang={locale} role="alert" className={`entry-note ${memoFontClass}`} data-off={visible ? undefined : \'\'} onClick={beginDismiss}>',
+      ),
+    )
+    assert.match(entryCss, /^\.entry-note\[data-off\] \{ opacity: 0; \}/m)
   })
 
   it('外枠は <div lang={locale}>(?lang= で選んだ言語の属性。locale は useLocale)', () => {

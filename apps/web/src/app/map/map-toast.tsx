@@ -51,7 +51,6 @@ export function MapToast({
   const sheet = useTranslations('web.saveSheet')
   const lists = useTranslations('web.lists')
   const common = useTranslations('web.common')
-  const login = useTranslations('web.login')
   const [bulkBody = '', bulkTail = ''] = asLines(common.raw('errorTryLater'))
   const error = isSearchError(variant)
     ? { body: t(`${variant}Body`), tail: t(`${variant}Tail`) }
@@ -61,9 +60,7 @@ export function MapToast({
         ? { body: bulkBody, tail: bulkTail }
         : variant === 'bulk-limit'
           ? { body: lists('bulkLimit', { count: LIST_BULK_MAX }), tail: '' }
-          : variant === 'session-ended'
-            ? { body: login('sessionExpired'), tail: '' }
-            : null
+          : null
   const successMessage = error
     ? null
     : variant === 'list-added'

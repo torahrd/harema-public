@@ -140,8 +140,13 @@ export function ConsentNoticeDialog({
         )}
         {/* ログイン画面の 1 つ目の同意と同じ文・同じリンク。開いた先で地図の位置を残すため、新しいタブで開く(ドロワーの規約のリンクと同じ)。 */}
         <label className="qs-cr" style={{ marginTop: 8 }}>
+          {/* ref と autoComplete="off" の両方で見た目を値に揃える(理由は login-form.tsx の同意と同じ)。 */}
           <input
+            ref={(box) => {
+              if (box) box.checked = checked
+            }}
             type="checkbox"
+            autoComplete="off"
             checked={checked}
             disabled={pending !== null}
             onChange={(event) => setChecked(event.target.checked)}

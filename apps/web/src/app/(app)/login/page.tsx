@@ -1,3 +1,4 @@
+import type { Viewport } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { NextIntlClientProvider, createTranslator } from 'next-intl'
@@ -8,9 +9,19 @@ import { HOME_PATH } from '@/lib/home-path'
 import { APP_VERSION } from '@/app/_public/content'
 import { BackToTop } from '@/app/_public/back-to-top'
 import { LangSwitch } from '@/app/_ui/lang-switch'
+import { memoFontClass } from '@/app/memo/fonts'
+import '@/app/_shell/entry.css'
 import { localeCookieWritable, parseLoginLang } from '@/i18n/locale-cookie'
 import { LoginForm } from '@/app/login/login-form'
 import { LoginSessionGate } from '@/app/login/login-session-gate'
+
+/** ブラウザのバーの色を、この画面の地にそろえる(トップページと同じ値。仕様 §7)。 */
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#000000' },
+  ],
+}
 
 /**
  * ログイン画面(spec §6.1)。静的クローム(head の wordmark + ABOUT、foot の版表記 + PRIVACY)を
@@ -28,7 +39,7 @@ import { LoginSessionGate } from '@/app/login/login-session-gate'
  * 言語の切り替え(`?lang=ja|en`・localeSchema で確かめる)は、この画面の表示言語だけを替える。cookie は書かない(ログイン前の訪問者は、今の改定に同意していない)。
  * 選んだ言語は LoginForm がログインの受付(POST /auth/session)へ渡し、受付が同意の記録に成功した時だけ cookie に書く。
  * next-intl の要求の設定(i18n/request.ts)はクエリを読まないので、選んだ時だけ、この画面の中で辞書と言語を差し替える(NextIntlClientProvider と createTranslator)。
- * 見た目はデザインシステム Quiet Signal(globals.css 7.・FREEZE compare-v3 の ①)。`qs` が面の根、`qs-page` が全画面の背景。
+ * 見た目は LP とメモの画面にそろえる(_shell/entry.css)。`entry` が面の根。
  */
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ lang?: string | string[] }> }) {
   const { user, state } = await getSessionState()
@@ -40,14 +51,13 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
   return (
     <NextIntlClientProvider locale={locale} messages={messagesForLocale}>
-    <main className="qs qs-page" lang={locale}>
-      <div className="qs-lg">
-        <header className="qs-hd">
-          <Link href="/" className="qs-wm">
+    <main className={`entry entry-login ${memoFontClass}`} lang={locale}>
+        <header className="e-head">
+          <Link href="/" className="e-wm">
             hareMa
           </Link>
-          <div className="qs-hd-r">
-            <Link href="/#about" className="qs-lab">
+          <div className="e-nav">
+            <Link href="/#about">
               ABOUT
             </Link>
             {/* 言語の切り替え(harema#150 の案 B)。幅 360 未満は CSS が「戻る」の行の右へ下ろす。 */}
@@ -55,19 +65,18 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             {localeCookieWritable() && <LangSwitch variant="head" />}
           </div>
         </header>
-        <div className="qs-top48">
-          <BackToTop label={t('backToTop')} />
-        </div>
 
-        <LoginForm {...(chosen !== null ? { chosenLocale: chosen } : {})} />
+        <LoginForm
+          {...(chosen !== null ? { chosenLocale: chosen } : {})}
+          back={<BackToTop label={t('backToTop')} />}
+        />
 
-        <footer className="qs-ft">
-          <span className="qs-lab">v {APP_VERSION}</span>
-          <Link href={legalPath(locale, 'privacy')} className="qs-lab">
+        <footer className="e-foot">
+          <span>v {APP_VERSION}</span>
+          <Link href={legalPath(locale, 'privacy')}>
             PRIVACY
           </Link>
         </footer>
-      </div>
     </main>
     <LoginSessionGate eligible={state === 'absent' || state === 'ended'} />
     </NextIntlClientProvider>

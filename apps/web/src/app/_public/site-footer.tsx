@@ -17,8 +17,8 @@ export function SiteFooter({ page, locale = 'ja' }: { page: PublicPage; locale?:
     { href: paths.terms, text: nav.terms, page: 'terms' },
     { href: paths.privacy, text: nav.privacy, page: 'privacy' },
   ] as const
-  return <footer className="public-footer"><nav>
+  return <footer className="foot"><nav>
     {links.filter((link) => link.page !== page).map((link) => <Link key={link.href} href={link.href}>{link.text}</Link>)}
     <LangLinks locale={locale} path={paths[page]} />
-  </nav><span>© hareMa</span></footer>
+  </nav><p>© hareMa</p></footer>
 }

@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment, useEffect, useState } from 'react'
+import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 import { legalPath, matchLocale } from '@harema/shared/i18n'
@@ -20,9 +20,9 @@ import { asLineGroups, asLines } from '@/i18n/lines'
  * 2 つとも付くまでボタンは押せない(LR-B2)。同意の値は画面の申告で、サーバは送信前に確かめられない
  * (PLAN §0.3・§7)。ボタンの動作は login-client.ts(popup → `POST /auth/session` → 遷移)。
  * `chosenLocale`: 言語の切り替え(`?lang=`)で選んだ言語。ログインの受付に渡すだけで、ここでは cookie を書かない。
- * popup を閉じただけなら何も出さずに押せる状態に戻す。それ以外の失敗は結果の行(× + 2 文)をボタンの下に出す。
+ * popup を閉じただけなら何も出さずに押せる状態に戻す。それ以外の失敗は結果の行(2 文)をボタンの下に出す。
  */
-export function LoginForm({ chosenLocale }: { chosenLocale?: string }) {
+export function LoginForm({ chosenLocale, back }: { chosenLocale?: string; back: ReactNode }) {
   const t = useTranslations('web.login')
   const common = useTranslations('web.common')
   // 規約とポリシーの頁は表示言語に従う(legalPath が唯一の決め手)。
@@ -66,11 +66,12 @@ export function LoginForm({ chosenLocale }: { chosenLocale?: string }) {
       })
   }
 
-  // `.qs-lg`(page.tsx)の flex の列の子として、hero → 同意 → 余白 → ボタンの順に並ぶ(FREEZE ① の L2)。
+  // 左の列に見出し、軸から 同意 → 注釈 → ボタン(_shell/entry.css)。狭い幅では 1 列。
   return (
-    <>
-      <div className="qs-hero">
-        <h1 className="qs-h1">
+    <div className="e-body">
+      <div className="e-say">
+        {back}
+        <h1>
           {asLines(t.raw('heading')).map((phrase, i) => (
             <Fragment key={phrase}>
               {i > 0 && <wbr />}
@@ -78,16 +79,23 @@ export function LoginForm({ chosenLocale }: { chosenLocale?: string }) {
             </Fragment>
           ))}
         </h1>
-        <p className="qs-lede">
+        <p className="e-ld">
           <JpText text={asLines(t.raw('lede'))} />
         </p>
       </div>
 
+      <div className="e-do">
       {/* 同意の文は句読点の後だけで折る(所有者 2026-11-04)。1 つ目は読点を使わず 1 行に入れる(案 A)。 */}
-      <div data-login-consent className="qs-cons">
-        <label className="qs-cr" data-login-consent-row>
+      <div data-login-consent className="e-consent">
+        <label className="e-row" data-login-consent-row>
+          {/* 見た目を値に揃える(harema#487)。autoComplete="off" は「戻る」の時のブラウザの復元を止め、
+              ref は JS が届く前に押された分を起動の時に戻す。片方だけでは食い違いが残る。 */}
           <input
+            ref={(box) => {
+              if (box) box.checked = termsAccepted
+            }}
             type="checkbox"
+            autoComplete="off"
             name="termsAccepted"
             checked={termsAccepted}
             disabled={busy}
@@ -95,7 +103,7 @@ export function LoginForm({ chosenLocale }: { chosenLocale?: string }) {
           />
           <span>
             {t.rich('consentTerms', {
-              ph: (chunks) => <span className="qs-ph">{chunks}</span>,
+              ph: (chunks) => <span className="e-ph">{chunks}</span>,
               terms: (chunks) => (
                 <Link href={legalPath(locale, 'terms')} onClick={(event) => event.stopPropagation()}>{chunks}</Link>
               ),
@@ -105,9 +113,13 @@ export function LoginForm({ chosenLocale }: { chosenLocale?: string }) {
             })}
           </span>
         </label>
-        <label className="qs-cr" data-login-consent-row>
+        <label className="e-row" data-login-consent-row>
           <input
+            ref={(box) => {
+              if (box) box.checked = foreignTransferAccepted
+            }}
             type="checkbox"
+            autoComplete="off"
             name="foreignTransferAccepted"
             checked={foreignTransferAccepted}
             disabled={busy}
@@ -120,9 +132,9 @@ export function LoginForm({ chosenLocale }: { chosenLocale?: string }) {
       </div>
 
       {/* 注釈(案 B)。※ は読み上げに出さず、本文だけを読む。折りは固定せず、句ごとに nowrap・句の間に wbr。 */}
-      <div className="qs-notes">
+      <div className="e-notes">
         {asLineGroups(t.raw('notes')).map((phrases) => (
-          <p key={phrases[0]} className="qs-note">
+          <p key={phrases[0]} className="e-note e-fine">
             <span className="m" aria-hidden="true">{t('noteMark')}</span>
             {phrases.map((phrase, i) => (
               <Fragment key={phrase}>
@@ -134,9 +146,7 @@ export function LoginForm({ chosenLocale }: { chosenLocale?: string }) {
         ))}
       </div>
 
-      <div className="qs-gx" />
-
-      <div data-login-sso className="qs-sso-s">
+      <div data-login-sso className="qs e-sso">
         <SsoButton
           provider="apple"
           disabled={!consented || busy}
@@ -151,6 +161,7 @@ export function LoginForm({ chosenLocale }: { chosenLocale?: string }) {
         />
         {failed && <ActionError lines={asLines(common.raw('errorTryLater'))} />}
       </div>
-    </>
+      </div>
+    </div>
   )
 }
