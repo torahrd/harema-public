@@ -6,14 +6,15 @@ export type Article = { no: number; heading: string; paragraphs: Paragraph[] }
 export type LegalDocument = { title: string; revisedOn: string; preamble: string[]; articles: Article[] }
 export const terms: LegalDocument = {
   "title": "利用規約",
-  "revisedOn": "2026.12.29",
+  "revisedOn": "2026.12.31",
   "preamble": [
-    "改定のお知らせ(2026.12.29)",
-    "2026.12.29 に、本規約の第 3 条を次のとおり改定しました。本改定は、利用者の年齢の確認を求める法令に対応するためのものです。あわせて、店の名前・ジャンル・場所を保存する形への変更と、画面の構成の変更に伴い、第 6 条、第 7 条および第 10 条を改定しました。改定後の本規約は、同意いただいた利用者に対し、同意の時点から適用します。",
-    "第 3 条 7 項に、法令が求める場合に iOS アプリで年齢の区分を確認し、13 歳未満の方のアプリの利用を止めることを加えます。",
-    "第 6 条 1 項に、利用者が「シェア」から店の名前と Google マップのリンクを送る場合についての記載を加えます。",
-    "第 7 条 2 項に、店の名前・ジャンル・場所を、公開されている店と駅のデータから付けることを加えます。",
-    "第 10 条 1 項の、退会の操作を行う場所の記載を改めます。"
+    "改定のお知らせ(2026.12.31)",
+    "2026.12.31 に、本規約の第 6 条 5 項を次のとおり改定しました。本改定は、一時リストの画面と使い方の変更に伴うものです。改定後の本規約は、同意いただいた利用者に対し、同意の時点から適用します。改定の前に作成した一時リストにも、同意の時点から適用します。",
+    "第 6 条 5 項に、名前を入力した店も一時リストに入れられることを加えます。",
+    "第 6 条 5 項 1 号に、リンクを知る人が、入れた店の名前・ジャンル・場所・地図上の位置を閲覧できることを加えます。",
+    "第 6 条 5 項 2 号に、店をまとめて保存すると、店の名前・ジャンル・場所も引き継がれることを加えます。",
+    "第 6 条 5 項 3 号に、入力の際に注意していただくものとして、店の名前・ジャンル・場所を加えます。",
+    "第 6 条 5 項 4 号に、保存した店の名前・ジャンル・場所を変更すると、一時リストの表示も変わることを加えます。"
   ],
   "articles": [
     {
@@ -298,34 +299,34 @@ export const terms: LegalDocument = {
         {
           "no": 5,
           "sentences": [
-            "利用者は、保存した店または検索や地図で選んだ店から一時リストを作成し、そのリンクを他の人と共有できます。検索や地図で選んだ店を一時リストに入れても、保存した店には加わりません。同時に作成できる一時リストは 2 個までです。1 つの一時リストに入れられる店は 20 店までです。一時リストは、次のとおりとします。"
+            "利用者は、保存した店、検索や地図で選んだ店、または名前を入力した店から一時リストを作成し、そのリンクを他の人と共有できます。検索や地図で選んだ店と、名前を入力した店は、一時リストに入れても、保存した店には加わりません。同時に作成できる一時リストは 2 個までです。1 つの一時リストに入れられる店は 20 店までです。一時リストは、次のとおりとします。"
           ],
           "items": [
             {
               "no": 1,
               "sentences": [
-                "リンクを知る人は、ログインしなくても、一時リストの名前、期限、入れた店、出典が URL である場合のその URL へのリンク(ページの題名またはホスト名で表示)、一時リストのメモ、店ごとの投票数、およびその店に投票した人のニックネームを閲覧できます。状態、保存した店のメモ、およびユーザー名は表示しません。"
+                "リンクを知る人は、ログインしなくても、一時リストの名前、期限、入れた店とその名前・ジャンル・場所・地図上の位置、出典が URL である場合のその URL へのリンク(ページの題名またはホスト名で表示)、一時リストのメモ、店ごとの投票数、およびその店に投票した人のニックネームを閲覧できます。状態、保存した店のメモ、およびユーザー名は表示しません。"
               ],
               "blocks": []
             },
             {
               "no": 2,
               "sentences": [
-                "リンクを知る人は、ログインしなくても、ニックネームを入力して、一時リストごとに 1 つの店に投票できます。同じニックネームを入力することで、その投票先を変更し、または取り消すことができます。1 つの一時リストに投票できるのは、ニックネームごとに数えて 100 人までです。上限に達した後も、投票済みの人は投票先を変更し、または取り消すことができます。ログインした利用者は、一時リストの店を、まとめて自分の保存した店に追加できます。このとき、出典が URL の店は、その URL と題名も引き継がれます。一時リストのメモは引き継がれません。"
+                "リンクを知る人は、ログインしなくても、ニックネームを入力して、一時リストごとに 1 つの店に投票できます。同じニックネームを入力することで、その投票先を変更し、または取り消すことができます。1 つの一時リストに投票できるのは、ニックネームごとに数えて 100 人までです。上限に達した後も、投票済みの人は投票先を変更し、または取り消すことができます。ログインした利用者は、一時リストの店を、まとめて自分の保存した店に追加できます。このとき、店の名前・ジャンル・場所も引き継がれます。出典が URL の店は、その URL と題名も引き継がれます。一時リストのメモは引き継がれません。"
               ],
               "blocks": []
             },
             {
               "no": 3,
               "sentences": [
-                "リンクを共有する相手は、利用者が選んでください。リンクを受け取った人が、さらに別の人へ共有することもあります。一時リストの名前、一時リストのメモ、および投票時のニックネームには、他の人に知られたくない情報や、第三者の権利を侵害する内容を入力しないでください。"
+                "リンクを共有する相手は、利用者が選んでください。リンクを受け取った人が、さらに別の人へ共有することもあります。一時リストの名前、一時リストに入れる店の名前・ジャンル・場所、一時リストのメモ、および投票時のニックネームには、他の人に知られたくない情報や、第三者の権利を侵害する内容を入力しないでください。"
               ],
               "blocks": []
             },
             {
               "no": 4,
               "sentences": [
-                "一時リストを作成した利用者は、作成後も一時リストに店を入れたり外したりでき、一時リストをいつでも削除できます。期限は、作成日時から 1〜90 日の範囲で作成した利用者が設定でき、作成後も変更できます。期限を過ぎると、リンクは開けなくなり、一時リストは削除されます。作成した利用者が退会したときも、一時リストは削除されます。"
+                "一時リストを作成した利用者は、作成後も一時リストに店を入れたり外したりでき、一時リストをいつでも削除できます。保存した店の名前・ジャンル・場所を変更すると、その店を入れた一時リストの表示も変わります。期限は、作成日時から 1〜90 日の範囲で作成した利用者が設定でき、作成後も変更できます。期限を過ぎると、リンクは開けなくなり、一時リストは削除されます。作成した利用者が退会したときも、一時リストは削除されます。"
               ],
               "blocks": []
             },
@@ -628,24 +629,15 @@ export const terms: LegalDocument = {
 }
 export const privacy: LegalDocument = {
   "title": "プライバシーポリシー",
-  "revisedOn": "2026.12.29",
+  "revisedOn": "2026.12.31",
   "preamble": [
-    "改定のお知らせ(2026.12.29)",
-    "2026.12.29 に、本ポリシーを次のとおり改定しました。本改定は、利用者の年齢の確認を求める法令に対応するためと、公開ページのボタンやリンクを押した回数を数えるためのものです。取得する情報に、Apple から受け取る年齢の区分を加えました。あわせて、店の名前の取り扱いと画面の構成の変更に伴い、保存する情報に、保存した店の名前・ジャンル・場所などを加え、検索に入力した文字列と現在地の取り扱いに関する記載を改めました。改定後の本ポリシーは、同意いただいた利用者に対し、同意の時点から適用します。ただし、ログインしていない方については、法令が求める起動時の確認のため、同意の前でも第 11 条 3 項の年齢の区分の確認を行います。法令により重要な変更を知らせる対象となる方かどうかの確認は、改定をお知らせする前に行います。また、公開ページを開いた時にログインしていない方については、ログインの画面へ進むボタンやリンクを押した回数の集計を、改定した日から行います。",
-    "第 1 条の前段に、公開されている店と駅のデータを保存することを加えます。",
-    "第 1 条(4)に、保存した店の名前・ジャンル・場所などを加えます。",
-    "第 1 条(5)と第 5 条 5 項に、保存した後に出典の題名を取得する場合があることを加えます。",
-    "第 1 条(6)に、年齢の区分と、利用を止めていることを示す印を加えます。",
-    "第 2 条に、年齢の区分を確認する目的を加えます。",
-    "第 4 条 6 項に、現在地を、保存した店までの距離の計算にも使うことを加えます。",
-    "第 4 条 8 項に、店を追加するときに入力した文字列の取り扱いを加えます。",
-    "第 5 条 1 項に、一覧を近い順に並べ替えるときにも現在地を取得することを加えます。",
-    "第 5 条 2 項に、公開されている店のデータにある店の名前と緯度経度を、Google へ送ることを加えます。",
-    "第 5 条 4 項と第 7 条 1 項に、検索に入力した文字列を、Supabase へ送ることを加えます。",
-    "第 5 条 8 項に、公開ページのアクセス解析でボタンやリンクを押した回数を数えることを加えます。",
-    "第 8 条 1 項に、ログインしている方が、ログインの画面へ進むボタンやリンクを押した回数を含めないために、Cookie の有無を確かめることを加えます。",
-    "第 9 条 4 項に、管理権限の鍵の用途を加えます。",
-    "第 11 条に、年齢の区分の受け取り方、13 歳未満の方の iOS アプリの利用を止めること、法令により重要な変更を知らせる対象となる方かどうかの確かめ方を加えます。",
+    "改定のお知らせ(2026.12.31)",
+    "2026.12.31 に、本ポリシーを次のとおり改定しました。本改定は、一時リストの画面と使い方の変更に伴うものです。リンクを開いた人に表示する内容に、店の名前・ジャンル・場所を加えました。改定後の本ポリシーは、同意いただいた利用者に対し、同意の時点から適用します。改定の前に作成した一時リストにも、同意の時点から適用します。",
+    "第 1 条(4)に、保存した店以外から一時リストに入れた店と、一時リストからまとめて保存した店の、名前・ジャンル・場所などを加えます。",
+    "第 4 条 8 項に、一時リストに店を追加するときに入力した文字列の取り扱いを加えます。",
+    "第 5 条 1 項の、一時リストのページで埋め込み地図を表示する場合と、Google へ送る情報についての記載を改めます。",
+    "第 5 条 7 項に、Google マップへのリンクに含まれる情報として、店のデータの緯度経度を加えます。",
+    "第 6 条 4 項に、リンクを開いた人に店の名前・ジャンル・場所・地図上の位置を表示することと、それらがまとめて保存した人の記録になることを加えます。",
     "hareMa(以下「本サービス」)の運営者は、利用者の情報を次のとおり取り扱います。本ポリシーは利用規約の一部です。利用規約は https://harema.app/terms です。ログインでは、Apple・Google・Firebase と通信します。本ポリシーは、この通信や、公開ページ(一時リストのページを含みます)の閲覧および一時リストへの投票に伴う情報にも適用します。本ポリシーは、harema.app の web と、スマートフォンのアプリの両方に適用します。web とアプリで取り扱いが異なるところは、「web では」「iOS アプリでは」と書きます。"
   ],
   "articles": [
@@ -795,7 +787,7 @@ export const privacy: LegalDocument = {
                 {
                   "label": "店の名前・ジャンル・場所",
                   "sentences": [
-                    "店の名前(100 文字まで)、ジャンル(20 文字まで)、場所(最寄りの駅の名前など。40 文字まで)です。店のデータから付けたもの、または本人が入力したものを保存します。店のデータの候補を選ばずに保存したときは、検索に入力した文字列を、店の名前と場所として保存します。"
+                    "店の名前(100 文字まで)、ジャンル(20 文字まで)、場所(最寄りの駅の名前など。40 文字まで)です。店のデータから付けたもの、または本人が入力したものを保存します。一時リストからまとめて保存した店については、その一時リストに表示されていたもの(一時リストを作成した人が入力したものを含みます)を保存します。店のデータの候補を選ばずに保存したときは、検索に入力した文字列を、店の名前と場所として保存します。"
                   ]
                 },
                 {
@@ -855,7 +847,7 @@ export const privacy: LegalDocument = {
                 {
                   "label": "一時リストに入れた店",
                   "sentences": [
-                    "どの一時リストにどの店を入れたかの対応と並び順、および一時リストのメモ(任意入力で 500 文字まで)です。保存した店から入れた場合は、どの保存した店から入れたかも記録します。一時リストのメモは、保存した店のメモとは別に保存します。検索や地図で選んで入れた店は、保存した店には加えません。"
+                    "店ごとの識別子、どの一時リストにどの店を入れたかの対応と並び順、および一時リストのメモ(任意入力で 500 文字まで)です。保存した店から入れた場合は、どの保存した店から入れたかも記録します。一時リストのメモは、保存した店のメモとは別に保存します。検索や地図で選んで入れた店と、名前を入力して入れた店は、保存した店には加えません。これらの店に、店のデータから付けた、または本人が入力した名前・ジャンル・場所があるときは、それらを記録します。店のデータから選んだ店については、そのデータにおける番号と緯度経度も記録します。"
                   ]
                 }
               ]
@@ -1307,7 +1299,7 @@ export const privacy: LegalDocument = {
         {
           "no": 8,
           "sentences": [
-            "検索に入力した文字列は、店の名前と場所として保存する場合(第 1 条(4))を除き、本サービスのデータベースに保存しません。一覧に店を追加するときは、入力に合わせて候補を表示するため、入力の途中の文字も、その都度本サービスのサーバーへ送り、店のデータから店を探します(第 5 条 4 項)。店のデータに見つからないときと、そのほかの検索では、Google へ送信します。iOS アプリでは、Google へ送信する場合も、本サービスのサーバーを通して送信します(第 5 条 2 項)。選んで保存した店および一時リストに入れた店は、第 1 条(4)の記録になります。"
+            "検索に入力した文字列は、保存した店または一時リストに入れた店の名前と場所として保存する場合(第 1 条(4))を除き、本サービスのデータベースに保存しません。一覧または一時リストに店を追加するときは、入力に合わせて候補を表示するため、入力の途中の文字も、その都度本サービスのサーバーへ送り、店のデータから店を探します(第 5 条 4 項)。店のデータに見つからないときと、そのほかの検索では、Google へ送信します。iOS アプリでは、Google へ送信する場合も、本サービスのサーバーを通して送信します(第 5 条 2 項)。選んで保存した店および一時リストに入れた店は、第 1 条(4)の記録になります。"
           ],
           "items": [],
           "blocks": []
@@ -1335,7 +1327,7 @@ export const privacy: LegalDocument = {
             {
               "kind": "paragraph",
               "sentences": [
-                "web の一時リストのページでは、店ごとに Google の埋め込み地図(Maps Embed API)を表示します。リンクを開いた人のブラウザから Google へ、地図表示のリクエスト、店の識別子、参照元としての本サービスのドメイン(harema.app)が送られます。Google は、このリクエストも前段のとおり記録します。"
+                "web の一時リストのページで店の詳細を開くと、その店の位置を示す Google の埋め込み地図(Maps Embed API)を表示します。リンクを開いた人のブラウザから Google へ、地図表示のリクエスト、店の識別子(店の識別子がない場合は、店のデータの緯度経度から求めた、位置を表す符号)、参照元としての本サービスのドメイン(harema.app)が送られます。Google は、このリクエストも前段のとおり記録します。店の識別子も緯度経度もない店については、埋め込み地図を表示しません。"
               ]
             },
             {
@@ -1416,7 +1408,7 @@ export const privacy: LegalDocument = {
         {
           "no": 7,
           "sentences": [
-            "外部のサイトへのリンク(利用者の操作で開く場合) —— 店の詳細画面などから、Google マップ・店のウェブサイト・出典の URL へのリンクを開くと、利用者の端末から開いた先へ、リンクに含まれる情報(Google マップでは検索語と店の識別子)が送られます。本サービスが自動で送るものではなく、開いた先での取扱いは、各サイトのポリシーに従います。iOS アプリでは、リンクを Safari(Google マップへのリンクは、Google マップのアプリが入っていればそのアプリ)で開きます。"
+            "外部のサイトへのリンク(利用者の操作で開く場合) —— 店の詳細画面などから、Google マップ・店のウェブサイト・出典の URL へのリンクを開くと、利用者の端末から開いた先へ、リンクに含まれる情報(Google マップでは検索語と店の識別子。店の識別子がない場合は、検索語または店のデータの緯度経度)が送られます。本サービスが自動で送るものではなく、開いた先での取扱いは、各サイトのポリシーに従います。iOS アプリでは、リンクを Safari(Google マップへのリンクは、Google マップのアプリが入っていればそのアプリ)で開きます。"
           ],
           "items": [],
           "blocks": []
@@ -1491,7 +1483,7 @@ export const privacy: LegalDocument = {
         {
           "no": 4,
           "sentences": [
-            "本人が一時リストを作成してリンクを共有すると、リンクを開いた人に、一時リストの名前、期限、入れた店、出典が URL である場合のその URL へのリンク(ページの題名またはホスト名で表示)、一時リストのメモ、店ごとの投票数、およびその店に投票した人のニックネームが表示されます。運営者は、作成の前に、表示される内容を示し、本人の作成の操作によって、この表示への同意を得ます。投票する人には、投票の前に、ニックネームと投票した店が、リンクを開いた人と一時リストを作成した利用者に表示されることを示します。状態、保存した店のメモ、ユーザー名は表示しません。ログインした人が一時リストの店をまとめて自分の保存した店に追加すると、店と、出典が URL の場合はその URL と題名が、その人の記録になります。この記録は、一時リストを削除しても残ります。リンクをメッセージアプリなどに貼り付けると、そのアプリの事業者が、リンク先のページから一時リストの名前を読み取って表示することがあります。"
+            "本人が一時リストを作成してリンクを共有すると、リンクを開いた人に、一時リストの名前、期限、入れた店とその名前・ジャンル・場所・地図上の位置、出典が URL である場合のその URL へのリンク(ページの題名またはホスト名で表示)、一時リストのメモ、店ごとの投票数、およびその店に投票した人のニックネームが表示されます。運営者は、作成の前に、表示される内容を示し、本人の作成の操作によって、この表示への同意を得ます。投票する人には、投票の前に、ニックネームと投票した店が、リンクを開いた人と一時リストを作成した利用者に表示されることを示します。状態、保存した店のメモ、ユーザー名は表示しません。ログインした人が一時リストの店をまとめて自分の保存した店に追加すると、店とその名前・ジャンル・場所(店のデータから選んだ店は、そのデータにおける番号と緯度経度も)、および出典が URL の場合はその URL と題名が、その人の記録になります。この記録は、一時リストを削除しても残ります。リンクをメッセージアプリなどに貼り付けると、そのアプリの事業者が、リンク先のページから一時リストの名前を読み取って表示することがあります。"
           ],
           "items": [],
           "blocks": []
@@ -2012,15 +2004,16 @@ export const privacy: LegalDocument = {
 // English reference translations (docs/legal/en). The Japanese version prevails.
 export const termsEn: LegalDocument = {
   "title": "Terms of Use",
-  "revisedOn": "2026.12.29",
+  "revisedOn": "2026.12.31",
   "preamble": [
     "This is an English translation for reference. The Japanese version is the official version, and if there is any inconsistency between the two, the Japanese version prevails.",
-    "Notice of revision (2026.12.29)",
-    "On 2026.12.29, Article 3 of these Terms was revised as follows. This revision is to comply with laws that require confirmation of users’ ages. At the same time, Article 6, Article 7, and Article 10 were revised in line with the change to storing the names, genres, and areas of places, and the change in the layout of screens. The revised Terms apply to users who agree to them, from the time they agree.",
-    "In Article 3, paragraph 7, it is added that, where required by law, the iOS app confirms the user’s age range and stops people under 13 from using the app.",
-    "In Article 6, paragraph 1, a description is added of the case where a user sends a place’s name and a Google Maps link using “Share”.",
-    "In Article 7, paragraph 2, it is added that the names, genres, and areas of places are taken from publicly available place and station data.",
-    "In Article 10, paragraph 1, the description of where users carry out account deletion is revised."
+    "Notice of revision (2026.12.31)",
+    "On 2026.12.31, Article 6, paragraph 5 of these Terms was revised as follows. This revision is in line with the change in the screens and use of temporary lists. The revised Terms apply to users who agree to them, from the time they agree. They also apply to temporary lists created before the revision, from the time the user agrees.",
+    "In Article 6, paragraph 5, it is added that places whose names the user has entered can also be put in a temporary list.",
+    "In Article 6, paragraph 5, item 1, it is added that anyone who knows the link can see the names, genres, areas, and map positions of the places in the list.",
+    "In Article 6, paragraph 5, item 2, it is added that when places are saved all at once, the names, genres, and areas of the places are copied as well.",
+    "In Article 6, paragraph 5, item 3, the names, genres, and areas of places are added to the items that require care when entering text.",
+    "In Article 6, paragraph 5, item 4, it is added that when the name, genre, or area of a saved place is changed, what the temporary list shows also changes."
   ],
   "articles": [
     {
@@ -2305,34 +2298,34 @@ export const termsEn: LegalDocument = {
         {
           "no": 5,
           "sentences": [
-            "Users can create a temporary list from their saved places, or from places they choose by searching or on the map, and share its link with other people. A place chosen by searching or on the map is not added to the user’s saved places when it is put in a temporary list. A user can have up to 2 temporary lists at a time. Up to 20 places can be put in one temporary list. Temporary lists are handled as follows."
+            "Users can create a temporary list from their saved places, from places they choose by searching or on the map, or from places whose names they enter, and share its link with other people. A place chosen by searching or on the map, or a place whose name was entered, is not added to the user’s saved places when it is put in a temporary list. A user can have up to 2 temporary lists at a time. Up to 20 places can be put in one temporary list. Temporary lists are handled as follows."
           ],
           "items": [
             {
               "no": 1,
               "sentences": [
-                "Anyone who knows the link can see, without logging in, the temporary list’s name and expiry, the places in it, their sources (if the source is a URL, a link to that URL, shown with the page title or the host name), the temporary list’s notes, the number of votes for each place, and the nicknames of those who voted for that place. Statuses, the notes on saved places, and usernames are not shown."
+                "Anyone who knows the link can see, without logging in, the temporary list’s name and expiry, the places in it and their names, genres, areas, and map positions, their sources (if the source is a URL, a link to that URL, shown with the page title or the host name), the temporary list’s notes, the number of votes for each place, and the nicknames of those who voted for that place. Statuses, the notes on saved places, and usernames are not shown."
               ],
               "blocks": []
             },
             {
               "no": 2,
               "sentences": [
-                "Anyone who knows the link can, without logging in, enter a nickname and vote for one place in each temporary list. Entering the same nickname lets them change or cancel that vote. Up to 100 people, counted by nickname, can vote in one temporary list. Even after this limit is reached, those who have already voted can change or cancel their vote. A logged-in user can add the places in a temporary list to their own saved places all at once. For places whose source is a URL, the URL and its title are copied as well. The temporary list’s notes are not copied."
+                "Anyone who knows the link can, without logging in, enter a nickname and vote for one place in each temporary list. Entering the same nickname lets them change or cancel that vote. Up to 100 people, counted by nickname, can vote in one temporary list. Even after this limit is reached, those who have already voted can change or cancel their vote. A logged-in user can add the places in a temporary list to their own saved places all at once. The names, genres, and areas of the places are copied as well. For places whose source is a URL, the URL and its title are also copied. The temporary list’s notes are not copied."
               ],
               "blocks": []
             },
             {
               "no": 3,
               "sentences": [
-                "Users should choose who they share the link with. People who receive the link may share it with others. Do not put in a temporary list’s name or notes, or in a nickname used for voting, any information you would not want others to see, or any content that infringes the rights of a third party."
+                "Users should choose who they share the link with. People who receive the link may share it with others. Do not put in a temporary list’s name or notes, in the name, genre, or area of a place put in a temporary list, or in a nickname used for voting, any information you would not want others to see, or any content that infringes the rights of a third party."
               ],
               "blocks": []
             },
             {
               "no": 4,
               "sentences": [
-                "The user who created a temporary list can add places to it and remove places from it after creation, and can delete it at any time. The expiry is set by the user who created it, within 1 to 90 days from the date and time of creation, and can be changed after creation. After the expiry, the link can no longer be opened and the temporary list is deleted. A temporary list is also deleted when the user who created it deletes their account."
+                "The user who created a temporary list can add places to it and remove places from it after creation, and can delete it at any time. When the name, genre, or area of a saved place is changed, what is shown in a temporary list containing that place also changes. The expiry is set by the user who created it, within 1 to 90 days from the date and time of creation, and can be changed after creation. After the expiry, the link can no longer be opened and the temporary list is deleted. A temporary list is also deleted when the user who created it deletes their account."
               ],
               "blocks": []
             },
@@ -2635,25 +2628,16 @@ export const termsEn: LegalDocument = {
 }
 export const privacyEn: LegalDocument = {
   "title": "Privacy Policy",
-  "revisedOn": "2026.12.29",
+  "revisedOn": "2026.12.31",
   "preamble": [
     "This is an English translation for reference. The Japanese version is the official version, and if there is any inconsistency between the two, the Japanese version prevails.",
-    "Notice of revision (2026.12.29)",
-    "On 2026.12.29, this Policy was revised as follows. This revision is to comply with laws that require confirmation of users’ ages, and to count how many times buttons and links on public pages are pressed. The age range received from Apple has been added to the information obtained. At the same time, in line with the change in how place names are handled and the change in the layout of screens, the names, genres, and areas of saved places and similar information have been added to the information stored, and the descriptions of how strings entered in a search and the current location are handled have been revised. The revised Policy applies to users who agree to it, from the time they agree. However, for users who are not logged in, the age range check described in Article 11, paragraph 3 is made even before they agree, because the law requires confirmation when the app is launched. The check of whether the law requires the user to be notified of significant changes is made before a notice of a revision is shown. In addition, for users who are not logged in when they open a public page, counting of how many times buttons or links that lead to the login screen are pressed is done from the date of the revision.",
-    "In the opening paragraph of Article 1, storing publicly available place and station data is added.",
-    "In Article 1 (4), the names, genres, and areas of saved places and similar information are added.",
-    "In Article 1 (5) and Article 5, paragraph 5, it is added that the title of a source may be fetched after saving.",
-    "In Article 1 (6), the age range and a marker showing that use is stopped are added.",
-    "In Article 2, the purpose of confirming age ranges is added.",
-    "In Article 4, paragraph 6, using the current location also to calculate the distance to saved places is added.",
-    "In Article 4, paragraph 8, how strings entered when adding a place are handled is added.",
-    "In Article 5, paragraph 1, obtaining the current location also when the list is sorted by nearest is added.",
-    "In Article 5, paragraph 2, sending to Google the names and the latitude and longitude of places in publicly available place data is added.",
-    "In Article 5, paragraph 4 and Article 7, paragraph 1, sending strings entered in a search to Supabase is added.",
-    "In Article 5, paragraph 8, counting how many times buttons and links are pressed is added to the access analytics for public pages.",
-    "In Article 8, paragraph 1, checking whether the cookie is present is added, so that presses by logged-in users of buttons or links that lead to the login screen are not included.",
-    "In Article 9, paragraph 4, a use of the administrative key is added.",
-    "In Article 11, how the age range is received, the stopping of iOS app use by people under 13, and how the app checks whether the law requires the user to be notified of significant changes are added.",
+    "Notice of revision (2026.12.31)",
+    "On 2026.12.31, this Policy was revised as follows. This revision is in line with the change in the screens and use of temporary lists. The names, genres, and areas of places have been added to what is shown to people who open the link. The revised Policy applies to users who agree to it, from the time they agree. It also applies to temporary lists created before the revision, from the time the user agrees.",
+    "In Article 1 (4), the names, genres, and areas, and similar information, of places put in a temporary list from outside the user’s saved places and of places saved all at once from a temporary list are added.",
+    "In Article 4, paragraph 8, how strings entered when adding a place to a temporary list are handled is added.",
+    "In Article 5, paragraph 1, the description of when an embedded map is shown on a temporary list page, and of the information sent to Google, is revised.",
+    "In Article 5, paragraph 7, the latitude and longitude of places in the Place Data are added to the information contained in links to Google Maps.",
+    "In Article 6, paragraph 4, it is added that the names, genres, areas, and map positions of places are shown to people who open the link, and that these are added to the records of people who save the places all at once.",
     "The Operator of hareMa (the “Service”) handles users’ information as follows. This Policy is part of the Terms of Use. See the Terms of Use (https://harema.app/en/terms). When users log in, the Service communicates with Apple, Google, and Firebase. This Policy also applies to this communication and to information that arises when public pages (including temporary list pages) are viewed and when votes are cast on temporary lists. This Policy applies to both the web version at harema.app and the smartphone app. Where handling differs between the web and the app, this Policy says “on the web” or “in the iOS app”."
   ],
   "articles": [
@@ -2803,7 +2787,7 @@ export const privacyEn: LegalDocument = {
                 {
                   "label": "Name, genre, and area of the place",
                   "sentences": [
-                    "The place’s name (up to 100 characters), genre (up to 20 characters), and area (such as the name of the nearest station; up to 40 characters). What is taken from the Place Data or entered by the user is saved. When a place is saved without choosing a suggestion from the Place Data, the string entered in the search is saved as the place’s name and area."
+                    "The place’s name (up to 100 characters), genre (up to 20 characters), and area (such as the name of the nearest station; up to 40 characters). What is taken from the Place Data or entered by the user is saved. For a place saved all at once from a temporary list, what was shown in that temporary list (including what the person who created it entered) is saved. When a place is saved without choosing a suggestion from the Place Data, the string entered in the search is saved as the place’s name and area."
                   ]
                 },
                 {
@@ -2863,7 +2847,7 @@ export const privacyEn: LegalDocument = {
                 {
                   "label": "Places in temporary lists",
                   "sentences": [
-                    "Which place has been added to which temporary list and in what order, and the temporary list’s note (optional; up to 500 characters). For a place added from saved places, which saved place it was added from is also recorded. Temporary list notes are stored separately from the notes on saved places. A place chosen by searching or on the map and put in a temporary list is not added to the user’s saved places."
+                    "An identifier for each place, which place has been added to which temporary list and in what order, and the temporary list’s note (optional; up to 500 characters). For a place added from saved places, which saved place it was added from is also recorded. Temporary list notes are stored separately from the notes on saved places. A place chosen by searching or on the map, or a place whose name was entered, and put in a temporary list is not added to the user’s saved places. When such a place has a name, genre, or area taken from the Place Data or entered by the user, these are recorded. For a place chosen from the Place Data, its number in that data and its latitude and longitude are also recorded."
                   ]
                 }
               ]
@@ -3315,7 +3299,7 @@ export const privacyEn: LegalDocument = {
         {
           "no": 8,
           "sentences": [
-            "Strings entered in a search are not stored in the Service’s database, except when they are saved as a place’s name and area (Article 1 (4)). When a user adds a place to the list, suggestions are shown as the user types, so text that is only partly entered is also sent each time to the Service’s server, and places are looked up in the Place Data (Article 5, paragraph 4). When no place is found in the Place Data, and in other searches, the strings are sent to Google. In the iOS app, strings sent to Google are also sent through the Service’s server (Article 5, paragraph 2). A place that the user selects and saves, and a place that the user puts in a temporary list, become records in Article 1 (4)."
+            "Strings entered in a search are not stored in the Service’s database, except when they are saved as the name and area of a saved place or of a place put in a temporary list (Article 1 (4)). When a user adds a place to the list or to a temporary list, suggestions are shown as the user types, so text that is only partly entered is also sent each time to the Service’s server, and places are looked up in the Place Data (Article 5, paragraph 4). When no place is found in the Place Data, and in other searches, the strings are sent to Google. In the iOS app, strings sent to Google are also sent through the Service’s server (Article 5, paragraph 2). A place that the user selects and saves, and a place that the user puts in a temporary list, become records in Article 1 (4)."
           ],
           "items": [],
           "blocks": []
@@ -3343,7 +3327,7 @@ export const privacyEn: LegalDocument = {
             {
               "kind": "paragraph",
               "sentences": [
-                "On the web’s temporary list pages, an embedded Google map (Maps Embed API) is shown for each place. The browser of the person who opened the link sends to Google the request to show the map, the place identifier, and the Service’s domain (harema.app) as the referrer. Google also logs these requests as described in the preceding paragraph."
+                "On the web’s temporary list pages, when a place’s details are shown, an embedded Google map (Maps Embed API) showing the position of that place is displayed. The browser of the person who opened the link sends to Google the request to show the map, the place identifier (if there is no place identifier, a code representing the position, calculated from the latitude and longitude in the Place Data), and the Service’s domain (harema.app) as the referrer. Google also logs these requests as described in the preceding paragraph. For a place that has neither a place identifier nor a latitude and longitude, no embedded map is shown."
               ]
             },
             {
@@ -3424,7 +3408,7 @@ export const privacyEn: LegalDocument = {
         {
           "no": 7,
           "sentences": [
-            "Links to external sites (when opened by the user’s action) —— When a link to Google Maps, a place’s website, or a source URL is opened from a place’s details screen or elsewhere, the information contained in the link (for Google Maps, the search term and place identifier) is sent from the user’s device to the destination. The Service does not send this automatically, and handling at the destination follows each site’s policy. In the iOS app, links are opened in Safari (links to Google Maps are opened in the Google Maps app if it is installed)."
+            "Links to external sites (when opened by the user’s action) —— When a link to Google Maps, a place’s website, or a source URL is opened from a place’s details screen or elsewhere, the information contained in the link (for Google Maps, the search term and place identifier; if there is no place identifier, the search term or the latitude and longitude in the Place Data) is sent from the user’s device to the destination. The Service does not send this automatically, and handling at the destination follows each site’s policy. In the iOS app, links are opened in Safari (links to Google Maps are opened in the Google Maps app if it is installed)."
           ],
           "items": [],
           "blocks": []
@@ -3499,7 +3483,7 @@ export const privacyEn: LegalDocument = {
         {
           "no": 4,
           "sentences": [
-            "When a user creates a temporary list and shares its link, the temporary list’s name and expiry, the places in it, their sources (if the source is a URL, a link to that URL, shown with the page title or the host name), the temporary list’s notes, the number of votes for each place, and the nicknames of those who voted for that place are shown to people who open the link. Before creation, the Operator shows what will be shown, and obtains the user’s consent to this display through the user’s action of creating it. Before voting, the Operator shows people who vote that their nickname and the place they voted for will be shown to people who open the link and to the user who created the temporary list. Statuses, the notes on saved places, and usernames are not shown. When a logged-in person adds the places in a temporary list to their own saved places all at once, the places, and for places whose source is a URL, that URL and its title, become that person’s records. These records remain even if the temporary list is deleted. When the link is pasted into a messaging app or similar, the business operating that app may read the temporary list’s name from the linked page and display it."
+            "When a user creates a temporary list and shares its link, the temporary list’s name and expiry, the places in it and their names, genres, areas, and map positions, their sources (if the source is a URL, a link to that URL, shown with the page title or the host name), the temporary list’s notes, the number of votes for each place, and the nicknames of those who voted for that place are shown to people who open the link. Before creation, the Operator shows what will be shown, and obtains the user’s consent to this display through the user’s action of creating it. Before voting, the Operator shows people who vote that their nickname and the place they voted for will be shown to people who open the link and to the user who created the temporary list. Statuses, the notes on saved places, and usernames are not shown. When a logged-in person adds the places in a temporary list to their own saved places all at once, the places and their names, genres, and areas (for places chosen from the Place Data, also their numbers in that data and their latitude and longitude), and for places whose source is a URL, that URL and its title, become that person’s records. These records remain even if the temporary list is deleted. When the link is pasted into a messaging app or similar, the business operating that app may read the temporary list’s name from the linked page and display it."
           ],
           "items": [],
           "blocks": []
@@ -4020,14 +4004,15 @@ export const privacyEn: LegalDocument = {
 // Bodies shown while the notice of revision is posted (docs/legal/posting). Switched to the bodies above at the effective time by legal-switch.ts.
 export const termsPosting: LegalDocument = {
   "title": "利用規約",
-  "revisedOn": "2026.12.29",
+  "revisedOn": "2026.12.31",
   "preamble": [
-    "改定のお知らせ(2026.12.29)",
-    "2026.12.29 に、本規約の第 3 条を次のとおり改定しました。本改定は、利用者の年齢の確認を求める法令に対応するためのものです。あわせて、店の名前・ジャンル・場所を保存する形への変更と、画面の構成の変更に伴い、第 6 条、第 7 条および第 10 条を改定しました。改定後の本規約は、同意いただいた利用者に対し、同意の時点から適用します。",
-    "第 3 条 7 項に、法令が求める場合に iOS アプリで年齢の区分を確認し、13 歳未満の方のアプリの利用を止めることを加えます。",
-    "第 6 条 1 項に、利用者が「シェア」から店の名前と Google マップのリンクを送る場合についての記載を加えます。",
-    "第 7 条 2 項に、店の名前・ジャンル・場所を、公開されている店と駅のデータから付けることを加えます。",
-    "第 10 条 1 項の、退会の操作を行う場所の記載を改めます。"
+    "改定のお知らせ(2026.12.31)",
+    "2026.12.31 に、本規約の第 6 条 5 項を次のとおり改定しました。本改定は、一時リストの画面と使い方の変更に伴うものです。改定後の本規約は、同意いただいた利用者に対し、同意の時点から適用します。改定の前に作成した一時リストにも、同意の時点から適用します。",
+    "第 6 条 5 項に、名前を入力した店も一時リストに入れられることを加えます。",
+    "第 6 条 5 項 1 号に、リンクを知る人が、入れた店の名前・ジャンル・場所・地図上の位置を閲覧できることを加えます。",
+    "第 6 条 5 項 2 号に、店をまとめて保存すると、店の名前・ジャンル・場所も引き継がれることを加えます。",
+    "第 6 条 5 項 3 号に、入力の際に注意していただくものとして、店の名前・ジャンル・場所を加えます。",
+    "第 6 条 5 項 4 号に、保存した店の名前・ジャンル・場所を変更すると、一時リストの表示も変わることを加えます。"
   ],
   "articles": [
     {
@@ -4312,34 +4297,34 @@ export const termsPosting: LegalDocument = {
         {
           "no": 5,
           "sentences": [
-            "利用者は、保存した店または検索や地図で選んだ店から一時リストを作成し、そのリンクを他の人と共有できます。検索や地図で選んだ店を一時リストに入れても、保存した店には加わりません。同時に作成できる一時リストは 2 個までです。1 つの一時リストに入れられる店は 20 店までです。一時リストは、次のとおりとします。"
+            "利用者は、保存した店、検索や地図で選んだ店、または名前を入力した店から一時リストを作成し、そのリンクを他の人と共有できます。検索や地図で選んだ店と、名前を入力した店は、一時リストに入れても、保存した店には加わりません。同時に作成できる一時リストは 2 個までです。1 つの一時リストに入れられる店は 20 店までです。一時リストは、次のとおりとします。"
           ],
           "items": [
             {
               "no": 1,
               "sentences": [
-                "リンクを知る人は、ログインしなくても、一時リストの名前、期限、入れた店、出典が URL である場合のその URL へのリンク(ページの題名またはホスト名で表示)、一時リストのメモ、店ごとの投票数、およびその店に投票した人のニックネームを閲覧できます。状態、保存した店のメモ、およびユーザー名は表示しません。"
+                "リンクを知る人は、ログインしなくても、一時リストの名前、期限、入れた店とその名前・ジャンル・場所・地図上の位置、出典が URL である場合のその URL へのリンク(ページの題名またはホスト名で表示)、一時リストのメモ、店ごとの投票数、およびその店に投票した人のニックネームを閲覧できます。状態、保存した店のメモ、およびユーザー名は表示しません。"
               ],
               "blocks": []
             },
             {
               "no": 2,
               "sentences": [
-                "リンクを知る人は、ログインしなくても、ニックネームを入力して、一時リストごとに 1 つの店に投票できます。同じニックネームを入力することで、その投票先を変更し、または取り消すことができます。1 つの一時リストに投票できるのは、ニックネームごとに数えて 100 人までです。上限に達した後も、投票済みの人は投票先を変更し、または取り消すことができます。ログインした利用者は、一時リストの店を、まとめて自分の保存した店に追加できます。このとき、出典が URL の店は、その URL と題名も引き継がれます。一時リストのメモは引き継がれません。"
+                "リンクを知る人は、ログインしなくても、ニックネームを入力して、一時リストごとに 1 つの店に投票できます。同じニックネームを入力することで、その投票先を変更し、または取り消すことができます。1 つの一時リストに投票できるのは、ニックネームごとに数えて 100 人までです。上限に達した後も、投票済みの人は投票先を変更し、または取り消すことができます。ログインした利用者は、一時リストの店を、まとめて自分の保存した店に追加できます。このとき、店の名前・ジャンル・場所も引き継がれます。出典が URL の店は、その URL と題名も引き継がれます。一時リストのメモは引き継がれません。"
               ],
               "blocks": []
             },
             {
               "no": 3,
               "sentences": [
-                "リンクを共有する相手は、利用者が選んでください。リンクを受け取った人が、さらに別の人へ共有することもあります。一時リストの名前、一時リストのメモ、および投票時のニックネームには、他の人に知られたくない情報や、第三者の権利を侵害する内容を入力しないでください。"
+                "リンクを共有する相手は、利用者が選んでください。リンクを受け取った人が、さらに別の人へ共有することもあります。一時リストの名前、一時リストに入れる店の名前・ジャンル・場所、一時リストのメモ、および投票時のニックネームには、他の人に知られたくない情報や、第三者の権利を侵害する内容を入力しないでください。"
               ],
               "blocks": []
             },
             {
               "no": 4,
               "sentences": [
-                "一時リストを作成した利用者は、作成後も一時リストに店を入れたり外したりでき、一時リストをいつでも削除できます。期限は、作成日時から 1〜90 日の範囲で作成した利用者が設定でき、作成後も変更できます。期限を過ぎると、リンクは開けなくなり、一時リストは削除されます。作成した利用者が退会したときも、一時リストは削除されます。"
+                "一時リストを作成した利用者は、作成後も一時リストに店を入れたり外したりでき、一時リストをいつでも削除できます。保存した店の名前・ジャンル・場所を変更すると、その店を入れた一時リストの表示も変わります。期限は、作成日時から 1〜90 日の範囲で作成した利用者が設定でき、作成後も変更できます。期限を過ぎると、リンクは開けなくなり、一時リストは削除されます。作成した利用者が退会したときも、一時リストは削除されます。"
               ],
               "blocks": []
             },
@@ -4642,15 +4627,16 @@ export const termsPosting: LegalDocument = {
 }
 export const termsPostingEn: LegalDocument = {
   "title": "Terms of Use",
-  "revisedOn": "2026.12.29",
+  "revisedOn": "2026.12.31",
   "preamble": [
     "This is an English translation for reference. The Japanese version is the official version, and if there is any inconsistency between the two, the Japanese version prevails.",
-    "Notice of revision (2026.12.29)",
-    "On 2026.12.29, Article 3 of these Terms was revised as follows. This revision is to comply with laws that require confirmation of users’ ages. At the same time, Article 6, Article 7, and Article 10 were revised in line with the change to storing the names, genres, and areas of places, and the change in the layout of screens. The revised Terms apply to users who agree to them, from the time they agree.",
-    "In Article 3, paragraph 7, it is added that, where required by law, the iOS app confirms the user’s age range and stops people under 13 from using the app.",
-    "In Article 6, paragraph 1, a description is added of the case where a user sends a place’s name and a Google Maps link using “Share”.",
-    "In Article 7, paragraph 2, it is added that the names, genres, and areas of places are taken from publicly available place and station data.",
-    "In Article 10, paragraph 1, the description of where users carry out account deletion is revised."
+    "Notice of revision (2026.12.31)",
+    "On 2026.12.31, Article 6, paragraph 5 of these Terms was revised as follows. This revision is in line with the change in the screens and use of temporary lists. The revised Terms apply to users who agree to them, from the time they agree. They also apply to temporary lists created before the revision, from the time the user agrees.",
+    "In Article 6, paragraph 5, it is added that places whose names the user has entered can also be put in a temporary list.",
+    "In Article 6, paragraph 5, item 1, it is added that anyone who knows the link can see the names, genres, areas, and map positions of the places in the list.",
+    "In Article 6, paragraph 5, item 2, it is added that when places are saved all at once, the names, genres, and areas of the places are copied as well.",
+    "In Article 6, paragraph 5, item 3, the names, genres, and areas of places are added to the items that require care when entering text.",
+    "In Article 6, paragraph 5, item 4, it is added that when the name, genre, or area of a saved place is changed, what the temporary list shows also changes."
   ],
   "articles": [
     {
@@ -4935,34 +4921,34 @@ export const termsPostingEn: LegalDocument = {
         {
           "no": 5,
           "sentences": [
-            "Users can create a temporary list from their saved places, or from places they choose by searching or on the map, and share its link with other people. A place chosen by searching or on the map is not added to the user’s saved places when it is put in a temporary list. A user can have up to 2 temporary lists at a time. Up to 20 places can be put in one temporary list. Temporary lists are handled as follows."
+            "Users can create a temporary list from their saved places, from places they choose by searching or on the map, or from places whose names they enter, and share its link with other people. A place chosen by searching or on the map, or a place whose name was entered, is not added to the user’s saved places when it is put in a temporary list. A user can have up to 2 temporary lists at a time. Up to 20 places can be put in one temporary list. Temporary lists are handled as follows."
           ],
           "items": [
             {
               "no": 1,
               "sentences": [
-                "Anyone who knows the link can see, without logging in, the temporary list’s name and expiry, the places in it, their sources (if the source is a URL, a link to that URL, shown with the page title or the host name), the temporary list’s notes, the number of votes for each place, and the nicknames of those who voted for that place. Statuses, the notes on saved places, and usernames are not shown."
+                "Anyone who knows the link can see, without logging in, the temporary list’s name and expiry, the places in it and their names, genres, areas, and map positions, their sources (if the source is a URL, a link to that URL, shown with the page title or the host name), the temporary list’s notes, the number of votes for each place, and the nicknames of those who voted for that place. Statuses, the notes on saved places, and usernames are not shown."
               ],
               "blocks": []
             },
             {
               "no": 2,
               "sentences": [
-                "Anyone who knows the link can, without logging in, enter a nickname and vote for one place in each temporary list. Entering the same nickname lets them change or cancel that vote. Up to 100 people, counted by nickname, can vote in one temporary list. Even after this limit is reached, those who have already voted can change or cancel their vote. A logged-in user can add the places in a temporary list to their own saved places all at once. For places whose source is a URL, the URL and its title are copied as well. The temporary list’s notes are not copied."
+                "Anyone who knows the link can, without logging in, enter a nickname and vote for one place in each temporary list. Entering the same nickname lets them change or cancel that vote. Up to 100 people, counted by nickname, can vote in one temporary list. Even after this limit is reached, those who have already voted can change or cancel their vote. A logged-in user can add the places in a temporary list to their own saved places all at once. The names, genres, and areas of the places are copied as well. For places whose source is a URL, the URL and its title are also copied. The temporary list’s notes are not copied."
               ],
               "blocks": []
             },
             {
               "no": 3,
               "sentences": [
-                "Users should choose who they share the link with. People who receive the link may share it with others. Do not put in a temporary list’s name or notes, or in a nickname used for voting, any information you would not want others to see, or any content that infringes the rights of a third party."
+                "Users should choose who they share the link with. People who receive the link may share it with others. Do not put in a temporary list’s name or notes, in the name, genre, or area of a place put in a temporary list, or in a nickname used for voting, any information you would not want others to see, or any content that infringes the rights of a third party."
               ],
               "blocks": []
             },
             {
               "no": 4,
               "sentences": [
-                "The user who created a temporary list can add places to it and remove places from it after creation, and can delete it at any time. The expiry is set by the user who created it, within 1 to 90 days from the date and time of creation, and can be changed after creation. After the expiry, the link can no longer be opened and the temporary list is deleted. A temporary list is also deleted when the user who created it deletes their account."
+                "The user who created a temporary list can add places to it and remove places from it after creation, and can delete it at any time. When the name, genre, or area of a saved place is changed, what is shown in a temporary list containing that place also changes. The expiry is set by the user who created it, within 1 to 90 days from the date and time of creation, and can be changed after creation. After the expiry, the link can no longer be opened and the temporary list is deleted. A temporary list is also deleted when the user who created it deletes their account."
               ],
               "blocks": []
             },
@@ -5265,24 +5251,15 @@ export const termsPostingEn: LegalDocument = {
 }
 export const privacyPosting: LegalDocument = {
   "title": "プライバシーポリシー",
-  "revisedOn": "2026.12.29",
+  "revisedOn": "2026.12.31",
   "preamble": [
-    "改定のお知らせ(2026.12.29)",
-    "2026.12.29 に、本ポリシーを次のとおり改定しました。本改定は、利用者の年齢の確認を求める法令に対応するためと、公開ページのボタンやリンクを押した回数を数えるためのものです。取得する情報に、Apple から受け取る年齢の区分を加えました。あわせて、店の名前の取り扱いと画面の構成の変更に伴い、保存する情報に、保存した店の名前・ジャンル・場所などを加え、検索に入力した文字列と現在地の取り扱いに関する記載を改めました。改定後の本ポリシーは、同意いただいた利用者に対し、同意の時点から適用します。ただし、ログインしていない方については、法令が求める起動時の確認のため、同意の前でも第 11 条 3 項の年齢の区分の確認を行います。法令により重要な変更を知らせる対象となる方かどうかの確認は、改定をお知らせする前に行います。また、公開ページを開いた時にログインしていない方については、ログインの画面へ進むボタンやリンクを押した回数の集計を、改定した日から行います。",
-    "第 1 条の前段に、公開されている店と駅のデータを保存することを加えます。",
-    "第 1 条(4)に、保存した店の名前・ジャンル・場所などを加えます。",
-    "第 1 条(5)と第 5 条 5 項に、保存した後に出典の題名を取得する場合があることを加えます。",
-    "第 1 条(6)に、年齢の区分と、利用を止めていることを示す印を加えます。",
-    "第 2 条に、年齢の区分を確認する目的を加えます。",
-    "第 4 条 6 項に、現在地を、保存した店までの距離の計算にも使うことを加えます。",
-    "第 4 条 8 項に、店を追加するときに入力した文字列の取り扱いを加えます。",
-    "第 5 条 1 項に、一覧を近い順に並べ替えるときにも現在地を取得することを加えます。",
-    "第 5 条 2 項に、公開されている店のデータにある店の名前と緯度経度を、Google へ送ることを加えます。",
-    "第 5 条 4 項と第 7 条 1 項に、検索に入力した文字列を、Supabase へ送ることを加えます。",
-    "第 5 条 8 項に、公開ページのアクセス解析でボタンやリンクを押した回数を数えることを加えます。",
-    "第 8 条 1 項に、ログインしている方が、ログインの画面へ進むボタンやリンクを押した回数を含めないために、Cookie の有無を確かめることを加えます。",
-    "第 9 条 4 項に、管理権限の鍵の用途を加えます。",
-    "第 11 条に、年齢の区分の受け取り方、13 歳未満の方の iOS アプリの利用を止めること、法令により重要な変更を知らせる対象となる方かどうかの確かめ方を加えます。",
+    "改定のお知らせ(2026.12.31)",
+    "2026.12.31 に、本ポリシーを次のとおり改定しました。本改定は、一時リストの画面と使い方の変更に伴うものです。リンクを開いた人に表示する内容に、店の名前・ジャンル・場所を加えました。改定後の本ポリシーは、同意いただいた利用者に対し、同意の時点から適用します。改定の前に作成した一時リストにも、同意の時点から適用します。",
+    "第 1 条(4)に、保存した店以外から一時リストに入れた店と、一時リストからまとめて保存した店の、名前・ジャンル・場所などを加えます。",
+    "第 4 条 8 項に、一時リストに店を追加するときに入力した文字列の取り扱いを加えます。",
+    "第 5 条 1 項の、一時リストのページで埋め込み地図を表示する場合と、Google へ送る情報についての記載を改めます。",
+    "第 5 条 7 項に、Google マップへのリンクに含まれる情報として、店のデータの緯度経度を加えます。",
+    "第 6 条 4 項に、リンクを開いた人に店の名前・ジャンル・場所・地図上の位置を表示することと、それらがまとめて保存した人の記録になることを加えます。",
     "hareMa(以下「本サービス」)の運営者は、利用者の情報を次のとおり取り扱います。本ポリシーは利用規約の一部です。利用規約は https://harema.app/terms です。ログインでは、Apple・Google・Firebase と通信します。本ポリシーは、この通信や、公開ページ(一時リストのページを含みます)の閲覧および一時リストへの投票に伴う情報にも適用します。本ポリシーは、harema.app の web と、スマートフォンのアプリの両方に適用します。web とアプリで取り扱いが異なるところは、「web では」「iOS アプリでは」と書きます。"
   ],
   "articles": [
@@ -5432,7 +5409,7 @@ export const privacyPosting: LegalDocument = {
                 {
                   "label": "店の名前・ジャンル・場所",
                   "sentences": [
-                    "店の名前(100 文字まで)、ジャンル(20 文字まで)、場所(最寄りの駅の名前など。40 文字まで)です。店のデータから付けたもの、または本人が入力したものを保存します。店のデータの候補を選ばずに保存したときは、検索に入力した文字列を、店の名前と場所として保存します。"
+                    "店の名前(100 文字まで)、ジャンル(20 文字まで)、場所(最寄りの駅の名前など。40 文字まで)です。店のデータから付けたもの、または本人が入力したものを保存します。一時リストからまとめて保存した店については、その一時リストに表示されていたもの(一時リストを作成した人が入力したものを含みます)を保存します。店のデータの候補を選ばずに保存したときは、検索に入力した文字列を、店の名前と場所として保存します。"
                   ]
                 },
                 {
@@ -5492,7 +5469,7 @@ export const privacyPosting: LegalDocument = {
                 {
                   "label": "一時リストに入れた店",
                   "sentences": [
-                    "どの一時リストにどの店を入れたかの対応と並び順、および一時リストのメモ(任意入力で 500 文字まで)です。保存した店から入れた場合は、どの保存した店から入れたかも記録します。一時リストのメモは、保存した店のメモとは別に保存します。検索や地図で選んで入れた店は、保存した店には加えません。"
+                    "店ごとの識別子、どの一時リストにどの店を入れたかの対応と並び順、および一時リストのメモ(任意入力で 500 文字まで)です。保存した店から入れた場合は、どの保存した店から入れたかも記録します。一時リストのメモは、保存した店のメモとは別に保存します。検索や地図で選んで入れた店と、名前を入力して入れた店は、保存した店には加えません。これらの店に、店のデータから付けた、または本人が入力した名前・ジャンル・場所があるときは、それらを記録します。店のデータから選んだ店については、そのデータにおける番号と緯度経度も記録します。"
                   ]
                 }
               ]
@@ -5944,7 +5921,7 @@ export const privacyPosting: LegalDocument = {
         {
           "no": 8,
           "sentences": [
-            "検索に入力した文字列は、店の名前と場所として保存する場合(第 1 条(4))を除き、本サービスのデータベースに保存しません。一覧に店を追加するときは、入力に合わせて候補を表示するため、入力の途中の文字も、その都度本サービスのサーバーへ送り、店のデータから店を探します(第 5 条 4 項)。店のデータに見つからないときと、そのほかの検索では、Google へ送信します。iOS アプリでは、Google へ送信する場合も、本サービスのサーバーを通して送信します(第 5 条 2 項)。選んで保存した店および一時リストに入れた店は、第 1 条(4)の記録になります。"
+            "検索に入力した文字列は、保存した店または一時リストに入れた店の名前と場所として保存する場合(第 1 条(4))を除き、本サービスのデータベースに保存しません。一覧または一時リストに店を追加するときは、入力に合わせて候補を表示するため、入力の途中の文字も、その都度本サービスのサーバーへ送り、店のデータから店を探します(第 5 条 4 項)。店のデータに見つからないときと、そのほかの検索では、Google へ送信します。iOS アプリでは、Google へ送信する場合も、本サービスのサーバーを通して送信します(第 5 条 2 項)。選んで保存した店および一時リストに入れた店は、第 1 条(4)の記録になります。"
           ],
           "items": [],
           "blocks": []
@@ -5972,7 +5949,7 @@ export const privacyPosting: LegalDocument = {
             {
               "kind": "paragraph",
               "sentences": [
-                "web の一時リストのページでは、店ごとに Google の埋め込み地図(Maps Embed API)を表示します。リンクを開いた人のブラウザから Google へ、地図表示のリクエスト、店の識別子、参照元としての本サービスのドメイン(harema.app)が送られます。Google は、このリクエストも前段のとおり記録します。"
+                "web の一時リストのページで店の詳細を開くと、その店の位置を示す Google の埋め込み地図(Maps Embed API)を表示します。リンクを開いた人のブラウザから Google へ、地図表示のリクエスト、店の識別子(店の識別子がない場合は、店のデータの緯度経度から求めた、位置を表す符号)、参照元としての本サービスのドメイン(harema.app)が送られます。Google は、このリクエストも前段のとおり記録します。店の識別子も緯度経度もない店については、埋め込み地図を表示しません。"
               ]
             },
             {
@@ -6053,7 +6030,7 @@ export const privacyPosting: LegalDocument = {
         {
           "no": 7,
           "sentences": [
-            "外部のサイトへのリンク(利用者の操作で開く場合) —— 店の詳細画面などから、Google マップ・店のウェブサイト・出典の URL へのリンクを開くと、利用者の端末から開いた先へ、リンクに含まれる情報(Google マップでは検索語と店の識別子)が送られます。本サービスが自動で送るものではなく、開いた先での取扱いは、各サイトのポリシーに従います。iOS アプリでは、リンクを Safari(Google マップへのリンクは、Google マップのアプリが入っていればそのアプリ)で開きます。"
+            "外部のサイトへのリンク(利用者の操作で開く場合) —— 店の詳細画面などから、Google マップ・店のウェブサイト・出典の URL へのリンクを開くと、利用者の端末から開いた先へ、リンクに含まれる情報(Google マップでは検索語と店の識別子。店の識別子がない場合は、検索語または店のデータの緯度経度)が送られます。本サービスが自動で送るものではなく、開いた先での取扱いは、各サイトのポリシーに従います。iOS アプリでは、リンクを Safari(Google マップへのリンクは、Google マップのアプリが入っていればそのアプリ)で開きます。"
           ],
           "items": [],
           "blocks": []
@@ -6128,7 +6105,7 @@ export const privacyPosting: LegalDocument = {
         {
           "no": 4,
           "sentences": [
-            "本人が一時リストを作成してリンクを共有すると、リンクを開いた人に、一時リストの名前、期限、入れた店、出典が URL である場合のその URL へのリンク(ページの題名またはホスト名で表示)、一時リストのメモ、店ごとの投票数、およびその店に投票した人のニックネームが表示されます。運営者は、作成の前に、表示される内容を示し、本人の作成の操作によって、この表示への同意を得ます。投票する人には、投票の前に、ニックネームと投票した店が、リンクを開いた人と一時リストを作成した利用者に表示されることを示します。状態、保存した店のメモ、ユーザー名は表示しません。ログインした人が一時リストの店をまとめて自分の保存した店に追加すると、店と、出典が URL の場合はその URL と題名が、その人の記録になります。この記録は、一時リストを削除しても残ります。リンクをメッセージアプリなどに貼り付けると、そのアプリの事業者が、リンク先のページから一時リストの名前を読み取って表示することがあります。"
+            "本人が一時リストを作成してリンクを共有すると、リンクを開いた人に、一時リストの名前、期限、入れた店とその名前・ジャンル・場所・地図上の位置、出典が URL である場合のその URL へのリンク(ページの題名またはホスト名で表示)、一時リストのメモ、店ごとの投票数、およびその店に投票した人のニックネームが表示されます。運営者は、作成の前に、表示される内容を示し、本人の作成の操作によって、この表示への同意を得ます。投票する人には、投票の前に、ニックネームと投票した店が、リンクを開いた人と一時リストを作成した利用者に表示されることを示します。状態、保存した店のメモ、ユーザー名は表示しません。ログインした人が一時リストの店をまとめて自分の保存した店に追加すると、店とその名前・ジャンル・場所(店のデータから選んだ店は、そのデータにおける番号と緯度経度も)、および出典が URL の場合はその URL と題名が、その人の記録になります。この記録は、一時リストを削除しても残ります。リンクをメッセージアプリなどに貼り付けると、そのアプリの事業者が、リンク先のページから一時リストの名前を読み取って表示することがあります。"
           ],
           "items": [],
           "blocks": []
@@ -6648,25 +6625,16 @@ export const privacyPosting: LegalDocument = {
 }
 export const privacyPostingEn: LegalDocument = {
   "title": "Privacy Policy",
-  "revisedOn": "2026.12.29",
+  "revisedOn": "2026.12.31",
   "preamble": [
     "This is an English translation for reference. The Japanese version is the official version, and if there is any inconsistency between the two, the Japanese version prevails.",
-    "Notice of revision (2026.12.29)",
-    "On 2026.12.29, this Policy was revised as follows. This revision is to comply with laws that require confirmation of users’ ages, and to count how many times buttons and links on public pages are pressed. The age range received from Apple has been added to the information obtained. At the same time, in line with the change in how place names are handled and the change in the layout of screens, the names, genres, and areas of saved places and similar information have been added to the information stored, and the descriptions of how strings entered in a search and the current location are handled have been revised. The revised Policy applies to users who agree to it, from the time they agree. However, for users who are not logged in, the age range check described in Article 11, paragraph 3 is made even before they agree, because the law requires confirmation when the app is launched. The check of whether the law requires the user to be notified of significant changes is made before a notice of a revision is shown. In addition, for users who are not logged in when they open a public page, counting of how many times buttons or links that lead to the login screen are pressed is done from the date of the revision.",
-    "In the opening paragraph of Article 1, storing publicly available place and station data is added.",
-    "In Article 1 (4), the names, genres, and areas of saved places and similar information are added.",
-    "In Article 1 (5) and Article 5, paragraph 5, it is added that the title of a source may be fetched after saving.",
-    "In Article 1 (6), the age range and a marker showing that use is stopped are added.",
-    "In Article 2, the purpose of confirming age ranges is added.",
-    "In Article 4, paragraph 6, using the current location also to calculate the distance to saved places is added.",
-    "In Article 4, paragraph 8, how strings entered when adding a place are handled is added.",
-    "In Article 5, paragraph 1, obtaining the current location also when the list is sorted by nearest is added.",
-    "In Article 5, paragraph 2, sending to Google the names and the latitude and longitude of places in publicly available place data is added.",
-    "In Article 5, paragraph 4 and Article 7, paragraph 1, sending strings entered in a search to Supabase is added.",
-    "In Article 5, paragraph 8, counting how many times buttons and links are pressed is added to the access analytics for public pages.",
-    "In Article 8, paragraph 1, checking whether the cookie is present is added, so that presses by logged-in users of buttons or links that lead to the login screen are not included.",
-    "In Article 9, paragraph 4, a use of the administrative key is added.",
-    "In Article 11, how the age range is received, the stopping of iOS app use by people under 13, and how the app checks whether the law requires the user to be notified of significant changes are added.",
+    "Notice of revision (2026.12.31)",
+    "On 2026.12.31, this Policy was revised as follows. This revision is in line with the change in the screens and use of temporary lists. The names, genres, and areas of places have been added to what is shown to people who open the link. The revised Policy applies to users who agree to it, from the time they agree. It also applies to temporary lists created before the revision, from the time the user agrees.",
+    "In Article 1 (4), the names, genres, and areas, and similar information, of places put in a temporary list from outside the user’s saved places and of places saved all at once from a temporary list are added.",
+    "In Article 4, paragraph 8, how strings entered when adding a place to a temporary list are handled is added.",
+    "In Article 5, paragraph 1, the description of when an embedded map is shown on a temporary list page, and of the information sent to Google, is revised.",
+    "In Article 5, paragraph 7, the latitude and longitude of places in the Place Data are added to the information contained in links to Google Maps.",
+    "In Article 6, paragraph 4, it is added that the names, genres, areas, and map positions of places are shown to people who open the link, and that these are added to the records of people who save the places all at once.",
     "The Operator of hareMa (the “Service”) handles users’ information as follows. This Policy is part of the Terms of Use. See the Terms of Use (https://harema.app/en/terms). When users log in, the Service communicates with Apple, Google, and Firebase. This Policy also applies to this communication and to information that arises when public pages (including temporary list pages) are viewed and when votes are cast on temporary lists. This Policy applies to both the web version at harema.app and the smartphone app. Where handling differs between the web and the app, this Policy says “on the web” or “in the iOS app”."
   ],
   "articles": [
@@ -6816,7 +6784,7 @@ export const privacyPostingEn: LegalDocument = {
                 {
                   "label": "Name, genre, and area of the place",
                   "sentences": [
-                    "The place’s name (up to 100 characters), genre (up to 20 characters), and area (such as the name of the nearest station; up to 40 characters). What is taken from the Place Data or entered by the user is saved. When a place is saved without choosing a suggestion from the Place Data, the string entered in the search is saved as the place’s name and area."
+                    "The place’s name (up to 100 characters), genre (up to 20 characters), and area (such as the name of the nearest station; up to 40 characters). What is taken from the Place Data or entered by the user is saved. For a place saved all at once from a temporary list, what was shown in that temporary list (including what the person who created it entered) is saved. When a place is saved without choosing a suggestion from the Place Data, the string entered in the search is saved as the place’s name and area."
                   ]
                 },
                 {
@@ -6876,7 +6844,7 @@ export const privacyPostingEn: LegalDocument = {
                 {
                   "label": "Places in temporary lists",
                   "sentences": [
-                    "Which place has been added to which temporary list and in what order, and the temporary list’s note (optional; up to 500 characters). For a place added from saved places, which saved place it was added from is also recorded. Temporary list notes are stored separately from the notes on saved places. A place chosen by searching or on the map and put in a temporary list is not added to the user’s saved places."
+                    "An identifier for each place, which place has been added to which temporary list and in what order, and the temporary list’s note (optional; up to 500 characters). For a place added from saved places, which saved place it was added from is also recorded. Temporary list notes are stored separately from the notes on saved places. A place chosen by searching or on the map, or a place whose name was entered, and put in a temporary list is not added to the user’s saved places. When such a place has a name, genre, or area taken from the Place Data or entered by the user, these are recorded. For a place chosen from the Place Data, its number in that data and its latitude and longitude are also recorded."
                   ]
                 }
               ]
@@ -7328,7 +7296,7 @@ export const privacyPostingEn: LegalDocument = {
         {
           "no": 8,
           "sentences": [
-            "Strings entered in a search are not stored in the Service’s database, except when they are saved as a place’s name and area (Article 1 (4)). When a user adds a place to the list, suggestions are shown as the user types, so text that is only partly entered is also sent each time to the Service’s server, and places are looked up in the Place Data (Article 5, paragraph 4). When no place is found in the Place Data, and in other searches, the strings are sent to Google. In the iOS app, strings sent to Google are also sent through the Service’s server (Article 5, paragraph 2). A place that the user selects and saves, and a place that the user puts in a temporary list, become records in Article 1 (4)."
+            "Strings entered in a search are not stored in the Service’s database, except when they are saved as the name and area of a saved place or of a place put in a temporary list (Article 1 (4)). When a user adds a place to the list or to a temporary list, suggestions are shown as the user types, so text that is only partly entered is also sent each time to the Service’s server, and places are looked up in the Place Data (Article 5, paragraph 4). When no place is found in the Place Data, and in other searches, the strings are sent to Google. In the iOS app, strings sent to Google are also sent through the Service’s server (Article 5, paragraph 2). A place that the user selects and saves, and a place that the user puts in a temporary list, become records in Article 1 (4)."
           ],
           "items": [],
           "blocks": []
@@ -7356,7 +7324,7 @@ export const privacyPostingEn: LegalDocument = {
             {
               "kind": "paragraph",
               "sentences": [
-                "On the web’s temporary list pages, an embedded Google map (Maps Embed API) is shown for each place. The browser of the person who opened the link sends to Google the request to show the map, the place identifier, and the Service’s domain (harema.app) as the referrer. Google also logs these requests as described in the preceding paragraph."
+                "On the web’s temporary list pages, when a place’s details are shown, an embedded Google map (Maps Embed API) showing the position of that place is displayed. The browser of the person who opened the link sends to Google the request to show the map, the place identifier (if there is no place identifier, a code representing the position, calculated from the latitude and longitude in the Place Data), and the Service’s domain (harema.app) as the referrer. Google also logs these requests as described in the preceding paragraph. For a place that has neither a place identifier nor a latitude and longitude, no embedded map is shown."
               ]
             },
             {
@@ -7437,7 +7405,7 @@ export const privacyPostingEn: LegalDocument = {
         {
           "no": 7,
           "sentences": [
-            "Links to external sites (when opened by the user’s action) —— When a link to Google Maps, a place’s website, or a source URL is opened from a place’s details screen or elsewhere, the information contained in the link (for Google Maps, the search term and place identifier) is sent from the user’s device to the destination. The Service does not send this automatically, and handling at the destination follows each site’s policy. In the iOS app, links are opened in Safari (links to Google Maps are opened in the Google Maps app if it is installed)."
+            "Links to external sites (when opened by the user’s action) —— When a link to Google Maps, a place’s website, or a source URL is opened from a place’s details screen or elsewhere, the information contained in the link (for Google Maps, the search term and place identifier; if there is no place identifier, the search term or the latitude and longitude in the Place Data) is sent from the user’s device to the destination. The Service does not send this automatically, and handling at the destination follows each site’s policy. In the iOS app, links are opened in Safari (links to Google Maps are opened in the Google Maps app if it is installed)."
           ],
           "items": [],
           "blocks": []
@@ -7512,7 +7480,7 @@ export const privacyPostingEn: LegalDocument = {
         {
           "no": 4,
           "sentences": [
-            "When a user creates a temporary list and shares its link, the temporary list’s name and expiry, the places in it, their sources (if the source is a URL, a link to that URL, shown with the page title or the host name), the temporary list’s notes, the number of votes for each place, and the nicknames of those who voted for that place are shown to people who open the link. Before creation, the Operator shows what will be shown, and obtains the user’s consent to this display through the user’s action of creating it. Before voting, the Operator shows people who vote that their nickname and the place they voted for will be shown to people who open the link and to the user who created the temporary list. Statuses, the notes on saved places, and usernames are not shown. When a logged-in person adds the places in a temporary list to their own saved places all at once, the places, and for places whose source is a URL, that URL and its title, become that person’s records. These records remain even if the temporary list is deleted. When the link is pasted into a messaging app or similar, the business operating that app may read the temporary list’s name from the linked page and display it."
+            "When a user creates a temporary list and shares its link, the temporary list’s name and expiry, the places in it and their names, genres, areas, and map positions, their sources (if the source is a URL, a link to that URL, shown with the page title or the host name), the temporary list’s notes, the number of votes for each place, and the nicknames of those who voted for that place are shown to people who open the link. Before creation, the Operator shows what will be shown, and obtains the user’s consent to this display through the user’s action of creating it. Before voting, the Operator shows people who vote that their nickname and the place they voted for will be shown to people who open the link and to the user who created the temporary list. Statuses, the notes on saved places, and usernames are not shown. When a logged-in person adds the places in a temporary list to their own saved places all at once, the places and their names, genres, and areas (for places chosen from the Place Data, also their numbers in that data and their latitude and longitude), and for places whose source is a URL, that URL and its title, become that person’s records. These records remain even if the temporary list is deleted. When the link is pasted into a messaging app or similar, the business operating that app may read the temporary list’s name from the linked page and display it."
           ],
           "items": [],
           "blocks": []

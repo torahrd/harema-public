@@ -6,7 +6,7 @@ import { legalPath, matchLocale } from '@harema/shared/i18n'
 import { JpText } from '../../_ui/jp-text'
 
 /**
- * 一時リストを作るたびの確かめの窓「共有の前に」(G-1b)。作成するシート(`create-sheet.tsx`)と、Google マップの取り込みの画面(`app/import`)が使う。
+ * 一時リストを作るたびの確かめの窓「共有の前に」(G-1b)。Google マップの取り込みの画面(`app/import`)が使う(メモのアプリは `memo/temp/temp-send.tsx` の中で聞く)。
  * 器と値は改定のお知らせ(`map/consent-notice-dialog.tsx`)と同じ。外を押しても閉じない。チェックの文と 2 つのリンクは今の文で、頁は新しいタブで開く。
  * チェックが付くまで「同意して作成する」は押せない(チェックの値は使う側が持ち、開くたびに外す)。
  * 重なりは `zBase`(スクリム = zBase・本体 = zBase + 1)。

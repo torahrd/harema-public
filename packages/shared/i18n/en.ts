@@ -361,31 +361,20 @@ export const en = {
       create: {
         button: 'Create a temporary list',
         namePlaceholder: 'e.g. Year-end party',
-        expiryLabel: 'Expires in',
+        expiryLabel: 'Available',
         expiryUnit: 'days',
         expiryUntil: '→ until {date}',
-        expiryHelp: 'Choose from 1–90 days. Counted from the date and time you create it. You can change it after creating it.',
-        memoLabel: 'Notes for each place',
-        memoHelp: 'These notes are used only for this list. Anyone who opens the link can see them. You can write up to 500 characters.',
-        memoPlaceholder: 'Note (optional)',
         savedMemo: 'Note on your saved place: {memo}',
         useSavedMemo: 'Add this note',
-        info: [
-          'Anyone who opens the link can see where each place’s information comes from.',
-          'Statuses and the notes on your saved places aren’t shown.',
-          'You can create up to 2 temporary lists.',
-        ],
+        info: ['Anyone who opens the link can see where each place’s information comes from.'],
         placesLimit: 'You can add up to 20 places to a temporary list.',
         countLimit: [
           'You can have up to 2 temporary lists.',
           'Delete a temporary list you no longer need.',
         ],
         pickSaved: 'Choose from saved places',
-        searchAdd: 'Search for a place to add',
       },
       pick: {
-        createEmpty: 'Create the temporary list without adding',
-        createWithCount: 'Add selected ({n}) and create the temporary list',
         addToList: 'Add to temporary list',
       },
       share: {
@@ -396,13 +385,6 @@ export const en = {
         body: 'Anyone who opens the link can view this list and vote without logging in.',
         expiry: 'When it expires, the temporary list is deleted.',
         submit: 'Agree and create',
-      },
-      // The heading is 3 chunks (head, list name, tail); the screen puts the list name between the two strings. Same keys on web and iPhone.
-      done: {
-        title: ['Temporary list: ', ' created'],
-        linkLabel: 'Link',
-        until: 'Viewable until {date}.',
-        note: 'You can change the expiry or delete it from “Temporary lists” in “Settings”.',
       },
       link: {
         copy: 'Copy link',
@@ -415,7 +397,8 @@ export const en = {
       },
       remove: {
         button: 'Remove from this temporary list',
-        confirmTitle: 'Remove from this temporary list?',
+        // 句の並び。句の間の空白は U+00A0(行末の通常の空白は捨てられる。`map.locationBanner` と同じ)。
+        confirmTitle: ['Remove from this ', 'temporary list?'],
         confirmBody:
           '“{name}” will be removed from this temporary list. Its vote count and note will be deleted too. It stays in your saved places.',
         confirmBodyUnsaved: '“{name}” will be removed from this temporary list. Its vote count and note will be deleted too.',
@@ -423,30 +406,20 @@ export const en = {
         removed: 'Removed from the temporary list.',
       },
       view: {
-        header: 'Temporary list on hareMa',
         saveAll: 'Save all',
         saveAllCount: 'Saves all places ({n}) to your “Want to go”.',
         saveAllLogin: 'You need to log in. This list’s notes aren’t saved.',
         vote: 'Vote',
-        voteNote: 'Choose one place to vote for. You don’t need to log in.',
-        // Count-neutral so it reads right for 1 and for more (web uses next-intl, iPhone uses a plain fill; no ICU plural on iPhone). harema#405
-        votes: 'Votes: {n}',
-        voters: 'Voters: {names}',
       },
       // Voting (no login; one vote per nickname). Same keys as ja. “Vote” is view.vote; “Cancel” is common.cancel.
       vote: {
         nicknameLabel: 'Nickname',
         nicknamePlaceholder: 'e.g. Sam',
-        nicknameHelp: ['Enter 1–15 characters.', 'Leading and trailing spaces are removed.'],
         info: 'Your nickname and the place you voted for are shown to anyone who opens the link and to the creator of the temporary list. Enter the same nickname as before to change or withdraw your vote.',
-        next: 'Next',
         failed: 'Something went wrong. Please try again.',
-        pickHint: 'Choose one place to vote for.',
         voted: 'Vote recorded.',
-        used: '“{name}” has already voted for place {n}. If that’s you, you can change or withdraw your vote. If it’s someone else, enter a different nickname.',
         toChange: 'Change my vote',
         undo: 'Withdraw my vote',
-        changeHint: 'Choose the new place you want to vote for.',
         changeConfirmTitle: 'Change your vote?',
         changeConfirmBody: 'This changes the vote for “{name}” to the place you selected.',
         changeConfirm: 'Change',
@@ -459,15 +432,11 @@ export const en = {
         fullToast: 'Couldn’t vote because the list has reached its limit of 100 voters.',
       },
       detail: {
-        expiryChange: 'Change',
         expiryNote:
           'Counted from the date and time you created it ({created}), up to 90 days. Days since you created it: {days}. So you can choose {min}–90 days.',
-        placesHeading: 'Places, votes, and notes',
-        noMemo: 'No note',
-        deleteButton: 'Delete temporary list',
         memoSheetLabel: 'Note for this list',
         memoSheetHelp: 'Anyone who opens the link can see it. You can write up to 500 characters.',
-        deleteConfirmTitle: 'Delete this temporary list?',
+        deleteConfirmTitle: ['Delete this ', 'temporary list?'],
         deleteConfirmBody:
           '“{name}” will be deleted. Anyone who opens the link won’t be able to see it, and its vote counts will be deleted too. This can’t be undone. The places in it won’t be deleted and stay in your saved places.',
         deleteConfirmBodyMixed:
@@ -486,6 +455,28 @@ export const en = {
         expiryChanged: 'Expiry changed.',
         changeFailed: 'Couldn’t make the change.',
         changeFailedGone: 'This temporary list has expired or been deleted.',
+      },
+      // Temporary lists in the memo app, and the rebuilt page for people who open the link (harema#509). Counts stay number-neutral (no ICU plural on iPhone).
+      temp: {
+        pickTitle: 'Select places',
+        sendNone: 'Skip for now',
+        sendCount: 'Send selected ({n})',
+        sendTitle: 'Temporary list',
+        send: 'Send',
+        writeMemo: 'Add a note',
+        date: '{month} {day}, {time}',
+        until: 'Until {date}',
+        expiryHelp: 'Choose from 1–90 days. Counted from the date and time you create it.',
+        votes: 'Votes: {n}',
+        votesNamed: 'Votes: {n} ({names})',
+        nameSeparator: ', ',
+        voteColumn: 'Vote',
+        viewOnMap: 'View on map',
+        voteFor: 'Vote for {shop}',
+        voteForThis: 'Vote for this place',
+        used: '“{name}” has already voted for {shop}. If that’s you, you can change or withdraw your vote. If it’s someone else, enter a different nickname.',
+        usedUnknown:
+          '“{name}” has already voted. If that’s you, you can change or withdraw your vote. If it’s someone else, enter a different nickname.',
       },
     },
     map: {

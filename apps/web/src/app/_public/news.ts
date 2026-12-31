@@ -44,6 +44,44 @@ export type NewsItem = {
 
 /** 新しい順。 */
 export const NEWS: readonly NewsItem[] = [
+  // 一時リストの作り直し(harema#509)の Web と Android の件。機能の門は改定の適用の日時と同じ瞬間に開くので、それより前は出さない。
+  { date: '2026.12.31', targets: ['Web', 'Android'], title: '一時リストの画面と使い方の変更', texts: [
+    '一覧で/店を長押しすると、/一時リストに/入れる店を/選択できます。',
+    '店を選び、/名前を入力して/「送る」を押すと、/一時リストが/作成され、/リンクを/送れます。',
+    'リンクを開いた人の/画面に、/店の名前・ジャンル・場所が/表示されます。',
+    '候補にない店も、/入力した名前のまま/一時リストに/入れられます。',
+    '投票は、/店を選んでから/ニックネームを/入力する順に/変わりました。',
+    '「まとめて保存する」を/押すと、/保存する前に/確認の画面が/表示されます。',
+  ],
+    en: { title: 'New screens and steps for temporary lists', texts: [
+      'Press and hold a place in the list to select the places for a temporary list.',
+      'Select places, enter a name, and tap “Send” to create the temporary list and send its link.',
+      'People who open the link now see the names, genres, and areas of the places.',
+      'You can also add a place that isn’t in the suggestions, using the name you typed.',
+      'To vote, you now choose a place first and then enter a nickname.',
+      '“Save all” now shows a confirmation screen before saving.',
+    ] },
+    from: '2026-12-30T15:00:00Z' },
+  // 規約 5・ポリシー 9 の改定の件(harema#509)。改定のお知らせの枠は notice の行で引く(日付で引かない)。
+  // 日付と from は、LEGAL_REVISIONS・改定の行の migration・docs の最終改定日と同じ適用の日時(2026-12-31 00:00 JST)。公開の日が変われば一緒に直す。
+  // 題と文に適用の日を書かない(お知らせの枠は日付を出さないため)。after は持たない(適用の後の文を最初から出す。事前の掲示をしない改定)。
+  { date: '2026.12.31', targets: ['Web', 'Android', 'iPhone'], title: 'プライバシーポリシーなどの改定', texts: [
+    '利用規約と/プライバシーポリシーを/改定しました。',
+    '一時リストの/リンクを開いた人に/表示する内容に、/店の名前・ジャンル・場所を/加えました。',
+    '改定後の内容は、/ご同意いただいた時から/適用します。',
+    '改定の前に/作成した一時リストにも、/ご同意いただいた時から/適用します。',
+    '改定の内容は、/利用規約とプライバシーポリシーの/各ページの冒頭に/掲載しています。',
+  ],
+    en: { title: 'Privacy Policy and Terms update', texts: [
+      'The Terms of Use and the Privacy Policy were revised.',
+      'The names, genres, and areas of places have been added to what is shown to people who open a temporary list’s link.',
+      'The revised terms apply from the time you consent.',
+      'They also apply to temporary lists created before the revision, from the time you consent.',
+      'The details of the revisions are posted at the top of the Terms of Use and Privacy Policy pages.',
+    ] },
+    notice: [{ doc: 'terms', version: 5 }, { doc: 'privacy', version: 9 }],
+    // 適用の日時より前は出さない(DB の行・LEGAL_REVISIONS の最新の行と同じ瞬間)。
+    from: '2026-12-30T15:00:00Z' },
   // ログインとエラーの画面(harema#513)・更新情報や規約のページ(harema#490)の見た目と、同意のチェックの直し(harema#487)の Web と Android の件。
   { date: '2026.12.30', targets: ['Web', 'Android'], title: 'デザインの変更と不具合の修正', texts: [
     'ログイン・登録の画面と、/更新情報・/利用規約・/プライバシーポリシーなどの/ページのデザインを/新しくしました。',
@@ -121,6 +159,7 @@ export const NEWS: readonly NewsItem[] = [
   // 規約 4・ポリシー 8 の改定の件(harema#451)。改定のお知らせの枠は notice の行で引く(日付で引かない)。
   // 文は所有者が承認した(2026-12-28・harema#451 のコメント 8138425865)。日付と from は公開の予定の日で、LEGAL_REVISIONS・migration 41 本目・docs の最終改定日と同じ適用の日時(2026-12-29 00:00 JST)。公開が日をまたぐ時は、41 本目を当てる前に一緒に直す。
   // 題と文に適用の日を書かない(お知らせの枠は日付を出さないため)。after は持たない(適用の後の文を最初から出す。事前の掲示をしない改定)。
+  // 8 文目は、規約とポリシーの頁の冒頭のお知らせを次の改定(規約 5・ポリシー 9)で外したので、その改定の web の公開から「本文に反映しています」の形に畳んだ(2026.12.22 の件と同じ形)。
   // 4 文目(保存した店の名前など)は harema#454 の分で、所有者が 2026-12-29 09:45 JST に承認した(harema#454 のコメント 8169531652)。6・7 文目は、5 文目(同意の時から適用)の例外。ポリシーの冒頭のお知らせの「ただし」「また」の文と同じ事実。押した回数の件は harema#452。
   { date: '2026.12.29', targets: ['Web', 'Android', 'iPhone'], title: 'プライバシーポリシーなどの改定', texts: [
     '利用規約と/プライバシーポリシーを/改定しました。',
@@ -130,7 +169,7 @@ export const NEWS: readonly NewsItem[] = [
     '改定後の内容は、/ご同意いただいた時から/適用します。',
     'ログインしていない方の/年齢の区分は、/法令が求める場合に、/ご同意の前でも/確認します。',
     'ログインしていない方が、/ログインの画面へ進む/ボタンやリンクを/押した回数は、/改定した日から/数えます。',
-    '改定の内容は、/利用規約とプライバシーポリシーの/各ページの冒頭に/掲載しています。',
+    '改定後の内容は/利用規約とプライバシーポリシーの/本文に反映しています。',
   ],
     en: { title: 'Privacy Policy and Terms update', texts: [
       'The Terms of Use and the Privacy Policy were revised.',
@@ -140,7 +179,7 @@ export const NEWS: readonly NewsItem[] = [
       'The revised terms apply from the time you consent.',
       'For users who are not logged in, the age range is checked where required by law, even before they consent.',
       'For users who are not logged in, we count presses of buttons and links that lead to the login screen from the date of the revision.',
-      'The details of the revisions are posted at the top of the Terms of Use and Privacy Policy pages.',
+      'The revised content is reflected in the body of the Terms of Use and the Privacy Policy.',
     ] },
     notice: [{ doc: 'terms', version: 4 }, { doc: 'privacy', version: 8 }],
     // 適用の日時より前は出さない(DB の行・LEGAL_REVISIONS の最新の行と同じ瞬間)。

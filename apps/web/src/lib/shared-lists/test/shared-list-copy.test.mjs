@@ -1,5 +1,5 @@
 // 一時リストの辞書(`web.sharedList`): 承認済みの文言(画像 design/r3 の「日本語(直した案)」の列と、所有者 2026-12-11 22:41〜22:44 の直し・
-// 投票の画面は design/v1 の V-6-w・V-6-1〜V-6-7・V-7-done の文字列)が、web と iPhone が同じ鍵で読む形で ja・en に入っている。
+// 投票の画面は design/v1 の V-6-w・V-6-1〜V-6-7 の文字列)が、web と iPhone が同じ鍵で読む形で ja・en に入っている。
 // 鍵の一致・差し込み・空の値は `i18n-dictionary.test.mjs` が見る(ここは中身)。
 // 実行: `pnpm --filter web test`
 import assert from 'node:assert/strict'
@@ -13,13 +13,12 @@ describe('一時リストの辞書: 承認済みの文言', () => {
   it('機能の名前は「一時リスト」(仮のまま。画面の文はこの名前)', () => {
     assert.equal(ja_.title, '一時リスト')
     assert.equal(ja_.create.button, '一時リストを作成する')
+    assert.equal(ja_.temp.sendTitle, '一時リスト')
+    assert.deepEqual([en_.title, en_.temp.sendTitle], ['Temporary lists', 'Temporary list'])
   })
 
-  it('作成した後の見出しは 3 つの塊(頭・リストの名前・末尾)。辞書は頭と末尾の 2 つで、名前は画面が間に入れる(V-7-done)', () => {
-    assert.deepEqual(ja_.done.title, ['一時リスト：', 'を作成しました'])
-    assert.equal(ja_.done.title[0].at(-1), '：', 'コロンは全角')
-    assert.equal(ja_.done.title.length, en_.done.title.length)
-    assert.equal(`${ja_.done.title[0]}忘年会の候補${ja_.done.title[1]}`, '一時リスト：忘年会の候補を作成しました')
+  it('英語の期限は「Available / Until Jan 29, 16:52」「Available / 30 days」と続けて読める', () => {
+    assert.deepEqual([en_.create.expiryLabel, en_.temp.until, en_.create.expiryUnit], ['Available', 'Until {date}', 'days'])
   })
 
   it('上限の知らせは所有者 2026-12-11 22:42〜22:44 の直し(2 個)・2026-12-15 16:34 の決定カード(不要な一時リストを削除)・20 件の文', () => {
@@ -27,40 +26,37 @@ describe('一時リストの辞書: 承認済みの文言', () => {
     assert.equal(ja_.create.placesLimit, '一時リストの店は 20 件までです。')
   })
 
-  it('作成の説明は 3 行(出典・状態とメモは出ない・2 個まで)・作る前の確かめの窓の本文', () => {
-    assert.deepEqual(ja_.create.info, [
-      'リンクを開いた人に、店の情報の出典が表示されます。',
-      '状態と保存した店のメモは表示されません。',
-      '一時リストは 2 個まで作成できます。',
-    ])
+  it('作成の説明は 1 行(出典)・作る前の確かめの窓の本文', () => {
+    assert.deepEqual(ja_.create.info, ['リンクを開いた人に、店の情報の出典が表示されます。'])
     assert.equal(ja_.consent.body, 'リンクを開いた人は、ログインせずにこの一時リストを見て、投票できます。')
     assert.equal(ja_.consent.title, '共有の前に')
     assert.equal(ja_.consent.expiry, '期限を過ぎると、一時リストは自動で削除されます。')
   })
 
   it('外す確かめ・削除の確かめ', () => {
-    assert.equal(ja_.remove.confirmTitle, '一時リストから外しますか？')
+    // 題は句の並び(幅 320 で、語の途中でなく句の間で折れる)。
+    assert.deepEqual(ja_.remove.confirmTitle, ['一時リストから', '外しますか？'])
+    assert.deepEqual(ja_.detail.deleteConfirmTitle, ['一時リストを', '削除しますか？'])
+    assert.equal(en_.remove.confirmTitle.join(''), 'Remove from this\u00a0temporary list?')
+    assert.equal(en_.detail.deleteConfirmTitle.join(''), 'Delete this\u00a0temporary list?')
     assert.ok(ja_.remove.confirmBody.startsWith('この一時リストから、「{name}」を外します。'))
     assert.ok(ja_.detail.deleteConfirmBody.startsWith('「{name}」を削除します。リンクから見られなくなり、投票数も消えます。元に戻せません。'))
   })
 
-  it('見る画面の頭: 投票するボタンと説明・票の数・投票者の行(V-6-1・V-6-w)。Cookie の知らせと「投票済み」は無い', () => {
+  it('見る画面の頭: 投票するボタン(V-6-1)。Cookie の知らせと「投票済み」は無い', () => {
     assert.equal(ja_.view.vote, '投票する')
-    assert.equal(ja_.view.voteNote, '店を 1 つ選んで投票できます。ログインは不要です。')
-    assert.equal(ja_.view.votes, '{n} 票')
-    assert.equal(ja_.view.voters, '投票者: {names}')
-    assert.deepEqual(Object.keys(ja_.view).sort(), ['header', 'saveAll', 'saveAllCount', 'saveAllLogin', 'vote', 'voteNote', 'voters', 'votes'])
+    assert.deepEqual(Object.keys(ja_.view).sort(), ['saveAll', 'saveAllCount', 'saveAllLogin', 'vote'])
     assert.deepEqual(Object.keys(en_.view).sort(), Object.keys(ja_.view).sort())
   })
 
   it('英語の票の数は、1 票でも複数でも正しく読める形(「1 votes」にならない。harema#405)', () => {
-    assert.equal(en_.view.votes, 'Votes: {n}')
-    for (const n of ['0', '1', '2']) assert.doesNotMatch(en_.view.votes.replace('{n}', n), /\b1 votes\b/)
+    assert.equal(en_.temp.votes, 'Votes: {n}')
+    for (const n of ['0', '1', '2']) assert.doesNotMatch(en_.temp.votes.replace('{n}', n), /\b1 votes\b/)
   })
 
   it('英語の数を差し込む文は、どれも 1 を入れても複数形にならない(一時リストは店 1 つから作れる。harema#405)', () => {
     const one = (text) => text.replace(/\{(n|m|days|min)\}/g, '1')
-    const texts = [en_.meta, en_.view.votes, en_.view.saveAllCount, en_.notice.importSaved, en_.notice.importAlready, ...[en_.detail.expiryNote].flat()]
+    const texts = [en_.meta, en_.temp.votes, en_.view.saveAllCount, en_.notice.importSaved, en_.notice.importAlready, ...[en_.detail.expiryNote].flat()]
     for (const text of texts) {
       assert.equal(typeof text, 'string')
       assert.doesNotMatch(one(text), /\b1 (places|days|votes)\b/, text)
@@ -72,23 +68,14 @@ describe('一時リストの辞書: 承認済みの文言', () => {
     const v = ja_.vote
     assert.equal(v.nicknameLabel, 'ニックネーム')
     assert.equal(v.nicknamePlaceholder, '例: たなか')
-    assert.deepEqual(v.nicknameHelp, ['1〜15 文字で入力してください。', '前後の空白は削除されます。'])
-    assert.equal(v.nicknameHelp.join(''), '1〜15 文字で入力してください。前後の空白は削除されます。')
     assert.equal(
       v.info,
       'ニックネームと投票した店は、リンクを開いた人と一時リストの作成者に表示されます。以前と同じニックネームを入力すると、投票先の変更や取り消しができます。',
     )
-    assert.equal(v.next, '次へ')
     assert.equal(v.failed, 'エラーが発生しました。もう一度お試しください。')
-    assert.equal(v.pickHint, '投票する店を 1 つ選んでください。')
     assert.equal(v.voted, '投票しました。')
-    assert.equal(
-      v.used,
-      '「{name}」はすでに {n} 番の店に投票しています。ご本人の場合は、投票先の変更や取り消しができます。別の方の場合は、異なるニックネームを入力してください。',
-    )
     assert.equal(v.toChange, '投票先を変更する')
     assert.equal(v.undo, '投票を取り消す')
-    assert.equal(v.changeHint, '変更先の店を 1 つ選んでください。')
     assert.equal(v.changeConfirmTitle, '投票先を変更しますか？')
     assert.equal(v.changeConfirmBody, '「{name}」の投票先を選択した店に変更します。')
     assert.equal(v.changeConfirm, '変更する')
@@ -124,13 +111,13 @@ describe('一時リストの辞書: 承認済みの文言', () => {
     }
   })
 
-  it('英語の投票の文は差し込みの鍵が日本語と同じ(名前・番号・投票者)', () => {
+  it('英語の投票とメモのアプリの中の文は、差し込みの鍵が日本語と同じ', () => {
     const keys = (text) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort()
     for (const key of Object.keys(ja_.vote)) {
       if (Array.isArray(ja_.vote[key])) continue
       assert.deepEqual(keys(en_.vote[key]), keys(ja_.vote[key]), key)
     }
-    assert.deepEqual(keys(en_.view.voters), ['names'])
+    for (const key of Object.keys(ja_.temp)) assert.deepEqual(keys(en_.temp[key]), keys(ja_.temp[key]), key)
   })
 
   it('「今ある」の文は新しい鍵を作らず、今の鍵が在る(同じ文は同じ鍵)', () => {

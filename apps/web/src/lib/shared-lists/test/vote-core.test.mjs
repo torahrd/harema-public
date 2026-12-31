@@ -7,7 +7,8 @@ import { describe, it } from 'node:test'
 import { runCheckVoteNickname, runVoteSharedList } from '../vote-core.ts'
 
 const TOKEN = 'a'.repeat(64)
-const GPID = 'ChIJ_place_A'
+/** 画面に出していた店の行の id。 */
+const ROW = 'e0000000-0000-4000-8000-000000000001'
 
 function makeEnv({ status = { ok: true, state: 'new' }, vote = { ok: true, outcome: 'cast' } } = {}) {
   const calls = { order: [], status: [], vote: [] }
@@ -96,49 +97,45 @@ describe('W-9 次へ(状態の判定)', () => {
 })
 
 describe('W-9 投票・変更・取り消し', () => {
-  it('cast: Zod → 依存 → vote(action・position・画面に出していた店の印を渡す)。結果は { ok, outcome }', async () => {
+  it('cast: Zod → 依存 → vote(action・画面に出していた店の行の id を渡す)。結果は { ok, outcome }', async () => {
     const { env, calls } = makeEnv()
-    assert.deepEqual(await runVoteSharedList({ token: TOKEN, nickname: ' Yuki ', action: 'cast', position: 2, googlePlaceId: GPID }, env), {
+    assert.deepEqual(await runVoteSharedList({ token: TOKEN, nickname: ' Yuki ', action: 'cast', rowId: ROW }, env), {
       ok: true,
       outcome: 'cast',
     })
     assert.deepEqual(calls.order, ['openDb', 'vote'])
-    assert.deepEqual(calls.vote, [{ token: TOKEN, nickname: 'Yuki', action: 'cast', position: 2, googlePlaceId: GPID }])
+    assert.deepEqual(calls.vote, [{ token: TOKEN, nickname: 'Yuki', action: 'cast', rowId: ROW }])
   })
 
-  it('change: changed と unchanged はどちらも成功。位置 19 まで通る', async () => {
+  it('change: changed と unchanged はどちらも成功', async () => {
     for (const outcome of ['changed', 'unchanged']) {
       const { env, calls } = makeEnv({ vote: { ok: true, outcome } })
       assert.deepEqual(
-        await runVoteSharedList({ token: TOKEN, nickname: 'a', action: 'change', position: 19, googlePlaceId: GPID }, env),
+        await runVoteSharedList({ token: TOKEN, nickname: 'a', action: 'change', rowId: ROW }, env),
         { ok: true, outcome },
       )
-      assert.deepEqual(calls.vote, [{ token: TOKEN, nickname: 'a', action: 'change', position: 19, googlePlaceId: GPID }])
+      assert.deepEqual(calls.vote, [{ token: TOKEN, nickname: 'a', action: 'change', rowId: ROW }])
     }
   })
 
-  it('cancel: position と店の印を DB に渡さない(null)。入力に在っても使わない', async () => {
+  it('cancel: 店の行の id を DB に渡さない(null)。入力に在っても使わない', async () => {
     const { env, calls } = makeEnv({ vote: { ok: true, outcome: 'cancelled' } })
-    assert.deepEqual(await runVoteSharedList({ token: TOKEN, nickname: 'a', action: 'cancel', position: 4, googlePlaceId: GPID }, env), {
+    assert.deepEqual(await runVoteSharedList({ token: TOKEN, nickname: 'a', action: 'cancel', rowId: ROW }, env), {
       ok: true,
       outcome: 'cancelled',
     })
-    assert.deepEqual(calls.vote, [{ token: TOKEN, nickname: 'a', action: 'cancel', position: null, googlePlaceId: null }])
+    assert.deepEqual(calls.vote, [{ token: TOKEN, nickname: 'a', action: 'cancel', rowId: null }])
   })
 
-  it('形の違う入力は DB に触れず invalid_input(位置が無い・店の印が無い・20・負・小数・action が違う・ニックネームが空)', async () => {
+  it('形の違う入力は DB に触れず invalid_input(行の id が無い・uuid でない・前の形〔位置と店の番号〕・action が違う・ニックネームが空)', async () => {
     for (const input of [
       { token: TOKEN, nickname: 'a', action: 'cast' },
       { token: TOKEN, nickname: 'a', action: 'change' },
-      { token: TOKEN, nickname: 'a', action: 'cast', position: 1 },
-      { token: TOKEN, nickname: 'a', action: 'change', position: 1 },
-      { token: TOKEN, nickname: 'a', action: 'cast', position: 1, googlePlaceId: '' },
-      { token: TOKEN, nickname: 'a', action: 'cast', position: 20, googlePlaceId: GPID },
-      { token: TOKEN, nickname: 'a', action: 'cast', position: -1, googlePlaceId: GPID },
-      { token: TOKEN, nickname: 'a', action: 'cast', position: 0.5, googlePlaceId: GPID },
-      { token: TOKEN, nickname: 'a', action: 'cast', position: '1', googlePlaceId: GPID },
-      { token: TOKEN, nickname: 'a', action: 'on', position: 1, googlePlaceId: GPID },
-      { token: TOKEN, nickname: 'a', position: 1, googlePlaceId: GPID },
+      { token: TOKEN, nickname: 'a', action: 'cast', rowId: 'x' },
+      { token: TOKEN, nickname: 'a', action: 'cast', rowId: null },
+      { token: TOKEN, nickname: 'a', action: 'cast', position: 1, googlePlaceId: 'ChIJ_place_A' },
+      { token: TOKEN, nickname: 'a', action: 'on', rowId: ROW },
+      { token: TOKEN, nickname: 'a', rowId: ROW },
       { token: TOKEN, nickname: '', action: 'cancel' },
       { token: TOKEN, nickname: 'あ'.repeat(16), action: 'cancel' },
       { token: 'A'.repeat(64), nickname: 'a', action: 'cancel' },
@@ -152,7 +149,7 @@ describe('W-9 投票・変更・取り消し', () => {
   })
 
   it('54000 → limit・P0002 → gone・ほかの SQLSTATE と null → failed', async () => {
-    const input = { token: TOKEN, nickname: 'a', action: 'cast', position: 0, googlePlaceId: GPID }
+    const input = { token: TOKEN, nickname: 'a', action: 'cast', rowId: ROW }
     assert.deepEqual(await runVoteSharedList(input, makeEnv({ vote: { ok: false, code: '54000' } }).env), { ok: false, reason: 'limit' })
     assert.deepEqual(await runVoteSharedList(input, makeEnv({ vote: { ok: false, code: 'P0002' } }).env), { ok: false, reason: 'gone' })
     for (const code of ['22023', '42501', '23505', null]) {
@@ -162,8 +159,8 @@ describe('W-9 投票・変更・取り消し', () => {
 
   it('taken・missing は failed(E13・E14: 票を動かさない・失敗の知らせ)。cancel の no_place も failed', async () => {
     for (const [action, extra] of [
-      ['cast', { position: 1, googlePlaceId: GPID }],
-      ['change', { position: 1, googlePlaceId: GPID }],
+      ['cast', { rowId: ROW }],
+      ['change', { rowId: ROW }],
       ['cancel', {}],
     ]) {
       for (const outcome of ['taken', 'missing']) {
@@ -180,7 +177,7 @@ describe('W-9 投票・変更・取り消し', () => {
       for (const outcome of ['place_changed', 'no_place']) {
         const { env } = makeEnv({ vote: { ok: true, outcome } })
         assert.deepEqual(
-          await runVoteSharedList({ token: TOKEN, nickname: 'a', action, position: 1, googlePlaceId: GPID }, env),
+          await runVoteSharedList({ token: TOKEN, nickname: 'a', action, rowId: ROW }, env),
           { ok: false, reason: 'stale' },
           `${action} ${outcome}`,
         )
@@ -195,10 +192,10 @@ describe('W-9 投票・変更・取り消し', () => {
 
   it('操作に合わない成功の文字は failed(cast が changed・cancel が cast など)', async () => {
     const cases = [
-      ['cast', { position: 1, googlePlaceId: GPID }, 'changed'],
-      ['cast', { position: 1, googlePlaceId: GPID }, 'cancelled'],
-      ['change', { position: 1, googlePlaceId: GPID }, 'cast'],
-      ['change', { position: 1, googlePlaceId: GPID }, 'cancelled'],
+      ['cast', { rowId: ROW }, 'changed'],
+      ['cast', { rowId: ROW }, 'cancelled'],
+      ['change', { rowId: ROW }, 'cast'],
+      ['change', { rowId: ROW }, 'cancelled'],
       ['cancel', {}, 'cast'],
       ['cancel', {}, 'changed'],
       ['cancel', {}, 'unchanged'],

@@ -10,7 +10,7 @@ import {
   clipSharedListNicknameInput,
   normalizeSharedListNickname,
   sharedListNicknameSchema,
-  voteSharedListInputSchema,
+  voteTempListInputSchema,
 } from '../../../../../../packages/shared/validations/shared-list-vote.ts'
 import { hasForbiddenUsernameCharacter } from '../../../../../../packages/shared/validations/username.ts'
 
@@ -28,8 +28,7 @@ function dbNicknameForbiddenSet() {
 }
 
 const codePoints = (text) => [...text].length
-const GPID = 'ChIJ_place_A' // 架空の店の印(google_place_id)
-const GOOGLE_PLACE_ID_MAX = 512 // packages/shared/constants/limits.ts の GOOGLE_PLACE_ID_MAX_LENGTH と同じ
+const ROW_ID = 'c0000000-0000-4000-8000-000000000001' // 架空の店の行の id
 
 describe('normalizeSharedListNickname(D-13 と同じ例)', () => {
   it('全角の英数・半角カナ・全角の空白・NBSP・EN SPACE は NFKC になり、前後の空白が除かれる', () => {
@@ -164,58 +163,32 @@ describe('clipSharedListNicknameInput(欄の切り・W-13)', () => {
   })
 })
 
-describe('checkVoteNicknameInputSchema・voteSharedListInputSchema', () => {
+describe('checkVoteNicknameInputSchema・voteTempListInputSchema', () => {
   it('判定の入力: token とニックネーム(保存する形)だけ。形の違う token・誤りのニックネームは拒む', () => {
     assert.deepEqual(checkVoteNicknameInputSchema.parse({ token: TOKEN, nickname: '　ＹＵＫＩ ', extra: 1 }), { token: TOKEN, nickname: 'YUKI' })
     assert.equal(checkVoteNicknameInputSchema.safeParse({ token: 'short', nickname: 'a' }).success, false)
     assert.equal(checkVoteNicknameInputSchema.safeParse({ token: TOKEN.toUpperCase(), nickname: 'a' }).success, false)
     assert.equal(checkVoteNicknameInputSchema.safeParse({ token: TOKEN, nickname: '   ' }).success, false)
   })
-  it('cast・change は店の位置(0〜19)と、画面に出していた店の印(googlePlaceId)が要る', () => {
-    assert.deepEqual(voteSharedListInputSchema.parse({ token: TOKEN, nickname: 'ゆき', action: 'cast', position: 0, googlePlaceId: GPID }), {
-      token: TOKEN,
-      nickname: 'ゆき',
-      action: 'cast',
-      position: 0,
-      googlePlaceId: GPID,
-    })
-    assert.equal(
-      voteSharedListInputSchema.safeParse({ token: TOKEN, nickname: 'ゆき', action: 'change', position: 19, googlePlaceId: GPID }).success,
-      true,
-    )
-    for (const position of [20, -1, 1.5]) {
-      assert.equal(
-        voteSharedListInputSchema.safeParse({ token: TOKEN, nickname: 'ゆき', action: 'cast', position, googlePlaceId: GPID }).success,
-        false,
-        String(position),
-      )
-    }
-    assert.equal(voteSharedListInputSchema.safeParse({ token: TOKEN, nickname: 'ゆき', action: 'cast', googlePlaceId: GPID }).success, false)
-    assert.equal(voteSharedListInputSchema.safeParse({ token: TOKEN, nickname: 'ゆき', action: 'change', googlePlaceId: GPID }).success, false)
-  })
-  it('cast・change は店の印が無い・空・形が違う(googlePlaceIdSchema の外)と拒む', () => {
+  it('cast・change は店の行の id が要る(無い・空・uuid でない・null・数は拒む)', () => {
     for (const action of ['cast', 'change']) {
-      const base = { token: TOKEN, nickname: 'ゆき', action, position: 0 }
-      assert.equal(voteSharedListInputSchema.safeParse(base).success, false, `${action} 印なし`)
-      assert.equal(voteSharedListInputSchema.safeParse({ ...base, googlePlaceId: '' }).success, false, `${action} 空`)
-      assert.equal(voteSharedListInputSchema.safeParse({ ...base, googlePlaceId: '   ' }).success, false, `${action} 空白だけ`)
-      assert.equal(voteSharedListInputSchema.safeParse({ ...base, googlePlaceId: null }).success, false, `${action} null`)
-      assert.equal(voteSharedListInputSchema.safeParse({ ...base, googlePlaceId: 7 }).success, false, `${action} 数`)
-      assert.equal(voteSharedListInputSchema.safeParse({ ...base, googlePlaceId: 'x'.repeat(GOOGLE_PLACE_ID_MAX + 1) }).success, false, `${action} 長すぎる`)
-      assert.equal(voteSharedListInputSchema.safeParse({ ...base, googlePlaceId: 'x'.repeat(GOOGLE_PLACE_ID_MAX) }).success, true, `${action} 上限ちょうど`)
+      const base = { token: TOKEN, nickname: 'ゆき', action }
+      assert.deepEqual(voteTempListInputSchema.parse({ ...base, rowId: ROW_ID }), { ...base, rowId: ROW_ID })
+      assert.equal(voteTempListInputSchema.safeParse(base).success, false, `${action} id なし`)
+      for (const rowId of ['', '   ', 'x', null, 7]) {
+        assert.equal(voteTempListInputSchema.safeParse({ ...base, rowId }).success, false, `${action} ${String(rowId)}`)
+      }
     }
   })
-  it('cancel は店の位置と店の印を持たない(渡しても出力に残らない)', () => {
-    assert.deepEqual(voteSharedListInputSchema.parse({ token: TOKEN, nickname: 'ゆき', action: 'cancel' }), { token: TOKEN, nickname: 'ゆき', action: 'cancel' })
-    assert.deepEqual(
-      voteSharedListInputSchema.parse({ token: TOKEN, nickname: 'ゆき', action: 'cancel', position: 3, googlePlaceId: GPID }),
-      { token: TOKEN, nickname: 'ゆき', action: 'cancel' },
-    )
+  it('cancel は店を持たない(渡しても出力に残らない)', () => {
+    const cancel = { token: TOKEN, nickname: 'ゆき', action: 'cancel' }
+    assert.deepEqual(voteTempListInputSchema.parse(cancel), cancel)
+    assert.deepEqual(voteTempListInputSchema.parse({ ...cancel, rowId: ROW_ID }), cancel)
   })
   it('知らない操作・古い形(on・印)は拒む。ブラウザの印の入力は無い', () => {
-    assert.equal(voteSharedListInputSchema.safeParse({ token: TOKEN, nickname: 'ゆき', action: 'vote', position: 0, googlePlaceId: GPID }).success, false)
-    assert.equal(voteSharedListInputSchema.safeParse({ token: TOKEN, position: 0, on: true }).success, false)
-    const parsed = voteSharedListInputSchema.parse({ token: TOKEN, nickname: 'ゆき', action: 'cast', position: 0, googlePlaceId: GPID, voter: 'a'.repeat(32) })
+    assert.equal(voteTempListInputSchema.safeParse({ token: TOKEN, nickname: 'ゆき', action: 'vote', rowId: ROW_ID }).success, false)
+    assert.equal(voteTempListInputSchema.safeParse({ token: TOKEN, position: 0, on: true }).success, false)
+    const parsed = voteTempListInputSchema.parse({ token: TOKEN, nickname: 'ゆき', action: 'cast', rowId: ROW_ID, voter: 'a'.repeat(32) })
     assert.equal('voter' in parsed, false)
   })
 })

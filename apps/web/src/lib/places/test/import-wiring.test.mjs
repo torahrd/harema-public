@@ -95,17 +95,13 @@ describe('W-2 置き方', () => {
     assert.ok(!core.includes('@/lib/supabase/admin') && !actions.includes('@/lib/supabase/admin'))
     assert.ok(!/^const\s+\w+\s*=\s*(?:await\s+)?create\w+\(/m.test(deps + actions))
   })
-  it('取り直し: /import は already 以外が在る時。ほかは、保存した店が在るか、追加先の結果が在る時(一時リストならその詳細も)', () => {
+  it('取り直し: /import は already 以外が在る時。ほかは、保存した店が在るか、追加先の結果が在る時', () => {
     assert.match(actions, /if \(result\.outcomes\.some\(\(outcome\) => outcome !== 'already'\)\) revalidatePath\('\/import'\)/)
     const start = actions.indexOf("if (result.outcomes.includes('saved') || result.target !== null) {")
     assert.ok(start >= 0)
     const branch = actions.slice(start)
     assert.deepEqual([...branch.matchAll(/revalidatePath\('([^']+)'\)/g)].map((m) => m[1]), ['/memo', '/map', '/saved', '/lists'])
-    assert.match(
-      branch,
-      /if \(result\.target\?\.state === 'ok' && result\.target\.kind === 'shared'\) revalidatePath\('\/lists\/shared\/\[id\]', 'page'\)/,
-    )
-    assert.equal((actions.match(/revalidatePath\('/g) ?? []).length, 6)
+    assert.equal((actions.match(/revalidatePath\('/g) ?? []).length, 5)
   })
 })
 

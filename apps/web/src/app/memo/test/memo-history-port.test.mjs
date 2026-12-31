@@ -351,7 +351,8 @@ describe('配線', () => {
   })
   const app = read('memo-app.tsx')
   it('印は読み直しを始める前に立て、終わりと、外枠が外れる時に下ろす', () => {
-    assert.match(app, /setRereading\(true\)\n\s*startRefresh\(/)
+    assert.match(app, /setRereading\(true\)\n\s*reread\(\)/)
+    assert.match(app, /const reread = useCallback\(\(\) => \{\n\s*tempStore\.startRead\(\)\n\s*startRefresh\(\(\) => router\.refresh\(\)\)/)
     assert.match(app, /rereadRef\.current = null\n\s*setRereading\(false\)/)
     assert.match(app, /goneRef\.current = true\n\s*resetHistory\(\)/)
     assert.equal(app.split('rereadRef.current = null').length, 2)
@@ -360,7 +361,7 @@ describe('配線', () => {
     const hours = app.indexOf('if (restoreHours()) return')
     assert.ok(hours > app.indexOf("if (afterPopRef.current !== null) return\n      // 営業") && hours < app.indexOf("writeHistory('replace', state, url)"))
     assert.match(app, /=== url && !hasUnsent\(\)\) return/)
-    assert.match(app, /\[view, listId, stack, rows, refreshing, actionsDone, apply, userId, returned\]/)
+    assert.match(app, /\[view, listId, stack, rows, refreshing, actionsDone, apply, userId, returned, initial, tempStore\]/)
     assert.match(app, /useEffect\(\(\) => subscribeActionsDone\(countDone\), \[\]\)/)
   })
   it('ほかの頁へ進む時は印を立て、着くまで履歴を書き直さない。新しいタブで開く押し方では立てない', () => {

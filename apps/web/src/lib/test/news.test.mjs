@@ -157,11 +157,11 @@ describe('更新情報の出す時刻(from)', async () => {
     const item = NEWS.find((n) => n.date === '2026.11.29')
     assert.equal(item?.from, '2026-11-28T15:00:00Z')
   })
-  it('規約・ポリシーの改定の件(notice を持つ最新の件)は、適用の日時(ポリシー 8 の 2026-12-28T15:00:00Z = 2026-12-29 0 時 JST)の 1 ミリ秒前は出ず、その瞬間から出る', () => {
+  it('規約・ポリシーの改定の件(notice を持つ最新の件)は、適用の日時(ポリシー 9 の 2026-12-30T15:00:00Z = 2026-12-31 0 時 JST)の 1 ミリ秒前は出ず、その瞬間から出る', () => {
     const latest = LEGAL_REVISIONS.privacy[LEGAL_REVISIONS.privacy.length - 1]
     const item = noticeNewsItem({ doc: 'privacy', version: latest.version })
     assert.ok(item, '最新の改定の件が無い')
-    assert.equal(latest.effectiveAt, '2026-12-28T15:00:00Z')
+    assert.equal(latest.effectiveAt, '2026-12-30T15:00:00Z')
     assert.equal(item.from, latest.effectiveAt)
     const at = Date.parse(latest.effectiveAt)
     assert.ok(!visibleNews(at - 1).includes(item))

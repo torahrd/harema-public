@@ -1,21 +1,21 @@
 /**
  * 一時リストへの投票の核(Server Action `checkVoteNickname`・`voteSharedList`・ログインなし)。
  *
- * 順序: **shared の Zod(token・ニックネーム・操作・位置 0〜19・画面が出していた店の印)→ 依存を開く → DB の `shared_list_vote_status` / `shared_list_vote` →
+ * 順序: **shared の Zod(token・ニックネーム・操作・画面が出していた店の行の id)→ 依存を開く → DB の `shared_list_vote_status` / `shared_list_vote_row` / `shared_list_vote` →
  * 結果を画面の言葉に写す**。
  * - `getVerifiedUser()` を呼ばない(ログインしていても票はアカウントに結び付けない)。`getUser` の依存を持たない。
  * - cookie を読まない・書かない(ブラウザに何も残さない決定。人はニックネームで数える。依存にも cookie の口を持たない)。
  * - ニックネームをログに出さない(この核は `console` を使わない)。
  * - 人の数え方(同じニックネームの照合・100 人の上限)の正本は DB の 1 か所。ここの Zod は送る前の検査だけで、食い違えば DB の 22023 が `failed` になる。
  * - 写し(計画 §6.3):
- *   - 状態: `new`・`voted`(通し番号を出すための `position` つき)・`full`。
+ *   - 状態: `new`・`voted`(前に投票した店を引くための `position` つき)・`full`。
  *   - 書き込み: `cast`・`changed`・`unchanged`・`cancelled` → 成功。54000 → `limit`・P0002 → `gone`。
  *     `place_changed`・`no_place` → `stale`(画面に出ていた店が、開いた後に入れ替わった・外された。画面は読み直し、利用者は今出ている店から選び直す。#388)。
  *     `taken`・`missing`・22023・ほか → `failed`(同じ名前が先に入った・票が既に無かった。E13・E14)。
- *   - 位置と一緒に、画面に出ていた店の印(`googlePlaceId`)を DB へ渡し、DB が位置の店の印と照らす(合わなければ書かない)。`cancel` は位置も印も送らない。
+ *   - 店は行の id で指す。作った人が店を入れ替えた後は、その id の行が無いので書かれない。`cancel` は店を送らない。
  * - Google を呼ばない。admin client を使わない。値の import は shared の Zod だけ。
  */
-import { checkVoteNicknameInputSchema, voteSharedListInputSchema } from '@harema/shared/validations'
+import { checkVoteNicknameInputSchema, voteTempListInputSchema } from '@harema/shared/validations'
 
 /** `shared_list_vote_status` の結果。`code` は SQLSTATE(期限・停止・退会・形の違うリンクは `P0002`・ニックネームの形は `22023`)。 */
 export type VoteStatusDbResult =
@@ -23,7 +23,7 @@ export type VoteStatusDbResult =
   | { ok: true; state: 'voted'; position: number }
   | { ok: false; code: string | null }
 
-/** `shared_list_vote` の戻りの文字(DB が返す 8 つ)。 */
+/** 投票の関数の戻りの文字。 */
 export type VoteDbOutcome =
   | 'cast'
   | 'changed'
@@ -34,22 +34,21 @@ export type VoteDbOutcome =
   | 'no_place'
   | 'place_changed'
 
-/** `shared_list_vote` の結果。`code` は SQLSTATE(上限は `54000`・期限・停止・退会は `P0002`)。 */
+/** 投票の結果。`code` は SQLSTATE(上限は `54000`・期限・停止・退会は `P0002`)。 */
 export type VoteDbResult = { ok: true; outcome: VoteDbOutcome } | { ok: false; code: string | null }
 
 export type VoteDeps = {
   /** anon の client で `rpc('shared_list_vote_status')` を呼ぶ。`nickname` は Zod を通した保存する形。 */
   status: (args: { token: string; nickname: string }) => Promise<VoteStatusDbResult>
   /**
-   * anon の client で `rpc('shared_list_vote')` を呼ぶ。`position` と `googlePlaceId`(画面に出していた店の印)は `cast`・`change` だけ
-   * (`cancel` はどちらも null)。
+   * 投票と変更は `rpc('shared_list_vote_row')`、取り消しは `rpc('shared_list_vote')` を anon の client で呼ぶ。
+   * `rowId`(画面に出していた店の行の id)は `cast`・`change` だけ(`cancel` は null)。
    */
   vote: (args: {
     token: string
     nickname: string
     action: 'cast' | 'change' | 'cancel'
-    position: number | null
-    googlePlaceId: string | null
+    rowId: string | null
   }) => Promise<VoteDbResult>
 }
 
@@ -71,7 +70,7 @@ export type VoteSharedListResult =
 const VOTE_LIMIT_SQLSTATE = '54000'
 const UNAVAILABLE_SQLSTATE = 'P0002'
 
-/** 「次へ」の判定(書き込まない)。 */
+/** 投票の前の、ニックネームの判定(書き込まない)。 */
 export async function runCheckVoteNickname(input: unknown, env: VoteCoreEnv): Promise<CheckVoteNicknameResult> {
   const parsed = checkVoteNicknameInputSchema.safeParse(input)
   if (!parsed.success) return { ok: false, reason: 'invalid_input' }
@@ -84,7 +83,7 @@ export async function runCheckVoteNickname(input: unknown, env: VoteCoreEnv): Pr
 
 /** 投票・変更・取り消し。 */
 export async function runVoteSharedList(input: unknown, env: VoteCoreEnv): Promise<VoteSharedListResult> {
-  const parsed = voteSharedListInputSchema.safeParse(input)
+  const parsed = voteTempListInputSchema.safeParse(input)
   if (!parsed.success) return { ok: false, reason: 'invalid_input' }
   const data = parsed.data
   const db = await env.openDb()
@@ -92,8 +91,7 @@ export async function runVoteSharedList(input: unknown, env: VoteCoreEnv): Promi
     token: data.token,
     nickname: data.nickname,
     action: data.action,
-    position: data.action === 'cancel' ? null : data.position,
-    googlePlaceId: data.action === 'cancel' ? null : data.googlePlaceId,
+    rowId: data.action === 'cancel' ? null : data.rowId,
   })
   if (!result.ok) {
     if (result.code === VOTE_LIMIT_SQLSTATE) return { ok: false, reason: 'limit' }

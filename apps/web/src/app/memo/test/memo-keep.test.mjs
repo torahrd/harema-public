@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { beforeEach, describe, it } from 'node:test'
 import ts from 'typescript'
-import { dropGone } from '../../../../../../packages/shared/memo/index.ts'
+import { dropGone, keepAfterSend, topLayer } from '../../../../../../packages/shared/memo/index.ts'
+import { TEMP_SEND } from '../../../lib/shared-lists/draft-flow.ts'
 import { MAP_START, MAP_VIEW_START, mapEvents, runEvents } from '../../../../../../packages/shared/memo-map/index.ts'
 import { INITIAL_SORT, applyNear, chooseSort, startNear } from '../list/list-model.ts'
 import {
@@ -171,19 +172,13 @@ describe('進んだ先の「戻る」', () => {
     }
     assert.equal(readKeep('a', null), null)
   })
-  it('3 つの画面の Link が、同じ hook を使う(控えが無ければ最初の画面へ)', () => {
-    for (const [file, href] of [
-      ['saved/saved-list-screen.tsx', "href={pathWithList(HOME_PATH, activeListId)}"],
-      ['lists/lists-screen.tsx', "href={pathWithList(HOME_PATH, resolveSelectedList(carriedListId, lists))}"],
-      ['import/import-parts.tsx', 'href={HOME_PATH}'],
-    ]) {
-      const src = readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8')
-      const link = src.slice(src.indexOf('<Link', src.indexOf('<header')), src.indexOf('</Link>', src.indexOf('<header')))
-      assert.ok(link.includes(href), file)
-      assert.ok(link.includes('onClick={memoBack.onClick}'), file)
-      assert.match(link, /aria-label=\{memoBack\.label \?\? detail\('backLabel'\)\}/, file)
-      assert.match(src, /const memoBack = useMemoBack\(/, file)
-    }
+  it('取り込みの画面の Link が、この hook を使う(控えが無ければ最初の画面へ)', () => {
+    const src = readFileSync(new URL('../../import/import-parts.tsx', import.meta.url), 'utf8')
+    const link = src.slice(src.indexOf('<Link', src.indexOf('<header')), src.indexOf('</Link>', src.indexOf('<header')))
+    assert.ok(link.includes('href={HOME_PATH}'))
+    assert.ok(link.includes('onClick={memoBack.onClick}'))
+    assert.match(link, /aria-label=\{memoBack\.label \?\? detail\('backLabel'\)\}/)
+    assert.match(src, /const memoBack = useMemoBack\(/)
   })
 })
 
@@ -206,6 +201,9 @@ describe('外枠と控え', () => {
   })
 })
 
+/** 一時リストは 1 つも無く、下書きも無い(在る時は temp-history.test.mjs)。 */
+const TEMP = { TEMP_SEND, topLayer, keepAfterSend, tempStore: { get: () => ({ summaries: { lists: [] }, draft: null }) } }
+
 describe('戻った後の履歴', () => {
   const app = readFileSync(new URL('../memo-app.tsx', import.meta.url), 'utf8')
   /** 外枠の本物の文(履歴の最初の書き込み・popstate・閉じる)を、履歴の代わりの上で動かす。 */
@@ -219,14 +217,15 @@ describe('戻った後の履歴', () => {
   const pop = cut('const onPop = (event: PopStateEvent) => {', '\n    }\n    return subscribePop(onPop)')
   const close = cut('const closeTo = useCallback(\n    (keep: number, after: () => void = () => {}) => {', '\n    },\n    [apply],')
   const { outputText } = ts.transpileModule(
-    `const write = () => { if (!restoredRef${first} }
+    `const goneState${cut('const goneState', '\n/** 替わる直前に')}
+    const write = () => { if (!restoredRef${first} }
     const onPop = (event: PopStateEvent) => { ${pop} }
     const closeTo = (keep: number, after: () => void = () => {}) => { ${close} }
     return { write, onPop, closeTo }`,
     { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2023 } },
   )
-  /** `entries` の `at` 番目で `/memo` を開く。 */
-  const open = (entries, at) => {
+  /** `entries` の `at` 番目で `/memo` を開く。`stack` は控えの代わりの重なり。 */
+  const open = (entries, at, { stack, ...over } = {}) => {
     const url = () => new URL(entries[at].url, 'http://localhost')
     const history = {
       get state() {
@@ -239,19 +238,21 @@ describe('戻った後の履歴', () => {
       },
       go: (by) => {
         at += by
-        if (url().pathname === '/memo') parts.onPop({ state: entries[at].state })
+        parts.onPop({ state: entries[at].state })
       },
     }
     const window = { history, setTimeout: (run) => run(), get location() { return url() } }
     const returned = readKeep('a', fromHistoryState(history.state, 'a'))
-    const stackRef = { current: returned?.history ?? { layers: [], depth: 0 } }
+    const stackRef = { current: stack ?? returned?.history ?? { layers: [], depth: 0 } }
     const scope = {
       window, returned, stackRef, URLSearchParams, HOME_PATH: '/memo', HOURS_PARAM, userId: 'a', view: 'map', listId: null,
       stack: stackRef.current, restoredRef: { current: false }, afterPopRef: { current: null }, nextRef: { current: null },
       openLater: () => assert.fail('外から開いていない'), flushSync: (run) => run(), rowsRef: { current: [] }, listsRef: { current: [] },
-      apply: (next) => (stackRef.current = next), shopHistory: () => ({ layers: [], depth: 0 }),
+      apply: (next) => (stackRef.current = next),
       writeHistory: (mode, state, href) => history[`${mode}State`](state, '', href),
+      ...TEMP, initial: fromSearch(url().searchParams),
       hasUnsent, isLeavingMemo: () => false, restoreHours, dropGone, fromHistoryState, fromSearch, stepsBack, toHistoryState, toSearch,
+      ...over,
     }
     const parts = new Function(...Object.keys(scope), outputText)(...Object.values(scope))
     parts.write()
@@ -298,6 +299,23 @@ describe('戻った後の履歴', () => {
     const page = open([SAVED, { state: null, url: '/memo?view=map' }], 1)
     assert.equal(page.entries.length, 2)
   })
+  it('ブラウザの「戻る」で `/memo` の外へ出た時: 共有から来た確かめ(`depth` が 0)だけ、下書きを捨てる', () => {
+    const PICK = { kind: 'tempPick', key: 0, into: null, from: 'list' }
+    const SEND = { kind: 'tempSend', key: 1 }
+    const draftAfter = (layers, depth) => {
+      let draft = { into: null }
+      const stack = { layers, depth }
+      const tempStore = { get: () => ({ summaries: { lists: [] }, draft }), setDraft: (next) => (draft = next) }
+      const page = open([SAVED, { state: toHistoryState(stack, 'a'), url: '/memo' }], 1, { stack, tempStore })
+      assert.deepEqual(page.stack(), stack)
+      page.back()
+      assert.equal(page.at(), SAVED)
+      return draft
+    }
+    assert.equal(draftAfter([PICK, SEND], 0), null, '捨てる')
+    assert.notEqual(draftAfter([PICK, SEND], 1), null, '`depth` が 1 以上なら残す')
+    assert.notEqual(draftAfter([PICK], 0), null, '確かめが無ければ残す')
+  })
 })
 
 describe('広い画面の、外から開く時の履歴', () => {
@@ -313,7 +331,8 @@ describe('広い画面の、外から開く時の履歴', () => {
   const HOURS_START = 'function urlWithHours(on: boolean): string {'
   /** 外枠と店の画面の本物の文。`stack`・`form` は描くたびに替わるので、描くたびに作り直す。 */
   const { outputText } = ts.transpileModule(
-    `const write = () => { if (!restoredRef${cut(app, "if (resumeRef.current === 'leaving') return\n      if (!restoredRef", '\n    }, 0)')} }
+    `const goneState${cut(app, 'const goneState', '\n/** 替わる直前に')}
+    const write = () => { if (!restoredRef${cut(app, "if (resumeRef.current === 'leaving') return\n      if (!restoredRef", '\n    }, 0)')} }
     const newLayer = (layer: MemoLayerInput, opener: Element | null): MemoLayer => {${cut(app, 'const newLayer = useCallback((layer: MemoLayerInput, opener: Element | null): MemoLayer => {', '\n  }, [])')} }
     const push = (layer: MemoLayerInput, opener: Element | null = document.activeElement) => {${cut(app, 'const push = useCallback(\n    (layer: MemoLayerInput, opener: Element | null = document.activeElement) => {', '\n    },\n    [apply,')} }
     const openFrom = (layer: MemoLayerInput, opener: Element | null = document.activeElement) => {${cut(app, 'const openFrom = useCallback(\n    (layer: MemoLayerInput, opener: Element | null = document.activeElement) => {', '\n    },\n    [form,')} }
@@ -403,6 +422,7 @@ describe('広い画面の、外から開く時の履歴', () => {
       stackRef, restoredRef: { current: false }, afterPopRef: { current: null }, nextRef: { current: null }, openersRef: { current: new Map() },
       rowsRef: { current: [A, B, C] }, listsRef: { current: [] },
     }
+    const initial = fromSearch(new URL(entries[at].url, 'http://localhost').searchParams)
     let dirty = false
     let synced
     let mounted = null
@@ -423,7 +443,7 @@ describe('広い画面の、外から開く時の履歴', () => {
         },
         setPressed: (count) => (pressed = count(pressed)),
         openLater: (...given) => parts.openFrom(...given),
-        shopHistory: () => ({ layers: [], depth: 0 }), dropGone, fromHistoryState, fromSearch, stepsBack, toHistoryState, toSearch,
+        ...TEMP, initial, dropGone, fromHistoryState, fromSearch, stepsBack, toHistoryState, toSearch,
         hasHoursMark, hasUnsent, isAtHours, isLeavingMemo, leaveHours, outerState, restoreHours, writeHistory,
       }
       parts = new Function(...Object.keys(scope), outputText)(...Object.values(scope))

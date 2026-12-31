@@ -28,14 +28,25 @@ import {
   frontView,
   goneFrom,
   isCovered,
+  isPicked,
+  isTempCountFull,
+  canPickRow,
   keepAfterDelete,
   keepAfterSave,
+  keepAfterSend,
   keepBelow,
+  layersOverViews,
+  newTempDraft,
   selectionAfterDelete,
   showsSaved,
   switchStart,
+  syncTempDraft,
   tabChange,
+  tempPickButton,
+  togglePick,
+  addTempItem,
   topLayer,
+  viewAfterClose,
   viewState,
   type MemoDraft,
   type MemoHistory,
@@ -47,6 +58,7 @@ import {
   type MemoSwitchPlace,
   type MemoView,
   type MemoWriteAt,
+  type TempDraftItem,
 } from '@harema/shared/memo'
 import { createMemoShopKeep } from '@harema/shared/memo-shop'
 import { clientEnv } from '@/env/client'
@@ -57,6 +69,10 @@ import { takeHomeResume } from '@/lib/home-resume'
 import { installModalTiming } from '@/lib/install-prompt'
 import { LIST_PARAM, parseListParam } from '@/lib/lists/list-filter-url'
 import { resolveSelectedList } from '@/lib/lists/list-selection'
+import { TEMP_SEND } from '@/lib/shared-lists/draft-flow'
+import { hasPendingSharedListReturn } from '@/lib/shared-lists/pending-return'
+import type { TempListsState } from '@/lib/shared-lists/share-deps'
+import type { TempListSummary } from '@/lib/shared-lists/summary'
 import { DisplaySettingsDialog } from '../account/display-settings-dialog'
 import type { AccountSnapshot } from '../account/drawer'
 import { UsernameDialog } from '../account/username-dialog'
@@ -92,6 +108,14 @@ import { MemoKeepContext, dropKeep, putKeep, readKeep, type MemoListKeep, type M
 import { MemoListEditor } from './settings/memo-list-editor'
 import { MemoSettings, type SettingsDialog } from './settings/memo-settings'
 import { MemoShopView } from './shop/memo-shop'
+import { sendLink, type SendLinkResult } from './temp/send-link'
+import { TempLists } from './temp/temp-lists'
+import { TempOpen } from './temp/temp-open'
+import { sentNote, useTempNotes } from './temp/temp-parts'
+import { TempPickHead, type TempPick } from './temp/temp-pick'
+import { TempSend } from './temp/temp-send'
+import { TempWrite } from './temp/temp-write'
+import { TempContext, addToTemp, createTempStore, placesOf, useTempState, type TempState } from './temp/use-temp-draft'
 import { MemoBar } from './ui/memo-bar'
 import { MemoNote } from './ui/memo-note'
 import { ShopNamesProvider } from './ui/shop-names'
@@ -119,6 +143,8 @@ export type MemoAppProps = {
   languageSwitch: boolean
   /** 「設定」に取り込みの行を出すか。 */
   importOpen: boolean
+  /** 一時リストの要約と門。`open` が偽の人には、入口(下の帯・長押し・設定の行)を出さない。 */
+  temp: TempListsState
 }
 
 /** 捨てられた読み直しを始め直す数の上限。 */
@@ -142,13 +168,40 @@ export function MemoApp(props: MemoAppProps) {
   )
 }
 
+/** 一時リストの重なりを残すかを決める物。 */
+const goneState = ({ summaries, draft }: TempState) => ({ lists: summaries.lists, draft })
+
 /**
- * URL の `shop` から始める重なり。自分の行に無い店(前の人の店・消した店)は重ねない。
+ * URL の `shop`・`temp` から始める重なり。自分の行に無い店(前の人の店・消した店)・無い一時リスト・下書きの無い「送る前の確かめ」は重ねない。
  * 空の時も毎回新しい物を返す(同じ物だと、履歴を書き直す effect が走らず、`?shop=` と前の人の `history.state` が残る)。
  */
-function shopHistory(shopId: string | null, rows: readonly MemoRow[]): MemoHistory {
-  if (shopId === null || !rows.some((row) => row.id === shopId)) return { layers: [], depth: 0 }
-  return { layers: [{ kind: 'shop', key: 0, id: shopId }], depth: 0 }
+function searchHistory({ shopId, temp }: Omit<ReturnType<typeof fromSearch>, 'view'>, rows: readonly MemoRow[], state: TempState): MemoHistory {
+  if (shopId !== null && rows.some((row) => row.id === shopId)) {
+    return { layers: [{ kind: 'shop', key: 0, id: shopId }], depth: 0 }
+  }
+  if (temp === TEMP_SEND && state.draft?.into === null) {
+    // 共有から来た時も、「戻る」で「店を選択」へ移る(印と書いた物は残る)。
+    return { layers: [{ kind: 'tempPick', key: 0, into: null, from: 'list' }, { kind: 'tempSend', key: 1 }], depth: 0 }
+  }
+  if (temp !== null && state.summaries.lists.some(({ id }) => id === temp)) {
+    return { layers: [{ kind: 'temp', key: 0, id: temp }], depth: 0 }
+  }
+  return { layers: [], depth: 0 }
+}
+
+/**
+ * 履歴から戻した重なり。もう無い物を落とす。一時リストを送れた後、画面を替える前に読み直されていた時は(下書きに `sentId` が在る)、送る前の画面を開いた所に替える
+ * (同じ物をもう 1 個作らせない)。
+ */
+function restoredHistory(saved: MemoHistory, rows: readonly MemoRow[], lists: readonly MemoList[], state: TempState): MemoHistory {
+  const sending = topLayer(saved.layers, 'tempSend')
+  const sentId = state.draft?.sentId ?? null
+  const keep = sending === undefined || sentId === null ? null : keepAfterSend(saved.layers, sending.key)
+  const layers =
+    keep === null || sending === undefined || sentId === null
+      ? saved.layers
+      : [...saved.layers.slice(0, keep), { kind: 'temp' as const, key: sending.key, id: sentId }]
+  return dropGone({ layers, depth: saved.depth }, rows, lists, goneState(state))
 }
 
 /** 替わる直前に、去る方の画面から読む値。 */
@@ -291,6 +344,7 @@ function MemoScreens({
   consentNotice,
   languageSwitch,
   importOpen,
+  temp,
 }: MemoAppProps) {
   const common = useTranslations('web.common')
   const [failedBody = '', failedTail = ''] = asLines(common.raw('errorTryLater'))
@@ -314,9 +368,15 @@ function MemoScreens({
   const [genres, setGenres] = useState<readonly string[]>(returned?.keep.genres ?? [])
   const [freshId, setFreshId] = useState<string | null>(null)
 
+  // ── 一時リスト ──
+  const [tempStore] = useState(() => createTempStore(userId, temp.lists))
+  const tempState = useTempState(tempStore)
+
   // ── 重なりと履歴 ──
   const [stack, setStack] = useState<MemoHistory>(() =>
-    returned === null ? shopHistory(initial.shopId, rows) : dropGone(returned.history, rows, lists),
+    returned === null
+      ? searchHistory(initial, rows, tempStore.getServer())
+      : restoredHistory(returned.history, rows, lists, tempStore.get()),
   )
   const stackRef = useRef(stack)
   const rowsRef = useRef(rows)
@@ -331,20 +391,28 @@ function MemoScreens({
   const [actionsDone, countDone] = useReducer((count: number) => count + 1, 0)
   useEffect(() => subscribeActionsDone(countDone), [])
   const apply = useCallback((next: MemoHistory) => {
+    // 「店を選択」が閉じたら、入る前に前に出ていた方へ戻す(ブラウザの「戻る」でも)。
+    const before = stackRef.current.layers
+    const keep = before.findIndex((layer) => layer.kind === 'tempPick' && !next.layers.some(({ key }) => key === layer.key))
+    if (keep !== -1) setView((now) => viewAfterClose(before, keep, now))
     stackRef.current = next
     setStack(next)
   }, [])
 
   // ログイン・登録を挟んだ続き(一時リストの見る画面・共有の保存)へ移る。開いた時に 1 回だけ読む(StrictMode の 2 回目で読み直さない)。
+  // 改定のお知らせが要る人を一時リストの見る画面へ戻すのは、同意した後にする(同意しないまま戻ると、まとめて保存できない)。
   const resumeRef = useRef<'unread' | 'stay' | 'leaving'>('unread')
+  const [resumeAgreed, setResumeAgreed] = useState(false)
+  const resumeWaits = consentNotice !== null && !resumeAgreed
   useEffect(() => {
     if (resumeRef.current !== 'unread') return
+    if (resumeWaits && hasPendingSharedListReturn()) return
     const path = takeHomeResume()
     resumeRef.current = path === null ? 'stay' : 'leaving'
     if (path === null) return
     startLeaving()
     router.replace(path)
-  }, [router])
+  }, [router, resumeWaits])
 
   // 今の状態を URL と履歴の項目に写す(履歴は積まない)。最初の 1 回は、読み直しで残っていた重なりを先に戻す。
   // 0ms 遅らせる理由は map-screen.tsx の絞りの写しと同じ(Next.js が replaceState を包むのを待つ)。
@@ -356,8 +424,16 @@ function MemoScreens({
         restoredRef.current = true
         const saved = fromHistoryState(window.history.state, userId)
         if (saved !== null && saved.layers.length > 0) {
-          apply(dropGone(saved, rowsRef.current, listsRef.current))
+          apply(restoredHistory(saved, rowsRef.current, listsRef.current, tempStore.get()))
           return
+        }
+        // 下書きはサーバに無いので、描いた後に重ねる。
+        if (initial.temp === TEMP_SEND && stackRef.current.layers.length === 0) {
+          const next = searchHistory(initial, rowsRef.current, tempStore.get())
+          if (next.layers.length > 0) {
+            apply(next)
+            return
+          }
         }
         // 進んだ先の画面の「戻る」で来た。下の画面の項目も作り、ブラウザの「戻る」1 回で「設定」だけが閉じるようにする。
         const { layers } = stackRef.current
@@ -391,7 +467,7 @@ function MemoScreens({
     return () => window.clearTimeout(id)
     // `rows`: 読み直し(router.refresh)は、Next.js が履歴の項目を自分の物だけに書き換えて `memo` を消すので、終わるたびに書き直す。
     // `refreshing`・`actionsDone`: 行が替わらずに終わった時も、渡さなかった動きを渡す。
-  }, [view, listId, stack, rows, refreshing, actionsDone, apply, userId, returned])
+  }, [view, listId, stack, rows, refreshing, actionsDone, apply, userId, returned, initial, tempStore])
 
   /** 重なりを開く前に焦点の在った物(`key` ごと。閉じた時に返す)。 */
   const openersRef = useRef(new Map<number, Element | null>())
@@ -412,6 +488,28 @@ function MemoScreens({
       return added.key
     },
     [apply, newLayer, view, listId, userId],
+  )
+  /** 重なりを `keep` 枚まで閉じる。積んだ履歴を戻し、戻し終えてから `after` を呼ぶ。 */
+  const closeTo = useCallback(
+    (keep: number, after: () => void = () => {}) => {
+      const current = stackRef.current
+      if (current.layers.length <= keep) {
+        after()
+        return
+      }
+      const kept = current.layers.slice(0, keep)
+      const steps = stepsBack(current, keep)
+      if (steps !== null) {
+        afterPopRef.current = after
+        apply({ layers: kept, depth: current.depth - steps })
+        window.history.go(-steps)
+        return
+      }
+      // URL で直に開いた店の画面。戻る先が無いので、今の項目を一覧に書き換える。
+      apply({ layers: kept, depth: 0 })
+      after()
+    },
+    [apply],
   )
   /** 開いている店を、もう一度押した回数(横の画面はそのままで、地図だけをその店へ戻す)。 */
   const [pressed, setPressed] = useState(0)
@@ -447,21 +545,37 @@ function MemoScreens({
         leaveHours()
         return
       }
+      if (current.layers.length > 1) {
+        // 設定の中の一時リストのように、横の画面が重なっている時は、全部閉じてから開く。
+        const goesBack = stepsBack(current, 0) !== null
+        if (goesBack) nextRef.current = { layer, opener }
+        closeTo(0)
+        if (!goesBack) push(layer, opener)
+        return
+      }
       const next: MemoHistory = { layers: [...current.layers.slice(0, -1), newLayer(layer, opener)], depth: current.depth }
       writeHistory('replace', toHistoryState(next, userId), HOME_PATH + toSearch({ view, listId, layers: next.layers }))
       apply(next)
     },
-    [form, push, newLayer, apply, view, listId, userId],
+    [form, push, newLayer, apply, closeTo, view, listId, userId],
   )
   const openLater = useEffectEvent(openFrom)
 
   useEffect(() => {
     const onPop = (event: PopStateEvent) => {
-      if (window.location.pathname !== HOME_PATH) return
-      const { shopId } = fromSearch(new URLSearchParams(window.location.search))
+      if (window.location.pathname !== HOME_PATH) {
+        // 共有から来た確かめを、ブラウザの「戻る」でやめた(`depth` が 0 で、「店を選択」を通らない)。
+        const { layers, depth } = stackRef.current
+        if (depth === 0 && topLayer(layers, 'tempSend') !== undefined) tempStore.setDraft(null)
+        return
+      }
+      const search = fromSearch(new URLSearchParams(window.location.search))
       const saved = fromHistoryState(event.state, userId)
+      const state = tempStore.get()
       apply(
-        saved === null ? shopHistory(shopId, rowsRef.current) : dropGone(saved, rowsRef.current, listsRef.current),
+        saved === null
+          ? searchHistory(search, rowsRef.current, state)
+          : dropGone(saved, rowsRef.current, listsRef.current, goneState(state)),
       )
       const after = afterPopRef.current
       const next = nextRef.current
@@ -477,53 +591,55 @@ function MemoScreens({
       }, 0)
     }
     return subscribePop(onPop)
-  }, [apply, userId])
+  }, [apply, userId, tempStore])
 
   /** 消したリストの画面(`key`)。読み直すまで行が残るので、焦点を返すと、行と一緒に焦点が消える。 */
   const deletedListsRef = useRef(new Set<number>())
-  /** 重なりを `keep` 枚まで閉じる。積んだ履歴を戻し、戻し終えてから `after` を呼ぶ。 */
-  const closeTo = useCallback(
-    (keep: number, after: () => void = () => {}) => {
-      const current = stackRef.current
-      if (current.layers.length <= keep) {
-        after()
-        return
-      }
-      const kept = current.layers.slice(0, keep)
-      const steps = stepsBack(current, keep)
-      if (steps !== null) {
-        afterPopRef.current = after
-        apply({ layers: kept, depth: current.depth - steps })
-        window.history.go(-steps)
-        return
-      }
-      // URL で直に開いた店の画面。戻る先が無いので、今の項目を一覧に書き換える。
-      apply({ layers: kept, depth: 0 })
-      after()
-    },
-    [apply],
-  )
   const back = useCallback(() => closeTo(stackRef.current.layers.length - 1), [closeTo])
 
-  // 読み直しで消えた店・リストの画面は、そこから上を閉じる。
+  // 読み直しで消えた店・リスト・一時リストの画面は、そこから上を閉じる。
   useEffect(() => {
     listsRef.current = lists
     const id = window.setTimeout(() => {
       // 戻している途中なら、戻し終えた後の popstate が落とす。
       if (afterPopRef.current !== null) return
-      const keep = goneFrom(stackRef.current.layers, rows, lists)
+      const keep = goneFrom(stackRef.current.layers, rows, lists, goneState(tempStore.get()))
       if (keep !== null) closeTo(keep)
     }, 0)
     return () => window.clearTimeout(id)
-  }, [rows, lists, closeTo])
+  }, [rows, lists, tempState, tempStore, closeTo])
+
+  // 印は、保存から消えた店の分を落とす。
+  useEffect(() => {
+    const { draft } = tempStore.get()
+    if (draft !== null) tempStore.setDraft(syncTempDraft(draft, rows))
+  }, [rows, tempStore])
+  // 「店を選択」から戻ったら(ブラウザの「戻る」でも)、下書きを捨てる。送る前の確かめから「店を選択」へ戻った時は残る。
+  const makingRef = useRef(false)
+  useEffect(() => {
+    const making = stack.layers.some(
+      ({ kind }) => kind === 'tempPick' || kind === 'tempSend' || kind === 'tempWrite',
+    )
+    const ended = makingRef.current && !making
+    makingRef.current = making
+    if (ended) tempStore.setDraft(null)
+  }, [stack.layers, tempStore])
 
   const top = stack.layers.at(-1)
-  const writing = topLayer(stack.layers, 'write')
-  const draft = topLayer(stack.layers, 'draft')
-  const shopLayer = topLayer(stack.layers, 'shop')
+  // 「店を選択」の下に在る重なりは出さない。
+  const over = layersOverViews(stack.layers)
+  const writing = topLayer(over, 'write')
+  const draft = topLayer(over, 'draft')
+  const shopLayer = topLayer(over, 'shop')
   const shopRow = shopLayer === undefined ? undefined : rows.find((row) => row.id === shopLayer.id)
-  const settings = topLayer(stack.layers, 'settings')
-  const listLayer = topLayer(stack.layers, 'list')
+  const settings = topLayer(over, 'settings')
+  const listLayer = topLayer(over, 'list')
+  const temps = topLayer(over, 'temps')
+  const tempLayer = topLayer(over, 'temp')
+  const tempList = tempLayer === undefined ? undefined : tempState.summaries.lists.find(({ id }) => id === tempLayer.id)
+  const tempSend = topLayer(over, 'tempSend')
+  const tempWrite = topLayer(over, 'tempWrite')
+  const tempPick = topLayer(stack.layers, 'tempPick')
   const editedList = listLayer === undefined || listLayer.id === null ? null : lists.find((list) => list.id === listLayer.id)
   // 広い画面では、一覧がいつも見えている。
   const front = wide ? 'list' : frontView(view, stack.layers)
@@ -582,6 +698,11 @@ function MemoScreens({
   const rereadRef = useRef<{ readonly rows: readonly MemoRow[]; readonly retries: number } | null>(null)
   /** 読み直しの途中に、もう一度頼まれたか。重ねて始めると、Next.js は答えが合わないと見て頁ごと読み込み直す(書きかけと知らせが消える)。 */
   const rereadAgainRef = useRef(false)
+  /** 頁を読み直す。届いた一時リストの要約が、始めた後に変えた物より古くないかを、始めた数で照らす。 */
+  const reread = useCallback(() => {
+    tempStore.startRead()
+    startRefresh(() => router.refresh())
+  }, [router, tempStore])
   const refresh = useCallback(() => {
     // 外れた後は、終わりを待つ所が無い(印を立てると、下ろす人が居ない)。
     if (goneRef.current) {
@@ -594,28 +715,35 @@ function MemoScreens({
     }
     rereadRef.current = { rows: rowsRef.current, retries: 0 }
     setRereading(true)
-    startRefresh(() => router.refresh())
-  }, [router])
+    reread()
+  }, [router, reread])
   // 読み直しが返る前に履歴が動くと、Next.js はそれを捨てることがある(店を直してすぐ戻ると、直す前の行が残る)。
   // 終わったのに行が替わっていなければ始め直す。通信が無い時に続けないよう、数を限る。
   useEffect(() => {
     rowsRef.current = rows
-    const reread = rereadRef.current
-    if (refreshing || reread === null) return
+    const now = rereadRef.current
+    if (refreshing || now === null) return
     if (rereadAgainRef.current) {
       rereadAgainRef.current = false
       rereadRef.current = { rows, retries: 0 }
-      startRefresh(() => router.refresh())
+      reread()
       return
     }
-    if (reread.rows !== rows || reread.retries >= REREAD_RETRIES) {
+    if (now.rows !== rows || now.retries >= REREAD_RETRIES) {
       rereadRef.current = null
       setRereading(false)
       return
     }
-    rereadRef.current = { rows, retries: reread.retries + 1 }
-    startRefresh(() => router.refresh())
-  }, [refreshing, rows, router])
+    rereadRef.current = { rows, retries: now.retries + 1 }
+    reread()
+  }, [refreshing, rows, reread])
+  // 頁が読んだ一時リストを受ける。読めなかった時(`open` が偽)は、手元の物を消さない。
+  const readTempRef = useRef(temp)
+  useEffect(() => {
+    if (readTempRef.current === temp) return
+    readTempRef.current = temp
+    if (temp.open) tempStore.receive(temp.lists)
+  }, [temp, tempStore])
   const [consentOpen, setConsentOpen] = useState(consentNotice !== null)
   // 読み直しでお知らせが null → 有に変わった時だけ開き直す(map-screen.tsx と同じ形)。
   const hasConsentNotice = consentNotice !== null
@@ -666,6 +794,7 @@ function MemoScreens({
     setConsentOpen(false)
     setConsentAsked(false)
     settleConsent(true)
+    setResumeAgreed(true)
     refresh()
   }, [settleConsent, refresh])
 
@@ -735,6 +864,8 @@ function MemoScreens({
       }),
     [openFrom, front],
   )
+  /** 「店を選択」の間の下書き。 */
+  const picking = tempPick === undefined ? null : tempState.draft
   /** 保存の前の詳細。もう保存した店なら、その店の画面を開く(書いた字を、保存できない所に書かせない)。 */
   const openDraft = useCallback(
     (next: MemoDraft, open: (layer: MemoLayerInput) => void) => {
@@ -797,6 +928,8 @@ function MemoScreens({
   )
   const onPoiPress = useCallback(
     (googlePlaceId: string) => {
+      // 「店を選択」の間は、保存していない地図の店を開かない(書きかけの印を残したまま、別の画面へ移らせない)。
+      if (picking !== null) return
       openDraft(
         {
           shopName: '',
@@ -811,8 +944,152 @@ function MemoScreens({
         openFrom,
       )
     },
-    [listId, openDraft, openFrom],
+    [listId, openDraft, openFrom, picking],
   )
+
+  // ── 一時リスト ──
+  const shared = useTranslations('web.sharedList')
+  const tempNotes = useTempNotes()
+  /** 番号の無い店と、店の名前などを入れてよいか。 */
+  const shopsOpen = temp.shopsOpen && open && consentNotice === null
+  /** 「店を選択」に入る。`into` は足す先(作る時は null)、`first` は長押しした店。入れない時は、入る前に知らせる。 */
+  const startTemp = async (into: string | null, first?: MemoRow) => {
+    if (!temp.open) return
+    const full = () => into === null && isTempCountFull(tempStore.get().summaries.lists.length)
+    if (full()) {
+      showNote(tempNotes.countLimit)
+      return
+    }
+    if (consentNotice !== null) {
+      if (!(await ensureConsent()) || goneRef.current) return
+      // 待つ間に、別の画面で作っていた。
+      if (full()) {
+        showNote(tempNotes.countLimit)
+        return
+      }
+    }
+    const empty = newTempDraft(into)
+    // ここで同意した人の `open` は、読み直しの後に真になる。
+    const canPick = first !== undefined && canPickRow(first, shopsOpen || (consentNotice !== null && temp.shopsOpen))
+    tempStore.setDraft(canPick ? togglePick(empty, first).draft : empty)
+    push({ kind: 'tempPick', into, from: view }, null)
+  }
+  // 行は描き直しを避けて同じ関数を持つので、呼ぶ時に今の `startTemp` を引く。
+  const startTempRef = useRef(startTemp)
+  useLayoutEffect(() => {
+    startTempRef.current = startTemp
+  })
+  const onLongPress = useCallback((row: MemoRow) => void startTempRef.current(null, row), [])
+  const longPress = temp.open && tempPick === undefined && writing === undefined ? onLongPress : undefined
+  const toggleRow = useCallback(
+    (row: MemoRow) => {
+      const state = tempStore.get()
+      if (state.draft === null) return
+      const { draft: next, result } = togglePick(state.draft, row, placesOf(state, state.draft.into))
+      if (result === 'limit') showNote(tempNotes.placesLimit)
+      else tempStore.setDraft(next)
+    },
+    [tempStore, showNote, tempNotes],
+  )
+  const pick = useMemo<TempPick | null>(
+    () =>
+      picking === null
+        ? null
+        : { stateOf: (row) => (canPickRow(row, shopsOpen) ? isPicked(picking, row.id) : null), onToggle: toggleRow },
+    [picking, shopsOpen, toggleRow],
+  )
+  /** 送っている・足している間。画面の「戻る」と Escape を止め、2 つ目を受けない。 */
+  const [tempBusy, setTempBusy] = useState(false)
+  const tempBusyRef = useRef(false)
+  const onTempBusy = useCallback((busy: boolean) => {
+    tempBusyRef.current = busy
+    setTempBusy(busy)
+  }, [])
+  /** 作った一時リストに足す。足せたら真。 */
+  const addTo = async (into: string, items: readonly TempDraftItem[]) => {
+    if (tempBusyRef.current) return false
+    onTempBusy(true)
+    try {
+      return await addToTemp(into, items, {
+        store: tempStore,
+        shopsOpen,
+        shopsGate: temp.shopsOpen,
+        notes: tempNotes,
+        note: showNote,
+        ensureConsent,
+        refresh,
+      })
+    } finally {
+      onTempBusy(false)
+    }
+  }
+  /** まだ開いていれば、その重なりから上を閉じる。 */
+  const closeLayer = (key: number) => {
+    const keep = goneRef.current ? null : keepBelow(stackRef.current.layers, key)
+    if (keep !== null) closeTo(keep)
+  }
+  /** 「店を選択」の右下。作る時は送る前の確かめへ、足す時はその場で足して開いた所へ戻る。 */
+  const pressPick = async () => {
+    const { draft: current } = tempStore.get()
+    if (tempPick === undefined || current === null) return
+    if (current.into === null) {
+      push({ kind: 'tempSend' })
+      return
+    }
+    if (await addTo(current.into, current.items)) closeLayer(tempPick.key)
+  }
+  /** ペンで選んだ店。 */
+  const writeTemp = async (key: number, into: string | null, item: TempDraftItem) => {
+    if (into === null) {
+      const { draft: current } = tempStore.get()
+      if (current === null) return
+      const { draft: next, result } = addTempItem(current, item)
+      if (result === 'limit') {
+        showNote(tempNotes.placesLimit)
+        return
+      }
+      tempStore.setDraft(next)
+      closeLayer(key)
+      return
+    }
+    if (addTempItem(newTempDraft(into), item, placesOf(tempStore.get(), into)).result === 'limit') showNote(tempNotes.placesLimit)
+    else if (await addTo(into, [item])) closeLayer(key)
+  }
+  // 押した手の中で書く所を描き終える(iPhone の Safari のキーボード)。
+  const startTempWrite = async (into: string | null) => {
+    if (consentNotice !== null && !(await ensureConsent())) return
+    if (!goneRef.current) flushSync(() => push({ kind: 'tempWrite', into }))
+  }
+  const tellSent = (result: SendLinkResult) => {
+    const told = sentNote(result, tempNotes)
+    if (told !== null) showNote(told)
+  }
+  /**
+   * 送る前の確かめ(`key`)から、一時リストができた。送る前の画面を畳んで開いた所に替え、送り先の一覧を開く(`token` が null の時は開くだけ)。
+   * 画面を替える前に読み直されても、もう 1 個作らないよう、先に下書きへ記す。
+   */
+  const finishSend = (key: number, list: TempListSummary, token: string | null) => {
+    const current = tempStore.get().draft
+    if (current !== null) tempStore.setDraft({ ...current, sentId: list.id })
+    tempStore.putList(list)
+    const keep = goneRef.current ? null : keepAfterSend(stackRef.current.layers, key)
+    if (keep === null) {
+      tempStore.setDraft(null)
+      refresh()
+      return
+    }
+    closeTo(keep, () => {
+      flushSync(() => push({ kind: 'temp', id: list.id }, null))
+      tempStore.setDraft(null)
+      refresh()
+      if (token !== null) void sendLink({ name: list.name, token }).then(tellSent)
+    })
+  }
+  const tempValue = useMemo(
+    () => ({ store: tempStore, rows, lists, searchOpen: temp.searchOpen, shopsOpen, shopsGate: temp.shopsOpen }),
+    [tempStore, rows, lists, temp.searchOpen, temp.shopsOpen, shopsOpen],
+  )
+  const pickButton = picking === null ? null : tempPickButton(picking)
 
   const installPrompt = useInstallPrompt()
   const showHomeDialog =
@@ -822,7 +1099,7 @@ function MemoScreens({
       // 電話の形では、一覧から始まるので待たない。
       locationPending: wide && locating,
       searchOpen: writing !== undefined,
-      sheetOpen: covered,
+      sheetOpen: covered || tempPick !== undefined,
       drawerOpen: false,
     })
   const showConsent = consentOpen && consentNotice !== null
@@ -837,10 +1114,10 @@ function MemoScreens({
   const settingsDialog = onSettings ? dialog : null
   // 改定のお知らせは `<main>` の外に出るので、後ろの行へ Tab で届かないようにする。
   const settingsHeld = onSettings && (showConsent || dialog !== null || settingsBusy)
-  const press = wideState(form, stack.layers, settingsHeld || (top?.kind === 'shop' && confirming))
+  const press = wideState(form, stack.layers, settingsHeld || tempBusy || (covered && confirming))
   const listActive = press.list && (wide || listState.front)
   const mapActive = press.map && (wide || mapState.front)
-  const closeDialog = useCallback(() => setDialog(null), [])
+  const closeDialog = useCallback(() => setDialog(null), [setDialog])
   const readListRef = useRef<(() => MemoListKeep) | null>(null)
   const registerList = useCallback((read: (() => MemoListKeep) | null) => {
     readListRef.current = read
@@ -868,7 +1145,7 @@ function MemoScreens({
   /** 一番上の画面の包みへ移す。 */
   const focusTop = useCallback(() => {
     const layer = stackRef.current.layers.at(-1)
-    if (layer === undefined || layer.kind === 'write') focusOn(views[front].current)
+    if (layer === undefined || layer.kind === 'write' || layer.kind === 'tempPick') focusOn(views[front].current)
     else focusOn(mainRef.current?.querySelector(`[data-layer="${layer.key}"]`))
   }, [views, front])
   /** 前に見た重なり。始めは空(URL で直に開いた店の画面にも焦点を移す)。 */
@@ -878,7 +1155,8 @@ function MemoScreens({
     prevLayersRef.current = stack.layers
     const last = stack.layers.at(-1)
     if (last !== undefined && !prev.some((layer) => layer.key === last.key)) {
-      if (last.kind !== 'write') focusTop()
+      // 書く所は、自分で入力へ入れる。
+      if (last.kind !== 'write' && last.kind !== 'tempWrite') focusTop()
       return
     }
     // 閉じた物のうち、一番下。
@@ -893,7 +1171,15 @@ function MemoScreens({
       if (deletedListsRef.current.delete(bottom.key) || !focusOn(row)) focusTop()
       return
     }
-    if (!focusOn(opener)) focusTop()
+    // 「一時リスト」も、上に画面が在る間は描かない。
+    const row =
+      bottom.kind === 'temps' && last?.kind === 'settings'
+        ? '[data-temps]'
+        : bottom.kind === 'temp' && last?.kind === 'temps'
+          ? `[data-temp="${bottom.id}"]`
+          : null
+    const remade = row === null || last === undefined ? null : mainRef.current?.querySelector(`[data-layer="${last.key}"] ${row}`)
+    if (!focusOn(opener) && !focusOn(remade)) focusTop()
   }, [stack.layers, focusTop])
   // 窓(改定のお知らせ・ホーム画面の案内)が閉じて焦点が落ちたら、窓を開く前に在った所へ返す。
   const dialogWasOpenRef = useRef(dialogOpen)
@@ -912,7 +1198,7 @@ function MemoScreens({
     const onKey = (event: KeyboardEvent) => {
       // Safari は変換を取り消す Escape を keyCode 229 で送る。
       if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || event.keyCode === 229) return
-      if (!escapeCloses(stackRef.current.layers)) return
+      if (tempBusyRef.current || !escapeCloses(stackRef.current.layers)) return
       event.preventDefault()
       back()
     }
@@ -927,10 +1213,12 @@ function MemoScreens({
         <main
           ref={mainRef}
           className={`memo ${memoFontClass}`}
+          data-pick={pick === null ? undefined : ''}
           onFocus={(event) => {
             lastFocusRef.current = event.target
           }}
         >
+          <TempContext.Provider value={tempValue}>
           <MemoWideContext.Provider value={wideValue}>
             <MemoKeepContext.Provider value={keepValue}>
               <MemoSwitch front={front} views={views} still={reducedMotion} wide={wide}>
@@ -970,6 +1258,8 @@ function MemoScreens({
                     openedAt={opened.list}
                     active={listActive}
                     front={wide || listState.front}
+                    pick={pick}
+                    onLongPress={longPress}
                   />
                 </div>
                 {mapSeen && (
@@ -994,6 +1284,8 @@ function MemoScreens({
                       openedAt={opened.map}
                       active={mapActive}
                       front={wide ? writing === undefined : mapState.front}
+                      pick={pick}
+                      onLongPress={longPress}
                     />
                   </div>
                 )}
@@ -1005,9 +1297,30 @@ function MemoScreens({
               onView={changeView}
               onSettings={() => openFrom({ kind: 'settings' })}
               onWrite={() => startWrite({ afterId: null, status: 'want_to_go' })}
+              onTemp={temp.open ? () => void startTemp(null) : undefined}
+              pick={
+                pickButton === null
+                  ? null
+                  : {
+                      label:
+                        pickButton.key === 'addToList'
+                          ? shared('pick.addToList')
+                          : pickButton.key === 'sendNone'
+                            ? shared('temp.sendNone')
+                            : shared('temp.sendCount', { n: pickButton.n }),
+                      enabled: pickButton.enabled,
+                      busy: tempBusy,
+                      onPress: () => void pressPick(),
+                    }
+              }
               hidden={writing !== undefined}
               covered={!press.bar}
             />
+            {pick !== null && (
+              <div inert={covered || tempBusy}>
+                <TempPickHead onBack={back} held={tempBusy} />
+              </div>
+            )}
             {draft !== undefined && (
               <MemoOver key={draft.key} layer={draft} top={draft === top}>
                 <MemoDraftView
@@ -1037,7 +1350,7 @@ function MemoScreens({
               <MemoOver key={settings.key} layer={settings} top held={settingsHeld}>
                 <MemoSettings
                   lists={lists}
-                  listId={listId}
+                  onTemps={temp.open ? () => push({ kind: 'temps' }) : undefined}
                   gate={{ language: languageSwitch, addHome: installPrompt.canAdd, import: importOpen }}
                   onBack={back}
                   onAddHome={() => installPrompt.add(false)}
@@ -1070,7 +1383,49 @@ function MemoScreens({
                 />
               </MemoOver>
             )}
+            {temps !== undefined && temps === top && (
+              <MemoOver key={temps.key} layer={temps} top>
+                <TempLists
+                  onBack={back}
+                  onOpen={(id) => push({ kind: 'temp', id })}
+                  onCreate={() => void startTemp(null)}
+                />
+              </MemoOver>
+            )}
+            {tempLayer !== undefined && tempList !== undefined && (
+              <MemoOver key={tempList.id} layer={tempLayer} top={tempLayer === top} held={tempBusy}>
+                <TempOpen
+                  list={tempList}
+                  active={tempLayer === top}
+                  onBack={back}
+                  onPickSaved={() => void startTemp(tempList.id)}
+                  onWrite={() => void startTempWrite(tempList.id)}
+                />
+              </MemoOver>
+            )}
+            {tempSend !== undefined && tempState.draft !== null && (
+              <MemoOver key={tempSend.key} layer={tempSend} top={tempSend === top}>
+                <TempSend
+                  draft={tempState.draft}
+                  active={tempSend === top}
+                  onBack={back}
+                  onWrite={() => void startTempWrite(null)}
+                  onSent={(list, token) => finishSend(tempSend.key, list, token)}
+                  onBusy={onTempBusy}
+                />
+              </MemoOver>
+            )}
+            {tempWrite !== undefined && (
+              <MemoOver key={tempWrite.key} layer={tempWrite} top={tempWrite === top}>
+                <TempWrite
+                  active={tempWrite === top && !showConsent}
+                  onBack={back}
+                  onPick={(item) => writeTemp(tempWrite.key, tempWrite.into, item)}
+                />
+              </MemoOver>
+            )}
           </MemoWideContext.Provider>
+          </TempContext.Provider>
           {note !== null && <MemoNote note={note} onEnd={endNote} />}
         </main>
 

@@ -241,19 +241,20 @@ const ACTION_FILES = [
   // 一時リスト(temp-list-unsaved): 保存のシートの「一時リストに入れる」(入れる操作の未ログイン)を足した。
   ['map/save-sheet.tsx', 5],
   ['lists/list-editor-sheet.tsx', 3],
-  // 一時リスト(share-link 単位): 作るシート・詳細の画面(店・期限・削除の 4 つの操作は toLogin() 1 つに集めてある)。
-  ['lists/shared/create-sheet.tsx', 1],
-  ['lists/shared/shared-detail-screen.tsx', 1],
   ['account/username-dialog.tsx', 1],
   ['account/display-settings-dialog.tsx', 1],
   ['account/withdraw-dialog.tsx', 1],
   ['memo/settings/memo-list-editor.tsx', 1],
   ['memo/shop/memo-shop.tsx', 1],
+  // 一時リスト(#509): 作る・開いた所(読みと、変える 4 つ)・足す。
+  ['memo/temp/temp-send.tsx', 1],
+  ['memo/temp/temp-open.tsx', 2],
+  ['memo/temp/use-temp-draft.ts', 1],
   // 書く行・候補の検索・保存の前の詳細は、`useToLogin()` 1 つに集めてある。
   ['memo/write/use-memo-save.ts', 1],
 ]
 
-describe('W-4 操作 23 か所は leaveToLogin() で /login へ移る', () => {
+describe('W-4 操作 25 か所は leaveToLogin() で /login へ移る', () => {
   // 印を置く・前の画面を隠す・頁ごと移る、は関数の側(`lib/test/session-ended.test.mjs`)。各所で別の移り方をしない(harema#484)。
   for (const [file, count] of ACTION_FILES) {
     it(`${file}: leaveToLogin() ${count} 件。自分で印を置かず、/login へも移らない`, () => {
@@ -276,8 +277,8 @@ describe('W-4 操作 23 か所は leaveToLogin() で /login へ移る', () => {
     ])
   })
 
-  it('合計 23 か所', () => {
-    assert.equal(ACTION_FILES.reduce((n, [, c]) => n + c, 0), 23)
+  it('合計 25 か所', () => {
+    assert.equal(ACTION_FILES.reduce((n, [, c]) => n + c, 0), 25)
   })
 })
 

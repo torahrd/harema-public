@@ -7,11 +7,12 @@ import {
   sharedListHref,
   sharedListPath,
 } from '../../../../../../packages/shared/constants/shared-list-link.ts'
+import { plusCode } from '../../../../../../packages/shared/maps/plus-code.ts'
 import { buildEmbedSrc, EMBED_REFERRER_POLICY } from '../embed-url.ts'
 
 describe('W-4 URL', () => {
   it('Embed は /maps/embed/v1/place?key=…&q=place_id:<id>&language=…', () => {
-    const url = new URL(buildEmbedSrc({ apiKey: 'K', googlePlaceId: 'ChIJabc_-', language: 'ja' }))
+    const url = new URL(buildEmbedSrc({ apiKey: 'K', place: { googlePlaceId: 'ChIJabc_-', position: { lat: 35.1, lng: 139.1 } }, language: 'ja' }))
     assert.equal(url.origin + url.pathname, 'https://www.google.com/maps/embed/v1/place')
     assert.equal(url.searchParams.get('key'), 'K')
     assert.equal(url.searchParams.get('q'), 'place_id:ChIJabc_-')
@@ -19,10 +20,17 @@ describe('W-4 URL', () => {
   })
 
   it('Embed の値は URL の符号化(& や # で別の引数に化けない)', () => {
-    const url = new URL(buildEmbedSrc({ apiKey: 'k&x=1', googlePlaceId: 'a&b#c d', language: 'en' }))
+    const url = new URL(buildEmbedSrc({ apiKey: 'k&x=1', place: { googlePlaceId: 'a&b#c d', position: null }, language: 'en' }))
     assert.equal(url.searchParams.get('key'), 'k&x=1')
     assert.equal(url.searchParams.get('q'), 'place_id:a&b#c d')
     assert.equal([...url.searchParams.keys()].join(','), 'key,q,language')
+  })
+
+  it('番号の無い店は plus code。書いた字だけの店は枠が無い(名前では引かない)', () => {
+    const position = { lat: 35.1, lng: 139.1 }
+    const url = new URL(buildEmbedSrc({ apiKey: 'K', place: { googlePlaceId: null, position, shopName: 'ためしの店' }, language: 'ja' }))
+    assert.equal(url.searchParams.get('q'), plusCode(position.lat, position.lng))
+    assert.equal(buildEmbedSrc({ apiKey: 'K', place: { googlePlaceId: null, position: null, shopName: 'ためしの店' }, language: 'ja' }), null)
   })
 
   it('iframe の referrerpolicy はドメインだけ送る値', () => {

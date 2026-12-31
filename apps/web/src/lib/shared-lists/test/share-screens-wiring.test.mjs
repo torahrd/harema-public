@@ -1,6 +1,6 @@
-// 一時リストの web の画面(見る画面・作る流れ・詳細)の配線のテスト(ソースの文字を読む。画面の描画そのものは W-6・W-7 とブラウザの確かめ)。
+// 一時リストの web の画面(受け取った人の画面・入口)の配線のテスト(ソースの文字を読む。画面の描画そのものは W-6・W-7 とブラウザの確かめ)。
 // 守る物: 見る画面の cookie・キャッシュ・検索・参照元・外のリンクの扱い(IMPL.md「画面の工程へのメモ」)・リンクの値(token)を一覧へ渡さない・
-// 入口は門が開いている時だけ・Google を呼ぶ画面(作る・詳細)は W-3 の対象の外に置く。
+// 前の画面への参照が残っていない・入口は門が開いている時だけ。
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -11,6 +11,8 @@ const read = (path) => readFileSync(`${SRC}${path}`, 'utf8')
 
 describe('見る画面(/s/[token])', () => {
   const page = read('app/(app)/s/[token]/page.tsx')
+  const list = read('app/shared-list/guest-list.tsx')
+  const shop = read('app/shared-list/guest-shop.tsx')
   const screen = read('app/shared-list/view-screen.tsx')
 
   it('要求ごとの描画・noindex・参照元は同じサイトだけ・メモと票を og に入れない', () => {
@@ -33,88 +35,94 @@ describe('見る画面(/s/[token])', () => {
     assert.doesNotMatch(page, /place\.voted|voted:/)
   })
 
-  it('地図の枠は referrerPolicy を渡し・鍵が無ければ枠を出さない(embedSrc が null)', () => {
-    assert.match(screen, /referrerPolicy=\{EMBED_REFERRER_POLICY\}/)
-    assert.match(page, /apiKey \? buildEmbedSrc\(/)
-    assert.match(screen, /embedSrc !== null|place\.embedSrc/)
+  it('地図の枠は、開いた 1 店だけに在り、referrerPolicy を渡す。鍵が無い・指せる物が無い時は枠を出さない', () => {
+    assert.match(shop, /place\.embedSrc !== null && \(\s*<iframe [^>]*referrerPolicy=\{EMBED_REFERRER_POLICY\}/)
+    assert.match(page, /apiKey && mapsHref !== null\s*\? buildEmbedSrc\(/)
+    assert.doesNotMatch(list + screen, /<iframe|embedSrc=/)
+    assert.equal(screen.split('<GuestShop').length - 1, 1)
+    assert.match(screen, /\{opened !== undefined && \(\s*<section key=\{opened\.rowId\}/)
   })
 
-  it('出典のリンクは rel に noopener noreferrer nofollow・名前とメモは bdi・メモは pre-wrap でリンクにしない', () => {
-    assert.match(screen, /rel="noopener noreferrer nofollow"/)
-    assert.match(screen, /<bdi>\{name\}<\/bdi>/)
-    assert.match(screen, /<bdi>\{place\.memo\}<\/bdi>/)
-    assert.match(screen, /whiteSpace: 'pre-wrap'/)
+  it('出典のリンクは http(s) だけ・rel に noopener noreferrer nofollow。名前・ジャンル・場所・メモ・投票者は bdi で、メモはリンクにしない', () => {
+    assert.match(page, /source: place\.sourceUrl === null \? null : memoSourceLink\(place\.sourceUrl\)/)
+    assert.match(shop, /href=\{source\.url\} target="_blank" rel="noopener noreferrer nofollow"/)
+    for (const [source, text] of [
+      [list, '<bdi>{name}</bdi>'],
+      [list, '<bdi className="memo-name">{name}</bdi>'],
+      [list, '<bdi className="memo-name">{place.genre}</bdi>'],
+      [list, '<bdi className="memo-place-text">{area}</bdi>'],
+      [list, '<bdi className="mt-memo">{memo}</bdi>'],
+      [list, '<bdi className="mt-votes">'],
+      [shop, '<bdi>{name}</bdi>'],
+      [shop, '<bdi>{place.memo}</bdi>'],
+    ]) {
+      assert.ok(source.includes(text), text)
+    }
+    assert.doesNotMatch(list + shop + screen, /dangerouslySetInnerHTML/)
+  })
+
+  it('ニックネームの窓に、プライバシーポリシーへのリンクが在る。プライバシーポリシーから /licenses に届く(ja・en)', () => {
+    assert.match(read('app/shared-list/vote-sheet.tsx'), /href=\{legalPath\(locale, 'privacy'\)\} target="_blank"/)
+    const files = readdirSync(`${SRC}app/_public`, { recursive: true, encoding: 'utf8' }).filter((f) => /\.tsx?$/.test(f))
+    assert.ok(files.some((f) => /licenses/.test(readFileSync(`${SRC}app/_public/${f}`, 'utf8'))), '公開の頁の枠に /licenses が在る')
   })
 })
 
-describe('作る流れ・詳細は Google を呼ぶので app/lists/shared に置く(W-3 の対象の外)', () => {
-  it('作成した後の見出しは辞書の配列(頭・末尾)の間に名前を入れ、3 つの塊の間でだけ折る(V-7-done)', () => {
-    const sheet = read('app/lists/shared/create-sheet.tsx')
-    assert.match(sheet, /asLines\(t\.raw\('done\.title'\)\)/)
-    assert.doesNotMatch(sheet, /t\('done\.title'\)/)
-    assert.match(sheet, /titleContent=\{step === 'done' \? <DoneTitle /)
-    const unit = sheet.slice(sheet.indexOf('const TITLE_UNIT'), sheet.indexOf('\n', sheet.indexOf('const TITLE_UNIT')))
-    assert.match(unit, /display: 'inline-block'/)
-    const component = sheet.slice(sheet.indexOf('function DoneTitle'), sheet.indexOf('export type CreateSheetOutcome'))
-    assert.equal((component.match(/style=\{TITLE_UNIT\}/g) ?? []).length, 3)
-    assert.match(component, /<bdi>\{name\}<\/bdi>/)
+describe('前の画面が残っていない(T-10)', () => {
+  const files = readdirSync(SRC, { recursive: true, encoding: 'utf8' }).filter((f) => /\.tsx?$/.test(f) && !/(^|\/)test\//.test(f))
+  it('作成するシート・詳細・選ぶ形・前の知らせの合図への参照が 0 件', () => {
+    const gone =
+      /create-sheet|shared-detail-screen|search-place-sheet|place-add-rows|\/memo-field|vote-select-bar|voters-line|added-notice|use-create-draft|PickBar|pickHref|parsePickParam|sheetReturnHref|hasSheetMark/
+    for (const file of files) assert.doesNotMatch(read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, ''), gone, file)
   })
-
-  it('作った人の詳細: 店の行の 3 行目に投票者(0 票の店は出さない)。見る画面と同じ部品', () => {
-    const detail = read('app/lists/shared/shared-detail-screen.tsx')
-    assert.match(detail, /voters: readonly string\[\]/)
-    assert.match(detail, /<VotersLine names=\{voters\.get\(place\.position\) \?\? \[\]\} \/>/)
-    assert.match(detail, /\(voters\.get\(place\.position\) \?\? \[\]\)\.length > 0/)
-    assert.match(read('app/shared-list/view-screen.tsx'), /<VotersLine names=\{place\.voters\} \/>/)
-  })
-
-  it('詳細・作るシートの店の名前は details-cache の読み(usePlaceNames)だけ', () => {
-    assert.match(read('app/lists/shared/place-names.ts'), /getPlaceDetails\(library, googlePlaceId, \['displayName', 'formattedAddress', 'addressComponents'\]\)/)
-    assert.match(read('app/lists/shared/shared-detail-screen.tsx'), /usePlaceNames\(/)
-  })
-
-  it('詳細の頁は期限の残る自分の行だけを読み、無ければ 404・読みの失敗は投げる', () => {
+  it('前の道 /lists/shared/<id> は、形を確かめてから /memo?temp=<id> へ送るだけ', () => {
     const page = read('app/(app)/lists/shared/[id]/page.tsx')
     assert.match(page, /sharedListIdSchema\.safeParse/)
-    assert.match(page, /read\.detail === null\) notFound\(\)/)
-    assert.match(page, /if \(!read\.ok\) throw/)
-    assert.match(page, /readSharedListsOpen\(supabase\)/)
+    assert.match(page, /if \(!parsed\.success\) notFound\(\)\s*redirect\(detailHref\(parsed\.data\)\)/)
+    assert.doesNotMatch(page, /Supabase|token/)
+    const linked = files.filter((file) => /['"`]\/lists\/shared\//.test(read(file).replace(/\/\*[\s\S]*?\*\//g, '')))
+    assert.deepEqual(linked, [])
   })
-
-  it('リンクの値(token)は詳細の画面だけが受ける。一覧・入れるシートの型は token を持たない', () => {
+  it('「保存した店」と「リスト」の画面に、一時リストの段と選ぶ形が無い(一括の「リストに入れる」の中の段は残る)', () => {
+    assert.doesNotMatch(read('app/lists/lists-screen.tsx'), /sharedLists|shared-create-row/)
+    assert.doesNotMatch(read('app/lists/bulk-bar.tsx'), /onShare/)
+    assert.match(read('app/saved/saved-list-screen.tsx'), /onApplyShared/)
+  })
+  it('リンクの値(token)は、開いた所(送る・開く・コピー)だけが受ける。一覧と「リストに入れる」の型は token を持たない', () => {
     const summary = read('lib/shared-lists/summary.ts')
     assert.doesNotMatch(summary.slice(summary.indexOf('export type SharedListSummary'), summary.indexOf('/** 入口の状態')), /token/)
-    assert.doesNotMatch(read('app/lists/lists-screen.tsx'), /token/)
-    assert.doesNotMatch(read('app/lists/list-sheet.tsx'), /token/)
+    assert.doesNotMatch(read('app/lists/list-sheet.tsx') + read('app/memo/temp/temp-lists.tsx'), /token/)
   })
 })
 
 describe('入口の出し方', () => {
-  it('帯のボタンは門が開いている時だけ(onShare を門の状態で渡す)', () => {
-    assert.match(read('app/saved/saved-list-screen.tsx'), /onShare=\{sharedLists\.open \? startSharedCreate : undefined\}/)
-    assert.match(read('app/lists/bulk-bar.tsx'), /onShare !== undefined|onShare &&|\{onShare/)
+  it('メモのアプリの入口(長押し・設定の行・画面)は、門が開いている時だけ。読めない時も閉じる側', () => {
+    const page = read('app/(app)/memo/page.tsx')
+    assert.match(page, /readTempListsState\(supabase, agreement\.listsOpen\)/)
+    const app = read('app/memo/memo-app.tsx')
+    assert.match(app, /const longPress = temp\.open && tempPick === undefined && writing === undefined \? onLongPress : undefined/)
+    assert.match(app, /const startTemp = async \([^)]*\) => \{\s*if \(!temp\.open\) return/)
+    assert.match(app, /onTemps=\{temp\.open \? \(\) => push\(\{ kind: 'temps' \}\) : undefined\}/)
   })
-
-  it('一覧の頁は門が閉じている・読みが失敗した時に入口を出さない(readSharedListsState)', () => {
+  it('「保存した店」の一括の「リストに入れる」も、門が閉じている時は一時リストを出さない', () => {
     assert.match(read('app/(app)/saved/page.tsx'), /readSharedListsState\(supabase, listsOpen\)/)
-    assert.match(read('app/(app)/lists/page.tsx'), /readSharedListsState\(supabase, true\)/)
   })
 
   it('ログインの後の戻り先(/s/<token>)を地図が読んで消す', () => {
     assert.match(read('app/map/map-screen.tsx'), /takePendingSharedListReturn\(\)/)
   })
 
-  it('S-4 「共有の前に」の窓は 1 つのファイルだけに在り、作るシートと取り込みの画面が使う', () => {
+  it('「共有の前に」の窓は 1 つのファイルだけに在り、取り込みの画面だけが使う', () => {
     const app = new URL('../../../app/', import.meta.url)
     const files = readdirSync(app, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.tsx'))
     const has = (text) => files.filter((f) => readFileSync(new URL(f, app), 'utf8').includes(text)).sort()
     assert.deepEqual(has("'consent.submit'"), ['lists/shared/share-consent-window.tsx'])
-    assert.deepEqual(has('<ShareConsentWindow'), ['import/import-screen.tsx', 'lists/shared/create-sheet.tsx'])
+    assert.deepEqual(has('<ShareConsentWindow'), ['import/import-screen.tsx'])
   })
 
-  it('作るシートと詳細は admin・service role・Supabase client を直接作らない(Server Action だけを呼ぶ)', () => {
-    for (const file of ['app/lists/shared/create-sheet.tsx', 'app/lists/shared/shared-detail-screen.tsx']) {
-      assert.doesNotMatch(read(file), /service_role|admin|createClient/)
+  it('作る・開く・足すは admin・service role・Supabase client を直接作らない(Server Action だけを呼ぶ)', () => {
+    for (const file of readdirSync(`${SRC}app/memo/temp`).filter((f) => /\.tsx?$/.test(f))) {
+      assert.doesNotMatch(read(`app/memo/temp/${file}`), /service_role|lib\/supabase|createClient|createUserSupabase/, file)
     }
   })
 })

@@ -156,6 +156,18 @@
   padding-top: calc(var(--memo-sa) + 160px);
 }
 
+/* 「店を選択」の間は、寄せたタブのすぐ下から始める */
+.memo[data-pick] .ml > .ml-pager > .ml-page {
+  padding-top: calc(var(--memo-sa) + 78px);
+}
+.memo[data-pick] .ml[data-open] > .ml-pager > .ml-page {
+  padding-top: calc(var(--memo-sa) + 122px);
+}
+/* 長押しで「店を選択」に入る。iPhone の Safari の、字の上の吹き出しを出さない */
+.ml-shop {
+  -webkit-touch-callout: none;
+}
+
 /* 行。店を開くのは字の所だけで、残りは余白。memo.css が後に読まれるので、重なる性質は詳しさを上げて勝たせる */
 .ml-row {
   content-visibility: auto;

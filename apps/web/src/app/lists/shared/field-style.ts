@@ -23,11 +23,6 @@ export function fieldStyle(focused: boolean): CSSProperties {
   }
 }
 
-/** メモの欄(保存のシートのメモの欄と同じ値: 高さ 67・上の余白 11px・行 27px・2 行ぶん)。 */
-export function memoFieldStyle(focused: boolean): CSSProperties {
-  return { ...fieldStyle(focused), padding: '11px 12px 0', height: 67, lineHeight: '27px', resize: 'none' }
-}
-
 /** 一覧の頭の「選ぶ」と同じ値の小さなボタン(「このメモを使う」「変更する」)。 */
 export const SMALL_BUTTON_STYLE: CSSProperties = {
   fontFamily: 'var(--ff-sans)',

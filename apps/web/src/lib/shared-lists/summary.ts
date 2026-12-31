@@ -1,5 +1,5 @@
 /**
- * 一時リストの 1 行と入口の状態(「リスト」の画面の一時リストの段・「リストに入れる」のシートの段・一覧の「選ぶ」の帯の数え)。
+ * 一時リストの 1 行と入口の状態(「リストに入れる」のシートの段・取り込みの行き先・メモのアプリの「一時リスト」)。
  * react・DB・Next を import しない純粋な部品(node のテストが直接読む)。client へ渡すのはこの 5 つだけ(リンクの値 `token` は詳細の画面にだけ渡す)。
  */
 export type SharedListSummary = {
@@ -12,6 +12,9 @@ export type SharedListSummary = {
   createdAt: string
 }
 
+/** メモのアプリの一時リストの 1 行。票の数も持つ。 */
+export type TempListSummary = SharedListSummary & { votes: number }
+
 /** 入口の状態。門が開いている人にだけ `open`。偽・読みの失敗は入口を出さない(閉じる側)。 */
 export type SharedListsState =
   | { open: false }
@@ -19,8 +22,8 @@ export type SharedListsState =
       open: true
       lists: readonly SharedListSummary[]
       /**
-       * この単位(temp-list-unsaved)で足す入口(作る行と 0 個の時の段・作成するシートと詳細の 2 行・保存した店の一覧の下書きの帯・
-       * 共有の保存のシートの「一時リストに入れる」)を出してよいか(DB の `shared_lists_search_open()`)。偽の時は今の画面のまま。
+       * 保存していない店を入れる入口(共有の保存のシートの「一時リストに入れる」・一時リストに書く時の Google の候補)を
+       * 出してよいか(DB の `shared_lists_search_open()`)。
        */
       searchOpen: boolean
     }

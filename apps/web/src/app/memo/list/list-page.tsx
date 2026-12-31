@@ -14,6 +14,7 @@ import {
   type MemoRow,
   type MemoWriteAt,
 } from '@harema/shared/memo'
+import type { TempPick } from '../temp/temp-pick'
 import { MemoGoogleMark } from '../ui/memo-google'
 import { MemoIcon } from '../ui/memo-icon'
 import { MemoStroke } from '../ui/memo-stroke'
@@ -50,6 +51,9 @@ type ListPageProps = {
   onShowAll: () => void
   onToggleNoThanks: (pageKey: string, page: HTMLElement | null) => void
   onWrite: (at: MemoWriteAt) => void
+  onLongPress?: (row: MemoRow) => void
+  /** 「店を選択」の間だけ。行の全体が印の付け外しになり、書き始める余白とペンが無くなる。 */
+  pick: TempPick | null
 }
 
 /** 横に並べた 1 頁(1 つのタブの一覧)。縦に送れる箱は、この 1 つだけ。 */
@@ -73,6 +77,8 @@ export const ListPage = memo(function ListPage({
   onShowAll,
   onToggleNoThanks,
   onWrite,
+  onLongPress,
+  pick,
 }: ListPageProps) {
   const t = useTranslations('memo')
   const status = useTranslations('savedPlaceStatus')
@@ -111,6 +117,10 @@ export const ListPage = memo(function ListPage({
           above={above}
           onOpen={onOpenShop}
           onGenre={onGenre}
+          // 書いている間に「店を選択」を重ねると、書いた字がその中に残る。
+          onLongPress={write === null ? onLongPress : undefined}
+          picked={pick?.stateOf(row)}
+          onPick={pick?.onToggle}
         />,
       )
       if (write !== null && row.id === slotId) addSlot()
@@ -129,7 +139,7 @@ export const ListPage = memo(function ListPage({
     )
   }
   addRows(want)
-  if (!filtered) {
+  if (!filtered && pick === null) {
     items.push(
       <button
         key="pen"
@@ -193,7 +203,7 @@ export const ListPage = memo(function ListPage({
       aria-label={label}
       inert={!current}
       onScroll={(event) => onScroll(pageKey, event.currentTarget)}
-      onClick={onBlank}
+      onClick={pick === null ? onBlank : undefined}
     >
       {items}
     </section>

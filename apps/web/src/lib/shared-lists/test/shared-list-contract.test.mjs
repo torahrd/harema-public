@@ -18,7 +18,7 @@ import {
 } from '../../../../../../packages/shared/constants/limits.ts'
 import * as sharedConstants from '../../../../../../packages/shared/constants/index.ts'
 import {
-  createSharedListInputSchema,
+  createTempListInputSchema,
   deleteSharedListInputSchema,
   importSharedListInputSchema,
   setSharedListExpiryInputSchema,
@@ -27,7 +27,7 @@ import {
   sharedListTokenSchema,
   updateSharedListMemoInputSchema,
 } from '../../../../../../packages/shared/validations/shared-list.ts'
-import { voteSharedListInputSchema } from '../../../../../../packages/shared/validations/shared-list-vote.ts'
+import { voteTempListInputSchema } from '../../../../../../packages/shared/validations/shared-list-vote.ts'
 
 const SQL = readFileSync(
   fileURLToPath(new URL('../../../../../../packages/supabase/supabase/migrations/20261215000001_shared_lists.sql', import.meta.url)),
@@ -111,11 +111,11 @@ describe('入力の Zod', () => {
   describe('作る入力(名前・日数・店と各メモ)', () => {
     const base = { name: '忘年会', days: 30, items: [{ kind: 'saved', savedPlaceId: UUID }] }
     it('余分な鍵(userId・token・expiresAt)を落とし、メモを送らなければ null になる', () => {
-      const parsed = createSharedListInputSchema.parse({ ...base, userId: 'x', token: 'y', expiresAt: 'z' })
+      const parsed = createTempListInputSchema.parse({ ...base, userId: 'x', token: 'y', expiresAt: 'z' })
       assert.deepEqual(parsed, { name: '忘年会', days: 30, items: [{ kind: 'saved', savedPlaceId: UUID, memo: null }] })
     })
     it('名前は trim され、メモは文字を除き前後を除いた値になる(空・空白だけは null)', () => {
-      const parsed = createSharedListInputSchema.parse({
+      const parsed = createTempListInputSchema.parse({
         name: ' 忘年会 ',
         days: 7,
         items: [
@@ -130,7 +130,7 @@ describe('入力の Zod', () => {
       ])
     })
     it('メモは 500 字まで(コードポイント)。501 字は拒む・切り詰めない', () => {
-      const memoOf = (memo) => createSharedListInputSchema.safeParse({ ...base, items: [{ kind: 'saved', savedPlaceId: UUID, memo }] })
+      const memoOf = (memo) => createTempListInputSchema.safeParse({ ...base, items: [{ kind: 'saved', savedPlaceId: UUID, memo }] })
       assert.equal(memoOf('あ'.repeat(500)).success, true)
       assert.equal(memoOf('あ'.repeat(501)).success, false)
       assert.equal(memoOf('😀'.repeat(500)).success, true)
@@ -152,11 +152,11 @@ describe('入力の Zod', () => {
         { ...base, items: [{ kind: 'saved', savedPlaceId: 'not-uuid' }] },
         { ...base, items: undefined },
       ]) {
-        assert.equal(createSharedListInputSchema.safeParse(bad).success, false)
+        assert.equal(createTempListInputSchema.safeParse(bad).success, false)
       }
-      assert.equal(createSharedListInputSchema.safeParse({ ...base, items: many(20) }).success, true)
-      assert.equal(createSharedListInputSchema.safeParse({ ...base, days: 1 }).success, true)
-      assert.equal(createSharedListInputSchema.safeParse({ ...base, days: 90 }).success, true)
+      assert.equal(createTempListInputSchema.safeParse({ ...base, items: many(20) }).success, true)
+      assert.equal(createTempListInputSchema.safeParse({ ...base, days: 1 }).success, true)
+      assert.equal(createTempListInputSchema.safeParse({ ...base, days: 90 }).success, true)
     })
   })
 
@@ -198,39 +198,38 @@ describe('入力の Zod', () => {
     })
   })
 
-  it('投票の入力は token・ニックネーム・操作と、cast・change の位置 0〜19 と店の印だけ(ブラウザの印・cookie は入力に含めない・cancel は位置も店の印も持たない)', () => {
+  it('投票の入力は token・ニックネーム・操作と、cast・change の店の行の id だけ(ブラウザの印・cookie は入力に含めない・cancel は店を持たない)', () => {
     assert.deepEqual(
-      voteSharedListInputSchema.parse({ token: TOKEN, nickname: ' ＹＵＫＩ ', action: 'change', position: 19, googlePlaceId: 'ChIJ_x', voter: 'x' }),
-      { token: TOKEN, nickname: 'YUKI', action: 'change', position: 19, googlePlaceId: 'ChIJ_x' },
+      voteTempListInputSchema.parse({ token: TOKEN, nickname: ' ＹＵＫＩ ', action: 'change', rowId: UUID, voter: 'x', position: 0, googlePlaceId: 'ChIJ_x' }),
+      { token: TOKEN, nickname: 'YUKI', action: 'change', rowId: UUID },
     )
-    assert.deepEqual(voteSharedListInputSchema.parse({ token: TOKEN, nickname: 'a', action: 'cast', position: 0, googlePlaceId: 'ChIJ_x' }), {
+    assert.deepEqual(voteTempListInputSchema.parse({ token: TOKEN, nickname: 'a', action: 'cast', rowId: UUID }), {
       token: TOKEN,
       nickname: 'a',
       action: 'cast',
-      position: 0,
-      googlePlaceId: 'ChIJ_x',
+      rowId: UUID,
     })
-    assert.deepEqual(voteSharedListInputSchema.parse({ token: TOKEN, nickname: 'a', action: 'cancel', position: 3, googlePlaceId: 'ChIJ_x' }), {
+    assert.deepEqual(voteTempListInputSchema.parse({ token: TOKEN, nickname: 'a', action: 'cancel', rowId: UUID }), {
       token: TOKEN,
       nickname: 'a',
       action: 'cancel',
     })
     for (const bad of [
-      { token: TOKEN, nickname: 'a', action: 'cast', position: 20, googlePlaceId: 'ChIJ_x' },
-      { token: TOKEN, nickname: 'a', action: 'cast', position: 0 },
-      { token: TOKEN, nickname: 'a', action: 'change', position: 0 },
-      { token: TOKEN, nickname: 'a', action: 'cast', googlePlaceId: 'ChIJ_x' },
+      { token: TOKEN, nickname: 'a', action: 'cast', rowId: 'not-uuid' },
+      { token: TOKEN, nickname: 'a', action: 'cast', position: 0, googlePlaceId: 'ChIJ_x' },
       { token: TOKEN, nickname: 'a', action: 'cast' },
       { token: TOKEN, nickname: 'a', action: 'change' },
-      { token: TOKEN, nickname: 'a', action: 'on', position: 0, googlePlaceId: 'ChIJ_x' },
-      { token: TOKEN, nickname: 'a', position: 0, googlePlaceId: 'ChIJ_x', on: true },
+      { token: TOKEN, nickname: 'a', action: 'on', rowId: UUID },
+      { token: TOKEN, nickname: 'a', rowId: UUID, on: true },
+      { token: TOKEN, nickname: '', action: 'cast', rowId: UUID },
+      { token: TOKEN, nickname: 'あ'.repeat(16), action: 'change', rowId: UUID },
       { token: TOKEN, nickname: '', action: 'cancel' },
       { token: TOKEN, nickname: ' ', action: 'cancel' },
       { token: TOKEN, nickname: 'あ'.repeat(16), action: 'cancel' },
       { token: 'A'.repeat(64), nickname: 'a', action: 'cancel' },
       { nickname: 'a', action: 'cancel' },
     ]) {
-      assert.equal(voteSharedListInputSchema.safeParse(bad).success, false, JSON.stringify(bad))
+      assert.equal(voteTempListInputSchema.safeParse(bad).success, false, JSON.stringify(bad))
     }
   })
 })

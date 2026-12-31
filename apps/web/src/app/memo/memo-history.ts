@@ -1,9 +1,10 @@
 import { SAVED_PLACE_STATUSES } from '@harema/shared/constants'
 import type { MemoHistory, MemoLayer, MemoView } from '@harema/shared/memo'
-import { listIdSchema, savedPlaceIdSchema } from '@harema/shared/validations'
+import { listIdSchema, savedPlaceIdSchema, sharedListIdSchema } from '@harema/shared/validations'
 import { z } from 'zod'
 import { isActionHeld } from '../../lib/action-hold'
 import { HOME_PATH } from '../../lib/home-path'
+import { TEMP_PARAM, TEMP_SEND } from '../../lib/shared-lists/draft-flow'
 
 /**
  * メモの画面の重なりと、ブラウザの履歴・URL の対応。上の半分は純粋で、「履歴の口」の節だけが `window` を触る。重なりの型と決まりは `@harema/shared/memo` の `layers.ts`(iPhone と同じ物)。
@@ -41,8 +42,18 @@ const layerSchema: z.ZodType<MemoLayer> = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('shop'), key: z.number(), id: savedPlaceIdSchema }),
   z.object({ kind: z.literal('settings'), key: z.number() }),
   z.object({ kind: z.literal('list'), key: z.number(), id: listIdSchema.nullable() }),
+  z.object({
+    kind: z.literal('tempPick'),
+    key: z.number(),
+    into: sharedListIdSchema.nullable(),
+    from: z.enum(['list', 'map']),
+  }),
+  z.object({ kind: z.literal('tempSend'), key: z.number() }),
+  z.object({ kind: z.literal('tempWrite'), key: z.number(), into: sharedListIdSchema.nullable() }),
+  z.object({ kind: z.literal('temps'), key: z.number() }),
+  z.object({ kind: z.literal('temp'), key: z.number(), id: sharedListIdSchema }),
 ])
-/** 重ねられる画面の数(書く行 → 詳細 → リスト)より多い物は、この画面が書いた物でない。 */
+/** 重ねられる画面の数(一番多いのは、設定 → 一時リスト → 開いた所 → 店を選択 → 書く の 5)より多い物は、この画面が書いた物でない。 */
 const LAYERS_MAX = 8
 
 const historySchema = z.object({
@@ -77,19 +88,33 @@ export function stepsBack({ layers, depth }: MemoHistory, keep: number): number 
 }
 
 /** URL の query から始めの状態を読む(不正な値は無いものとして扱う)。 */
-export function fromSearch(params: URLSearchParams): { view: MemoView; shopId: string | null } {
+export function fromSearch(params: URLSearchParams): {
+  view: MemoView
+  shopId: string | null
+  /** 開く一時リストの id か、下書きを持って来た時の `TEMP_SEND`。 */
+  temp: string | null
+} {
   const shop = savedPlaceIdSchema.safeParse(params.get(SHOP_PARAM))
-  return { view: params.get(VIEW_PARAM) === 'map' ? 'map' : 'list', shopId: shop.success ? shop.data : null }
+  const temp = params.get(TEMP_PARAM)
+  return {
+    view: params.get(VIEW_PARAM) === 'map' ? 'map' : 'list',
+    shopId: shop.success ? shop.data : null,
+    temp: temp === TEMP_SEND || sharedListIdSchema.safeParse(temp).success ? temp : null,
+  }
 }
+
+/** URL に出さない重なり(履歴だけ積み、URL は下の画面のまま)。 */
+const NOT_IN_URL: readonly MemoLayer['kind'][] = ['settings', 'list', 'temps', 'tempPick', 'tempWrite']
 
 /** 今の状態の URL の query(先頭の `?` を含む。何も無ければ空)。 */
 export function toSearch(state: { view: MemoView; listId: string | null; layers: readonly MemoLayer[] }): string {
   const params = new URLSearchParams()
   if (state.view === 'map') params.set(VIEW_PARAM, 'map')
   if (state.listId !== null) params.set(LIST_PARAM, state.listId)
-  // 店の上のリストの画面は URL に出さない(履歴だけ積み、URL は店のまま)。
-  const top = state.layers.findLast((layer) => layer.kind !== 'settings' && layer.kind !== 'list')
+  const top = state.layers.findLast((layer) => !NOT_IN_URL.includes(layer.kind))
   if (top?.kind === 'shop') params.set(SHOP_PARAM, top.id)
+  if (top?.kind === 'temp') params.set(TEMP_PARAM, top.id)
+  if (top?.kind === 'tempSend') params.set(TEMP_PARAM, TEMP_SEND)
   const text = params.toString()
   return text === '' ? '' : `?${text}`
 }

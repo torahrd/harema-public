@@ -85,8 +85,17 @@ describe('URL', () => {
     assert.equal(toSearch({ view: 'list', listId: null, layers: [{ kind: 'shop', key: 3, id: ID }, ...over] }), `?shop=${ID}`)
   })
   it('不正な値は無いものとして読む', () => {
-    assert.deepEqual(fromSearch(new URLSearchParams('view=x&shop=1')), { view: 'list', shopId: null })
-    assert.deepEqual(fromSearch(new URLSearchParams(`view=map&shop=${ID}`)), { view: 'map', shopId: ID })
+    assert.deepEqual(fromSearch(new URLSearchParams('view=x&shop=1')), { view: 'list', shopId: null, temp: null })
+    assert.deepEqual(fromSearch(new URLSearchParams(`view=map&shop=${ID}`)), { view: 'map', shopId: ID, temp: null })
+    assert.equal(fromSearch(new URLSearchParams('temp=1')).temp, null)
+  })
+  it('一時リストの画面と「送る前の確かめ」は写す。「一時リスト」の画面・選ぶ間・店を開いている間は写さない', () => {
+    const at = (...layers) => toSearch({ view: 'list', listId: null, layers: layers.map((layer, key) => ({ key, ...layer })) })
+    assert.equal(at({ kind: 'settings' }, { kind: 'temps' }, { kind: 'temp', id: ID }), `?temp=${ID}`)
+    assert.equal(at({ kind: 'tempPick', into: null, from: 'list' }, { kind: 'tempSend' }), '?temp=send')
+    assert.equal(at({ kind: 'settings' }, { kind: 'temps' }), '')
+    assert.equal(at({ kind: 'tempPick', into: null, from: 'list' }), '')
+    for (const temp of [ID, 'send']) assert.equal(fromSearch(new URLSearchParams(`temp=${temp}`)).temp, temp)
   })
 })
 

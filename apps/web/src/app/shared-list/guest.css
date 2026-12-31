@@ -1,0 +1,235 @@
+/*
+ * 一時リストを受け取った人の画面(`/s/<token>`)。色・字・列は memo.css の変数、題・丸・シート・窓は temp.css の部品をそのまま使い、ここにはこの画面だけの寸法を置く。
+ * メモのアプリは画面に張り付いて中を送るが、この画面は頁ごと送る。
+ */
+body:has(.guest),
+html:has(.guest) {
+  background: var(--memo-bg);
+}
+html:has(.guest) {
+  --memo-bg: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  html:has(.guest) {
+    --memo-bg: #000000;
+  }
+}
+.memo.guest {
+  position: static;
+  inset: auto;
+  min-height: 100svh;
+  overflow: visible;
+}
+.guest-list {
+  padding: calc(var(--memo-sa) + 46px) 0 calc(var(--memo-sb) + 46px);
+}
+.guest-brand {
+  justify-self: end;
+  font-size: 14px;
+  line-height: 48px;
+  color: var(--memo-sub);
+}
+.guest-column {
+  margin-top: 14px;
+  padding-right: calc(var(--memo-right) - 2px);
+  font-size: 13px;
+  line-height: 22px;
+  text-align: right;
+  color: var(--memo-sub);
+}
+
+/* 店の行 */
+.guest-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.memo-row.guest-row {
+  padding-right: calc(var(--memo-right) + 36px);
+}
+.guest-row > .memo-row-main {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  text-align: left;
+}
+/* 名前の分からない店の「地図で見る」と、その下のメモの間 */
+.guest-row .mt-link + .mt-memo {
+  margin-top: 8px;
+}
+/* 丸。押せる広さは 48 */
+.guest-check {
+  position: absolute;
+  right: calc(var(--memo-right) - 13px);
+  top: calc(50% - 24px);
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+}
+.guest-undo,
+.guest-save {
+  font-size: 16px;
+  line-height: 40px;
+}
+.guest-undo {
+  margin-top: 16px;
+}
+.guest-save {
+  margin-top: 22px;
+}
+.guest-undo + .guest-save {
+  margin-top: 6px;
+}
+
+/* 1 店の画面。電話の幅では一覧の上に重なる */
+.guest-shop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: calc(var(--memo-sa) + 46px) 0 calc(var(--memo-sb) + 20px);
+  background: var(--memo-bg);
+  animation: memo-in 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.guest-shop::-webkit-scrollbar {
+  display: none;
+}
+.guest-shop > * {
+  flex: none;
+}
+.guest-shop-meta {
+  display: grid;
+  grid-template-columns: var(--memo-left) minmax(0, 1fr);
+  column-gap: var(--memo-gap);
+  padding: 4px var(--memo-right) 16px 0;
+  font-size: 14px;
+  line-height: 23px;
+  color: var(--memo-sub);
+}
+.guest-shop-genre {
+  text-align: right;
+}
+.guest-shop-genre,
+.guest-shop-area {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* 地図の枠。Google は、縦横とも 200 より小さい枠を支えていない */
+.guest-map {
+  display: block;
+  width: 100%;
+  height: 200px;
+  border: 0;
+  background: var(--memo-bg);
+}
+.guest-memo {
+  margin: 22px 0 0;
+  padding: 0 30px;
+  font-size: 16px;
+  line-height: 30px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  word-break: auto-phrase;
+}
+.guest-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 12px;
+  padding: 0 30px;
+  font-size: 16px;
+  line-height: 44px;
+}
+.guest-links > a {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.guest-shop-vote {
+  margin-top: auto;
+  padding: 24px var(--memo-right) 0;
+}
+
+/* ニックネームの窓。画面ごと送るので、窓は表示の枠に張る */
+.guest > .mt-top {
+  position: fixed;
+}
+.guest-nickname {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--memo-ul);
+  border-radius: 0;
+  outline: none;
+  appearance: none;
+  background: none;
+  color: var(--memo-ink);
+  caret-color: var(--memo-ink);
+  font: 400 18px/44px var(--memo-font);
+}
+.guest-info {
+  margin: 12px 0 4px;
+}
+.guest-strong,
+.guest-used > .mt-line:first-child {
+  color: var(--memo-ink);
+}
+.mt-actions > .guest-privacy {
+  font-size: 14px;
+  line-height: 48px;
+  white-space: nowrap;
+  color: var(--memo-sub);
+}
+/* 長い店の名前は折る。1 行なら高さは 48 */
+.guest .mt-sheet > .mt-actions > button {
+  padding: 10px 0;
+  line-height: 28px;
+  overflow-wrap: anywhere;
+}
+.guest .mt-sheet > .mt-actions > button:last-child {
+  text-align: right;
+}
+
+/* 広い画面。左に一覧(352)、右に押した店。境は memo.css と同じ */
+@media (min-width: 800px) {
+  .guest-list {
+    width: 352px;
+  }
+  .guest-shop {
+    left: 352px;
+    animation: none;
+  }
+  .guest-shop-head {
+    display: block;
+    padding: 0 30px;
+  }
+  .guest-shop-head > .memo-head-back,
+  .guest-shop-genre,
+  .guest-shop-vote {
+    display: none;
+  }
+  .guest-shop-meta {
+    display: block;
+    padding: 4px 30px 16px;
+  }
+  .guest-map {
+    height: 240px;
+  }
+  .guest-memo {
+    margin-top: 20px;
+  }
+  .guest-links {
+    margin-top: 8px;
+  }
+  .guest > .mt-top {
+    left: 0;
+    width: 352px;
+  }
+}

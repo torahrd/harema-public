@@ -28,6 +28,7 @@ export const LEGAL_REVISIONS: { readonly terms: readonly LegalRevision[]; readon
     { version: 2, revisedOn: '2026.12.15', effectiveAt: '2026-12-15T04:00:00Z', notice: true },
     { version: 3, revisedOn: '2026.12.18', effectiveAt: '2026-12-17T15:00:00Z', notice: true },
     { version: 4, revisedOn: '2026.12.29', effectiveAt: '2026-12-28T15:00:00Z', notice: true },
+    { version: 5, revisedOn: '2026.12.31', effectiveAt: '2026-12-30T15:00:00Z', notice: true },
   ],
   privacy: [
     { version: 1, revisedOn: '2026.11.05', effectiveAt: '2026-11-04T15:00:00Z', notice: false },
@@ -38,6 +39,7 @@ export const LEGAL_REVISIONS: { readonly terms: readonly LegalRevision[]; readon
     { version: 6, revisedOn: '2026.12.18', effectiveAt: '2026-12-17T15:00:00Z', notice: true },
     { version: 7, revisedOn: '2026.12.22', effectiveAt: '2026-12-21T15:00:00Z', notice: true },
     { version: 8, revisedOn: '2026.12.29', effectiveAt: '2026-12-28T15:00:00Z', notice: true },
+    { version: 9, revisedOn: '2026.12.31', effectiveAt: '2026-12-30T15:00:00Z', notice: true },
   ],
 }
 

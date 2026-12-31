@@ -1,8 +1,7 @@
 import { z } from 'zod'
 import { SHARED_LIST_NICKNAME_MAX_LENGTH } from '../constants'
 import { codePointLength } from './char-length'
-import { googlePlaceIdSchema } from './saved-place'
-import { sharedListPositionSchema, sharedListTokenSchema } from './shared-list'
+import { sharedListTokenSchema } from './shared-list'
 import { hasForbiddenUsernameCharacter } from './username'
 
 /**
@@ -66,7 +65,7 @@ export const sharedListVoteActionSchema = z.enum(['cast', 'change', 'cancel'])
 export type SharedListVoteAction = z.infer<typeof sharedListVoteActionSchema>
 
 /**
- * 「次へ」の判定の入力(ログインなし・`shared_list_vote_status`)。リンクの値とニックネームだけ(印・利用者の ID は入れない)。
+ * ニックネームの判定(投票の前)の入力(ログインなし・`shared_list_vote_status`)。リンクの値とニックネームだけ(印・利用者の ID は入れない)。
  * 出力の `nickname` は保存する形。
  */
 export const checkVoteNicknameInputSchema = z.object({
@@ -76,25 +75,16 @@ export const checkVoteNicknameInputSchema = z.object({
 export type CheckVoteNicknameInput = z.infer<typeof checkVoteNicknameInputSchema>
 
 /**
- * 投票の入力(ログインなし・`shared_list_vote`)。リンクの値・ニックネーム・操作と、店の位置(0〜19)と、その位置に画面が出していた店の印
- * (`googlePlaceId`。`shared_list_view` が返す値。`cast` と `change` だけ・`cancel` は両方持たない。持っていても出力に残らない)。
- * 位置だけだと、画面を開いた後に作成者が店を入れ替えた時に、別の店に票が入る(#388)ので、DB が位置の店の印と照らす。
+ * 投票の入力(ログインなし・harema#509。DB の `shared_list_vote_row`。取り消しは `shared_list_vote`)。店は、位置と Google の番号でなく、画面が出していた行の `id` で指す
+ * (Google の番号の無い店にも投票でき、画面を開いた後に作成者が店を入れ替えても、別の店に票が入らない)。取り消しは店を持たない。
  * ブラウザの印・Cookie は入力に含めない(ブラウザに何も残さない)。出力の `nickname` は保存する形。
  */
-export const voteSharedListInputSchema = z.discriminatedUnion('action', [
+export const voteTempListInputSchema = z.discriminatedUnion('action', [
   z.object({
     token: sharedListTokenSchema,
     nickname: sharedListNicknameSchema,
-    action: z.literal('cast'),
-    position: sharedListPositionSchema,
-    googlePlaceId: googlePlaceIdSchema,
-  }),
-  z.object({
-    token: sharedListTokenSchema,
-    nickname: sharedListNicknameSchema,
-    action: z.literal('change'),
-    position: sharedListPositionSchema,
-    googlePlaceId: googlePlaceIdSchema,
+    action: z.enum(['cast', 'change']),
+    rowId: z.uuid(),
   }),
   z.object({
     token: sharedListTokenSchema,
@@ -102,4 +92,4 @@ export const voteSharedListInputSchema = z.discriminatedUnion('action', [
     action: z.literal('cancel'),
   }),
 ])
-export type VoteSharedListInput = z.infer<typeof voteSharedListInputSchema>
+export type VoteTempListInput = z.infer<typeof voteTempListInputSchema>

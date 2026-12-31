@@ -1,14 +1,12 @@
 import { z } from 'zod'
-import { createDraftSchema, type CreateDraft } from '@harema/shared/validations'
-
-export { createDraftItemKey, createDraftSchema, type CreateDraft, type CreateDraftItem } from '@harema/shared/validations'
+import { tempDraftSchema, type TempDraft } from '@harema/shared/validations'
 
 /**
- * 一時リストの下書き(作る途中・足す途中。単位 temp-list-unsaved・PLAN 1.1)の置き場(sessionStorage・同じタブの中だけ)。
- * 作成するシート → 「+ 保存した店から選ぶ」(保存した店の一覧の選ぶ形)→ 戻る、の間で、名前・日数・選んだ店・メモを持ち回る。
+ * 一時リストの下書き(作る途中・足す途中)の置き場(sessionStorage・同じタブの中だけ)。
+ * 「店を選択」・送る前の確かめ・書く所と、共有から来た時の、名前・日数・選んだ店・メモを持ち回る。読み直しても残る。
  *
  * - **置く・読む・捨てる**の 3 つだけ。**読んでも消さない・期限は置かない**(`pending-return.ts`・`share-pending.ts` は読んだら消す・期限 10 分で、役目が違う)。
- *   消えるのは、作成が成功した時・取り消した時(画面が `discardCreateDraft` を呼ぶ)・タブを閉じた時(sessionStorage の仕組み)・ログアウトと退会の時・
+ *   消えるのは、送れた時・「店を選択」から戻った時(画面が `discardCreateDraft` を呼ぶ)・タブを閉じた時(sessionStorage の仕組み)・ログアウトと退会の時・
  *   読む時に今の本人と違った時。頁を読み直しても残る。iPhone は同じ働きを記憶の中に持つ(アプリを終えると消える。面の仕組みの違い)。
  * - **本人の `sub` を一緒に置く**。読む時に今の本人(`getVerifiedUser()` の `sub`)と違えば捨てて null(同じタブで別の人がログインした時に、前の人の下書きが出ない)。
  *   ログアウトと退会の時の `discardCreateDraft` が先に消すが、消し損ねても本人の照らしが守る。`sub` は照らすためだけで、認可には使わない。
@@ -18,18 +16,18 @@ export { createDraftItemKey, createDraftSchema, type CreateDraft, type CreateDra
  */
 export const CREATE_DRAFT_KEY = 'harema:shared-list-draft'
 
-/** 下書きの入れ物の形の版(`v`)。形を変えたら上げる(古い物は捨てられる)。 */
-const CREATE_DRAFT_VERSION = 1
+/** 下書きの入れ物の形の番号(`v`)。形を変えたら上げる(古い物は捨てられる)。 */
+const CREATE_DRAFT_VERSION = 2
 
-/** 下書きの中身の形(店・名前・日数・メモ)は shared の `createDraftSchema`(iPhone も同じ型を使う)。 */
-const envelopeSchema = z.object({ v: z.literal(CREATE_DRAFT_VERSION), sub: z.string().min(1), draft: createDraftSchema })
+/** 下書きの中身の形は shared の `tempDraftSchema`(iPhone も同じ型を使う)。 */
+const envelopeSchema = z.object({ v: z.literal(CREATE_DRAFT_VERSION), sub: z.string().min(1), draft: tempDraftSchema })
 
 type GetStorage = () => Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 
 const defaultStorage: GetStorage = () => window.sessionStorage
 
 /** 下書きを置く(同じ鍵を上書き)。`sub` は今の本人。形が違う・保存が使えない時は何もしない。 */
-export function putCreateDraft(sub: string, draft: CreateDraft, getStorage: GetStorage = defaultStorage): void {
+export function putCreateDraft(sub: string, draft: TempDraft, getStorage: GetStorage = defaultStorage): void {
   const parsed = envelopeSchema.safeParse({ v: CREATE_DRAFT_VERSION, sub, draft })
   if (!parsed.success) return
   try {
@@ -52,7 +50,7 @@ export function readCreateDraftRaw(getStorage: GetStorage = defaultStorage): str
  * 生の文字から下書きを取り出す(何も書き換えない純粋な関数)。置いた本人が `sub` と違う物・形が外れた物・壊れた物は null。
  * 画面の描画の中で使えるよう、捨てる処理は含めない(捨てるのは `readCreateDraft`)。
  */
-export function parseCreateDraft(raw: string | null, sub: string): CreateDraft | null {
+export function parseCreateDraft(raw: string | null, sub: string): TempDraft | null {
   if (raw === null) return null
   let json: unknown
   try {
@@ -69,7 +67,7 @@ export function parseCreateDraft(raw: string | null, sub: string): CreateDraft |
  * 下書きを読む。**読んでも消さない**。置いた本人が `sub` と違う物・形が外れた物・壊れた物は、捨てて null。
  * 置いていなければ null。
  */
-export function readCreateDraft(sub: string, getStorage: GetStorage = defaultStorage): CreateDraft | null {
+export function readCreateDraft(sub: string, getStorage: GetStorage = defaultStorage): TempDraft | null {
   const raw = readCreateDraftRaw(getStorage)
   if (raw === null) return null
   const draft = parseCreateDraft(raw, sub)

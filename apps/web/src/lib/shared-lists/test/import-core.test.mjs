@@ -50,13 +50,17 @@ describe('W-1 一括保存の核', () => {
     assert.deepEqual(calls.db, [{ token: TOKEN }])
   })
 
-  it('無効なリンクは unavailable・DB の失敗は failed', async () => {
+  it('無効なリンクは unavailable・受け手の同意が足りない時は consent_required(failed に畳まない)・DB の失敗は failed', async () => {
     assert.deepEqual(
-      await runImportSharedList({ token: TOKEN }, makeEnv({ db: { ok: false, unavailable: true } }).env),
+      await runImportSharedList({ token: TOKEN }, makeEnv({ db: { ok: false, reason: 'consent_required' } }).env),
+      { ok: false, reason: 'consent_required' },
+    )
+    assert.deepEqual(
+      await runImportSharedList({ token: TOKEN }, makeEnv({ db: { ok: false, reason: 'unavailable' } }).env),
       { ok: false, reason: 'unavailable' },
     )
     assert.deepEqual(
-      await runImportSharedList({ token: TOKEN }, makeEnv({ db: { ok: false, unavailable: false } }).env),
+      await runImportSharedList({ token: TOKEN }, makeEnv({ db: { ok: false, reason: 'failed' } }).env),
       { ok: false, reason: 'failed' },
     )
   })

@@ -9,6 +9,7 @@ import {
   SOURCE_TEXT_MAX_LENGTH,
   type SavedPlaceStatus,
 } from '@harema/shared/constants'
+import { isTempCountFull, joinTempDraft, newTempDraft, tempItemFromGoogle } from '@harema/shared/memo'
 import {
   savePlaceInputSchema,
   sourceUrlSchema,
@@ -17,8 +18,8 @@ import {
 import { EXTERNAL_ARROW } from '@/app/places/[id]/place-detail-copy'
 import { sourceChipUrl, sourceLinkLabel } from '@/lib/external-link'
 import { listChoiceForNewPlace, listsOfPlace } from '@/lib/lists/list-selection'
-import { discardCreateDraft, putCreateDraft } from '@/lib/shared-lists/create-draft'
-import { newCreateDraft, pickHref, startCreateOutcome } from '@/lib/shared-lists/draft-flow'
+import { putCreateDraft, readCreateDraft } from '@/lib/shared-lists/create-draft'
+import { sendHref } from '@/lib/shared-lists/draft-flow'
 import type { SharedListSummary } from '@/lib/shared-lists/summary'
 import { setPlaceLists } from '../lists/list-actions'
 import { ListEditorSheet } from '../lists/list-editor-sheet'
@@ -467,17 +468,24 @@ export function SaveSheet({
     }
   }
 
-  // 「+ 一時リストを作成する」: 2 個ある時は知らせを出して止まる。そうでなければ、この店を保存していない店として持った下書きを作り、
-  // 保存した店の一覧の選ぶ形(作る途中の帯)へ行く(同意は、作る時に作成するシートが取る)。
+  // 「+ 一時リストを作成する」: 2 個ある時は知らせを出して止まる。そうでなければ、この店を保存していない店として持った下書きを置き、
+  // メモのアプリの、送る前の確かめへ行く(同意は、そこで取る)。同じタブに作る途中の下書きが在れば、この店をそこに足す(20 店なら知らせて止まる)。
   const startSharedCreate = () => {
     if (sharedEntry === undefined) return
-    if (startCreateOutcome(sharedEntry.lists.length) === 'limit') {
+    if (isTempCountFull(sharedEntry.lists.length)) {
       sharedToast.show('shared-count-limit')
       return
     }
-    discardCreateDraft()
-    putCreateDraft(sharedEntry.userId, newCreateDraft([{ kind: 'unsaved', googlePlaceId: context.googlePlaceId }]))
-    router.push(pickHref('create'))
+    const { draft, result } = joinTempDraft(
+      readCreateDraft(sharedEntry.userId),
+      newTempDraft(null, [tempItemFromGoogle(context.googlePlaceId, null)]),
+    )
+    if (result === 'limit') {
+      sharedToast.show('shared-places-limit')
+      return
+    }
+    putCreateDraft(sharedEntry.userId, draft)
+    router.push(sendHref())
   }
 
   const handleSave = async () => {

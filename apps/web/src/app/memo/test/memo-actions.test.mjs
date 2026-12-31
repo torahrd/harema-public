@@ -47,6 +47,9 @@ describe('/memo から呼ぶ Server Action', () => {
       'app/map/consent-notice-dialog.tsx': ['agreeToCurrentRevision', 'signOut'],
       'app/memo/settings/memo-list-editor.tsx': ['createMemoList', 'deleteMemoList', 'updateMemoList'],
       'app/memo/shop/memo-shop.tsx': ['changeMemoListPlaces', 'deleteMemoShop', 'readMemoShop', 'resolveMemoGooglePlaceId', 'updateMemoShop'],
+      'app/memo/temp/temp-open.tsx': ['deleteSharedList', 'readTempList', 'removeSharedListPlace', 'setSharedListExpiry', 'updateSharedListMemo'],
+      'app/memo/temp/temp-send.tsx': ['createSharedList', 'readSavedPlaceMemos', 'readTempLists'],
+      'app/memo/temp/use-temp-draft.ts': ['addTempPlaces'],
       'app/memo/write/memo-draft.tsx': ['resolveMemoGooglePlaceId', 'saveMemoShop'],
       'app/memo/write/memo-write.tsx': ['saveMemoShop'],
     })
@@ -64,6 +67,12 @@ describe('/memo から呼ぶ Server Action', () => {
   it('店とリストの受け口は `revalidatePath` を呼ばない(答えと一緒に届く頁の書き換えが確定する前に履歴が動くと、頁ごと読み込み直される)', () => {
     for (const path of ['memo-list-actions.ts', 'memo-shop-actions.ts']) {
       assert.doesNotMatch(strip(readFileSync(join(SRC, 'app/memo', path), 'utf8')), /revalidate|next\/cache/, path)
+    }
+    const temp = strip(readFileSync(join(SRC, 'app/shared-list/actions.ts'), 'utf8'))
+    for (const name of ['createSharedList', 'deleteSharedList', 'setSharedListExpiry', 'updateSharedListMemo', 'addTempPlaces', 'removeSharedListPlace']) {
+      const at = temp.indexOf(`export async function ${name}(`)
+      assert.ok(at >= 0, name)
+      assert.doesNotMatch(temp.slice(at, temp.indexOf('\n}', at)), /revalidate/, name)
     }
     // 出し入れが通ったら、数え終わる前に外枠の読み直しを始める。
     assert.match(

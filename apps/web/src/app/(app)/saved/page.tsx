@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { after } from 'next/server'
-import { getLocale } from 'next-intl/server'
 import {
   SAVED_PLACE_STATUSES,
   type SavedPlaceStatus,
@@ -11,14 +10,11 @@ import { refreshStalePlaces } from '@/lib/places/refresh-stale'
 import { refreshTargets } from '@/lib/places/refresh-stale-core'
 import { createUserSupabase, getVerifiedUser } from '@/lib/auth/session'
 import { SessionEndedRedirect } from '@/app/login/session-ended-redirect'
-import { requestTime } from '@/app/_public/request-time'
 import { readAgreementState } from '@/lib/auth/consent-notice'
-import { buildConsentNoticeContent } from '@/lib/auth/consent-notice-content'
 import { readListsWithMembers } from '@/lib/lists/list-read'
 import { PinSettingsProvider } from '@/lib/pin-settings/context'
 import { readPinSettings } from '@/lib/pin-settings/read'
 import { readPlaceImportState } from '@/lib/place-import/read-state'
-import { parsePickParam } from '@/lib/shared-lists/draft-flow'
 import { readSharedListsState } from '@/lib/shared-lists/share-deps'
 import { SavedListScreen } from '@/app/saved/saved-list-screen'
 import { countByStatus, toSavedRows } from '@/app/saved/saved-rows'
@@ -89,18 +85,12 @@ export default async function SavedPage({ searchParams }: SavedPageProps) {
   // ピンの色とリストの分け方の設定(失敗は閉じる側 = 既定のピン・アイコンのモード)。
   const pinSettings = await readPinSettings(supabase)
 
-  // 一時リスト(リンクで共有するリスト)の入口。`shared_lists_open()` が真の人にだけ、今ある自分の一時リストを読む。
+  // 「リストに入れる」のシートの、一時リストの段。`shared_lists_open()` が真の人にだけ、今ある自分の一時リストを読む。
   // 偽・読みの失敗は入口を出さない(閉じる側)。
   const sharedLists = await readSharedListsState(supabase, listsOpen)
 
   // 取り込みの入口は、保存が 1 件も無い人だけ(在る人には門を読まない)。失敗は閉じる側。
   const importOpen = (rows ?? []).length === 0 && (await readPlaceImportState(supabase)).open
-
-  // 選ぶ形の印(`?pick=create|add`。「リスト」の画面・詳細の「+ 保存した店から選ぶ」が付ける)。新しい入口の門(`searchOpen`)が偽の人には無いものとして扱う。
-  const initialPick = sharedLists.open && sharedLists.searchOpen ? parsePickParam(params.pick) : null
-
-  // 改定のお知らせ(同意の取り直し)の中身。保存していない店を含めて作る時に、画面が先に出す(出さない人は null)。
-  const consentNotice = buildConsentNoticeContent(agreement, await getLocale(), await requestTime())
 
   // 29 日を超えた(座標が消えた)もういいの行を取り直す(Google の規約の 30 日・place-refresh #39)。応答を送出した後に走らせる。
   // cookies() は上で読み終えている(Next.js の `after` の制約)。
@@ -118,9 +108,6 @@ export default async function SavedPage({ searchParams }: SavedPageProps) {
         lists={lists}
         listsOpen={listsOpen}
         sharedLists={sharedLists}
-        userId={user.id}
-        consentNotice={consentNotice}
-        initialPick={initialPick}
         importOpen={importOpen}
       />
     </PinSettingsProvider>

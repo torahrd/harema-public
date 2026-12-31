@@ -7,6 +7,7 @@ import { MEMO_MAP_ROW_TOP, type MapView } from '@harema/shared/memo-map'
 import { useReducedMotion } from '../../map/use-reduced-motion'
 import { ListRow } from '../list/list-row'
 import { useSeenRows } from '../list/use-seen-rows'
+import type { TempPick } from '../temp/temp-pick'
 import { MemoGoogleMark } from '../ui/memo-google'
 
 /** 箱の上の端のうち、行「徒歩圏内だけ」に隠れる分。 */
@@ -37,6 +38,9 @@ type MapRowsProps = {
   onRow: (row: MemoRow) => void
   onGenre: (genre: string) => void
   onShowAll: () => void
+  onLongPress: ((row: MemoRow) => void) | undefined
+  /** 「店を選択」の間だけ。 */
+  pick: TempPick | null
 }
 
 /** 地図の下の一覧の、1 頁。 */
@@ -56,6 +60,8 @@ export const MapRows = memo(function MapRows({
   onRow,
   onGenre,
   onShowAll,
+  onLongPress,
+  pick,
 }: MapRowsProps) {
   const t = useTranslations('memo')
   const reduced = useReducedMotion()
@@ -107,6 +113,9 @@ export const MapRows = memo(function MapRows({
             above={false}
             onOpen={onRow}
             onGenre={onGenre}
+            onLongPress={onLongPress}
+            picked={pick?.stateOf(row)}
+            onPick={pick?.onToggle}
           />
         ))}
         {shops !== null && googleNamed(shops) && <MemoGoogleMark className="ml-google" />}

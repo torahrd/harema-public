@@ -19,6 +19,7 @@ import { readPlaceImportState } from '@/lib/place-import/read-state'
 import { fillShopNames } from '@/lib/places/name-fill'
 import { refreshStalePlaces } from '@/lib/places/refresh-stale'
 import { refreshTargets } from '@/lib/places/refresh-stale-core'
+import { readTempListsState } from '@/lib/shared-lists/share-deps'
 
 // ログインの無い要求は 200 の中身の無い頁(`SessionEndedRedirect`)を返すので、検索に載せない(単位 web-session-notice)。
 export const metadata: Metadata = { robots: { index: false } }
@@ -54,12 +55,14 @@ export default async function MemoPage() {
 
   // 判定の失敗は閉じる側(お知らせを出さず・リストを開かず・店データの検索と名前などの保存を動かさない)。
   const agreement = await readAgreementState(supabase)
-  const [{ lists, membership }, pinSettings, placeImport, open] = await Promise.all([
+  const [{ lists, membership }, pinSettings, placeImport, temp, open] = await Promise.all([
     agreement.listsOpen
       ? readListsWithMembers(supabase)
       : { lists: [], membership: new Map<string, string[]>() },
     readPinSettings(supabase),
     readPlaceImportState(supabase),
+    // 一時リストの門が閉じている人には、入口を何も出さない(読めない時も閉じる側)。
+    readTempListsState(supabase, agreement.listsOpen),
     readShopFieldsOpen(supabase),
   ])
 
@@ -81,6 +84,7 @@ export default async function MemoPage() {
         consentNotice={buildConsentNoticeContent(agreement, await getLocale(), await requestTime())}
         languageSwitch={localeCookieWritable()}
         importOpen={placeImport.open}
+        temp={temp}
       />
     </PinSettingsProvider>
   )

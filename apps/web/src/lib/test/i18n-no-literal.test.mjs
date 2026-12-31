@@ -29,6 +29,11 @@ const EXCEPTIONS = [
     source:
       '投票先の変更の確かめの本文を、承認済みの折り方(V-6-5 の案 B)の「を」の後で 2 つの塊に分ける位置の探し方で、表示する文ではない。辞書の文(vote.changeConfirmBody)の中から探し、無ければ(英語など)分けずに出す。一時リストの作り直し 工程 7(harema#385)',
   },
+  {
+    file: 'apps/web/src/app/memo/temp/temp-ui.tsx',
+    text: 'とにをはがでのへもたる',
+    source: '句を切る所を探すための字の並びで、表示する文ではない(harema#509)',
+  },
   ...SHOP_KIND_WORDS.map((text) => ({
     file: 'apps/web/src/lib/places/match-core.ts',
     text,

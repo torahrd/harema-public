@@ -215,8 +215,8 @@ select ok(
   'D1: anon は private.agree_share_terms を実行できない(private の schema も使えない)');
 select is(
   (select proargnames::text from pg_proc where oid = 'public.shared_list_view(text)'::regprocedure),
-  '{p_token,list_name,expires_at,position,google_place_id,source_url,source_title,memo,votes,voters}',
-  'D1: shared_list_view の返す列は 9 つだけ(照合の値・時刻・状態は無い)');
+  '{p_token,list_name,expires_at,position,google_place_id,source_url,source_title,memo,votes,voters,row_id,shop_name,genre,area,shop_latitude,shop_longitude}',
+  'D1: shared_list_view の返す列は 15 だけ(42 本目で末尾に 6 列。照合の値・時刻・状態・利用者・店データの番号・保存した店の番号は無い)');
 select is(
   (select proargnames::text from pg_proc where oid = 'public.shared_list_vote_counts(uuid)'::regprocedure),
   '{p_shared_list_id,position,votes,voters}', 'D1: shared_list_vote_counts の返す列は position・votes・voters だけ');
@@ -228,15 +228,15 @@ select is(
   'p_token text, p_nickname text, p_action text, p_position smallint DEFAULT NULL::smallint', 'D1: shared_list_vote の p_position の既定は null');
 select is(
   (select pg_get_function_result(oid) from pg_proc where oid = 'public.shared_list_view(text)'::regprocedure),
-  'TABLE(list_name text, expires_at timestamp with time zone, "position" smallint, google_place_id text, source_url text, source_title text, memo text, votes integer, voters text[])',
-  'D1: shared_list_view の戻りの 9 列の名前と型');
+  'TABLE(list_name text, expires_at timestamp with time zone, "position" smallint, google_place_id text, source_url text, source_title text, memo text, votes integer, voters text[], row_id uuid, shop_name text, genre text, area text, shop_latitude double precision, shop_longitude double precision)',
+  'D1: shared_list_view の戻りの 15 列の名前と型(前からの 9 列は変わらない)');
 select is(
   (select pg_get_function_result(oid) from pg_proc where oid = 'public.shared_list_vote_status(text,text)'::regprocedure),
   'TABLE(state text, "position" smallint)', 'D1: shared_list_vote_status の戻りの 2 列の名前と型');
 select is(
   (select array_agg(conname::text order by conname) from pg_constraint
     where conrelid = 'public.shared_list_places'::regclass and contype in ('p', 'u')),
-  array['shared_list_places_pkey', 'shared_list_places_shared_list_id_place_id_key'], 'D1: 子の表の主キーと一意(32 本目で一意を (shared_list_id, place_id) に替えた)');
+  array['shared_list_places_id_key', 'shared_list_places_pkey', 'shared_list_places_shared_list_id_place_id_key'], 'D1: 子の表の主キーと一意(32 本目で一意を (shared_list_id, place_id) に替え、42 本目で行の識別子 id の一意を足した)');
 select is(
   (select array_agg(a.attname::text || ':' || format_type(a.atttypid, a.atttypmod) || ':' || a.attnotnull::text order by a.attnum)
      from pg_attribute a where a.attrelid = 'public.shared_list_votes'::regclass and a.attnum > 0 and not a.attisdropped),
@@ -1129,7 +1129,7 @@ select is(
 insert into private.legal_revisions (doc, version, revised_on, effective_at, notice, builtin_text, notice_ja, notice_en) values
   ('terms', 2, date '2026-12-15', now() + interval '1 hour', true, false, array['n'], array['n']);
 
--- ===== D-12 anon が届く物を確かめる DO の塊(29 本目の check_request の grant の前の塊の写し。check_request の grant の後なので、期待の一覧に check_request を足してある。並びは C の照合。31 本目(harema#388)で shared_list_vote の 5 引数の形を足した) =====
+-- ===== D-12 anon が届く物を確かめる DO の塊(29 本目の check_request の grant の前の塊の写し。check_request の grant の後なので、期待の一覧に check_request を足してある。並びは C の照合。31 本目(harema#388)で shared_list_vote の 5 引数の形を、42 本目(harema#509)で shared_list_vote_row を足した) =====
 -- この検査の補助 zz_claims・zz_rows は PUBLIC に実行を付けているので、塊の前に外す(以降この検査の中で claims は使わない)。
 revoke execute on function public.zz_claims(text, interval) from public;
 revoke execute on function public.zz_rows(text) from public;
@@ -1144,7 +1144,7 @@ begin
     into v_fns
     from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and pg_catalog.has_function_privilege('anon', p.oid, 'EXECUTE');
-  if v_fns is distinct from array['check_request()', 'shared_list_view(text)', 'shared_list_vote(text,text,text,smallint)', 'shared_list_vote(text,text,text,smallint,text)', 'shared_list_vote_status(text,text)'] then
+  if v_fns is distinct from array['check_request()', 'shared_list_view(text)', 'shared_list_vote(text,text,text,smallint)', 'shared_list_vote(text,text,text,smallint,text)', 'shared_list_vote_row(text,text,text,uuid)', 'shared_list_vote_status(text,text)'] then
     raise exception 'anon reachable functions in public differ from expected: %', v_fns;
   end if;
   select coalesce(pg_catalog.array_agg(c.relname::text order by c.relname), '{}')

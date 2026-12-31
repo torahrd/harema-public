@@ -285,25 +285,46 @@ export type Database = {
       }
       shared_list_places: {
         Row: {
+          area: string | null
+          genre: string | null
+          id: string
           memo: string | null
-          place_id: string
+          place_id: string | null
           position: number
           saved_place_id: string | null
           shared_list_id: string
+          shop_id: number | null
+          shop_latitude: number | null
+          shop_longitude: number | null
+          shop_name: string | null
         }
         Insert: {
+          area?: string | null
+          genre?: string | null
+          id?: string
           memo?: string | null
-          place_id: string
+          place_id?: string | null
           position: number
           saved_place_id?: string | null
           shared_list_id: string
+          shop_id?: number | null
+          shop_latitude?: number | null
+          shop_longitude?: number | null
+          shop_name?: string | null
         }
         Update: {
+          area?: string | null
+          genre?: string | null
+          id?: string
           memo?: string | null
-          place_id?: string
+          place_id?: string | null
           position?: number
           saved_place_id?: string | null
           shared_list_id?: string
+          shop_id?: number | null
+          shop_latitude?: number | null
+          shop_longitude?: number | null
+          shop_name?: string | null
         }
         Relationships: [
           {
@@ -555,6 +576,24 @@ export type Database = {
           user_total_left: number
         }[]
       }
+      places: {
+        Args: { "": Database["public"]["Tables"]["shared_list_places"]["Row"] }
+        Returns: {
+          cached_at: string
+          created_at: string
+          google_place_id: string
+          id: string
+          latitude: number | null
+          longitude: number | null
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "shared_list_places"
+          to: "places"
+          isOneToOne: true
+          isSetofReturn: true
+        }
+      }
       record_agreement: { Args: never; Returns: string }
       revoke_this_session: { Args: never; Returns: undefined }
       save_imported_places: {
@@ -622,11 +661,17 @@ export type Database = {
       shared_list_view: {
         Args: { p_token: string }
         Returns: {
+          area: string | null
           expires_at: string
+          genre: string | null
           google_place_id: string | null
           list_name: string
           memo: string | null
           position: number | null
+          row_id: string | null
+          shop_latitude: number | null
+          shop_longitude: number | null
+          shop_name: string | null
           source_title: string | null
           source_url: string | null
           votes: number | null
@@ -661,6 +706,15 @@ export type Database = {
           voters: string[]
         }[]
       }
+      shared_list_vote_row: {
+        Args: {
+          p_action: string
+          p_nickname: string
+          p_row: string
+          p_token: string
+        }
+        Returns: string
+      }
       shared_list_vote_status: {
         Args: { p_nickname: string; p_token: string }
         Returns: {
@@ -670,6 +724,7 @@ export type Database = {
       }
       shared_lists_open: { Args: never; Returns: boolean }
       shared_lists_search_open: { Args: never; Returns: boolean }
+      shared_lists_shops_open: { Args: never; Returns: boolean }
       shop_fields_open: { Args: never; Returns: boolean }
       upsert_place: {
         Args: {

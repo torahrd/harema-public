@@ -31,6 +31,7 @@ import { LocationPermissionBanner } from '../../map/location-permission-banner'
 import { useReducedMotion } from '../../map/use-reduced-motion'
 import { useMemoApp } from '../memo-context'
 import { MemoKeepContext, keepSort } from '../memo-keep'
+import type { TempPick } from '../temp/temp-pick'
 import { MemoTabs, type MemoTabsHandle } from '../ui/memo-tabs'
 import { useMemoWide } from '../use-memo-wide'
 import { walkRows } from '../wide-model'
@@ -78,6 +79,10 @@ export type MemoListViewProps = {
    * 開いている「選ぶ一覧」は、これが偽になった時だけ閉じる。
    */
   front: boolean
+  /** 「店を選択」の間だけ。 */
+  pick: TempPick | null
+  /** 店の長押し。「店を選択」に入れない時は渡さない。 */
+  onLongPress: ((row: MemoRow) => void) | undefined
 }
 
 /** 書いた店の縦棒を消すまで(0.4 秒おいて 2.2 秒で薄くする。`ml-mark` と同じ長さ)。 */
@@ -120,6 +125,8 @@ export function MemoListView({
   active,
   front,
   openedAt,
+  pick,
+  onLongPress,
 }: MemoListViewProps) {
   const t = useTranslations('memo.common')
   const { open, ensureConsent } = useMemoApp()
@@ -143,7 +150,7 @@ export function MemoListView({
   const [shownOpenedAt, setShownOpenedAt] = useState(openedAt)
 
   // ── 前の描画との違いに合わせる所(effect で state を変えない) ──
-  if (menu !== null && (write !== null || !front)) setMenu(null)
+  if (menu !== null && (write !== null || !front || pick !== null)) setMenu(null)
   if (track.write !== write || track.freshId !== freshId) {
     const placement = placementAfterWrite(track, write, freshId)
     // 並びが替わる前に覚えた物は、番号が古いので落ちる。
@@ -315,34 +322,38 @@ export function MemoListView({
     [noThanksOpen, reducedMotion],
   )
 
-  const controlsShown = controlsOpen || genres.length > 0 || menu !== null
+  // 「店を選択」の間は、タブだけにする。絞ったまま入った時は、外せるように今の印を残す。
+  const controlsShown = pick === null ? controlsOpen || genres.length > 0 || menu !== null : genres.length > 0
+  const tabsTight = tight || pick !== null
   const labelFrom = open && sort === 'near' ? here : null
   return (
     <div
       ref={boxRef}
       className="ml"
       data-open={controlsShown ? '' : undefined}
-      data-tight={tight ? '' : undefined}
+      data-tight={tabsTight ? '' : undefined}
       data-writing={write === null ? undefined : ''}
     >
       <div className="ml-head" inert={write !== null}>
-        <MemoTabs ref={tabsRef} lists={lists} listId={listId} onSelect={selectTab} tight={tight} fade />
-        <ListControls
-          open={controlsOpen}
-          onToggle={() => {
-            setControlsOpen(!controlsOpen)
-            setMenu(null)
-          }}
-          menu={menu}
-          onMenu={(next) => setMenu(menu === next ? null : next)}
-          genres={genres}
-          onClearGenres={() => {
-            setMenu(null)
-            clearGenres()
-          }}
-          sort={sort}
-          hidden={tight && !controlsShown}
-        />
+        <MemoTabs ref={tabsRef} lists={lists} listId={listId} onSelect={selectTab} tight={tabsTight} fade />
+        {(pick === null || controlsShown) && (
+          <ListControls
+            open={controlsOpen}
+            onToggle={() => {
+              setControlsOpen(!controlsOpen)
+              setMenu(null)
+            }}
+            menu={menu}
+            onMenu={(next) => setMenu(menu === next ? null : next)}
+            genres={genres}
+            onClearGenres={() => {
+              setMenu(null)
+              clearGenres()
+            }}
+            sort={sort}
+            hidden={tabsTight && !controlsShown}
+          />
+        )}
         {denied && form === 'phone' && (
           <div className="ml-banner">
             <LocationPermissionBanner onDismiss={near.dismiss} onRetry={near.retry} retrying={near.retrying} />
@@ -403,6 +414,8 @@ export function MemoListView({
               onShowAll={showAll}
               onToggleNoThanks={toggleNoThanks}
               onWrite={onWrite}
+              onLongPress={onLongPress}
+              pick={pick}
             />
           )
         })}

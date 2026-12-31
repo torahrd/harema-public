@@ -101,6 +101,16 @@ export function memoMapsHref(shop: {
   return query === '' ? null : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`
 }
 
+/**
+ * 緯度経度だけを指す Google マップの URL(Maps URLs の `query` は緯度経度を受ける)。場所だけを指し、店を名指ししないので、別の店の情報が出ない。
+ * 一時リストを受け取った人の画面の、Google の店の番号が無く、店データの座標の在る店だけが使う。小数は 7 桁まで(指数の形の字にしない)。
+ */
+export function mapsPointHref(position: { readonly lat: number; readonly lng: number }): string {
+  const degrees = (value: number) => value.toFixed(7).replace(/\.?0+$/, '')
+  const query = `${degrees(position.lat)},${degrees(position.lng)}`
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`
+}
+
 /** 電話をかける URL。数字と先頭の + だけにする。 */
 export function memoTelHref(phone: string): string | null {
   const digits = phone.replace(/[^0-9]/g, '')

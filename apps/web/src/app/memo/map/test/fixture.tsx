@@ -219,9 +219,11 @@ export function MemoMapFixture({ rows, off }: { rows: string; off: boolean }) {
                   openedAt={state.openedAt}
                   active={active}
                   front={front}
+                  pick={null}
+                  onLongPress={undefined}
                 />
               </div>
-              <MemoBar view="map" onView={() => {}} onSettings={() => {}} onWrite={() => {}} hidden={false} covered={false} />
+              <MemoBar view="map" onView={() => {}} onSettings={() => {}} onWrite={() => {}} hidden={false} covered={false} onTemp={undefined} pick={null} />
             </main>
           </FullViewportShell>
         </MemoAppContext.Provider>

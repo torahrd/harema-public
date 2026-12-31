@@ -23,7 +23,7 @@ export const shareHandoffSchema = z.object({
   createdAt: z.number().int().nonnegative(),
   /**
    * 拡張から本体へ続けて、保存していない店を一時リストへ入れる時の指定(単位 temp-list-unsaved・A6・A8)。
-   * `sharedListId` が無ければ「+ 一時リストを作成する」(本体が下書きを作って保存した店の選ぶ形を開く)・
+   * `sharedListId` が無ければ「+ 一時リストを作成する」(本体が下書きを作って、メモの画面の「送る前の確かめ」を開く)・
    * あれば、同意の後にそのリストへ入れる(`sharedListId` は行を指すためだけで、持ち主の判定は RLS に任せる)。
    * v は 1 のまま(拡張と本体は同じビルド。無ければ今までの渡し)。
    */

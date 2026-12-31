@@ -9,7 +9,7 @@ import type { SortState } from './list/list-model'
 import type { MapPlace } from './map/use-map-location'
 
 /**
- * 「設定」からほかの画面(一時リスト・取り込み)へ進む時の控え。戻った時に、設定とその下の画面を、押した時の所から出す。
+ * 「設定」から取り込みの画面へ進む時の控え。戻った時に、設定とその下の画面を、押した時の所から出す。
  * 近い順の時と地図には今いる所が入るので、JS の記憶だけに 1 つ置く(保存も送信もしない)。次に `/memo` が開くと、使っても使わなくても捨てる。
  * 一覧か地図か・リストは URL(`search`)が持つ。
  */
@@ -125,7 +125,7 @@ export function returnToMemo(event: MouseEvent, router: { push: (href: string) =
 
 const neverChanges = () => () => {}
 
-/** 進んだ先の 3 つの画面の「戻る」の Link に付ける。`label` は、設定へ戻る時の読み上げ名(null は、今の名前のまま)。 */
+/** 取り込みの画面の「戻る」の Link に付ける。`label` は、設定へ戻る時の読み上げ名(null は、今の名前のまま)。 */
 export function useMemoBack(router: { push: (href: string) => void }): {
   label: string | null
   onClick: (event: MouseEvent) => void

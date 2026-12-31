@@ -74,8 +74,8 @@ describe('W-2 作る', () => {
           name: '忘年会',
           days: 14,
           items: [
-            { kind: 'saved', savedPlaceId: SP1, memo: '個室あり\n8 人' },
-            { kind: 'saved', savedPlaceId: SP2, memo: null },
+            { saved_place_id: SP1, memo: '個室あり\n8 人' },
+            { saved_place_id: SP2, memo: null },
           ],
         },
       ],
@@ -133,16 +133,16 @@ describe('W-2 作る', () => {
     assert.equal(calls.openDb, 0)
   })
 
-  it('SQLSTATE 54000 は limit・42501(RLS の拒否 = 同意が足りない)は consent_required・ほかは failed。失敗しても DB の呼びは 1 回だけ(親を消す処理が無い)', async () => {
+  it('SQLSTATE 54000 は limit・42501(RLS の拒否 = 同意が足りない)は consent_required・答えが無い(null)は timeout(できたか分からない)・ほかは failed。失敗しても DB の呼びは 1 回だけ(親を消す処理が無い)', async () => {
     const limited = makeEnv({ over: { createSharedList: { ok: false, code: '54000' } } })
     assert.deepEqual(await runCreateSharedList({ name: 'x', days: 30, items: items([SP1]) }, limited.env), { ok: false, reason: 'limit' })
     assert.deepEqual(limited.calls.order.filter((n) => n.endsWith('SharedList')), ['createSharedList'])
     const denied = makeEnv({ over: { createSharedList: { ok: false, code: '42501' } } })
     assert.deepEqual(await runCreateSharedList({ name: 'x', days: 30, items: items([SP1]) }, denied.env), { ok: false, reason: 'consent_required' })
     assert.deepEqual(denied.calls.order.filter((n) => n.endsWith('SharedList')), ['createSharedList'])
-    for (const code of ['22023', 'P0002', null]) {
+    for (const [code, reason] of [['22023', 'failed'], ['P0002', 'failed'], [null, 'timeout']]) {
       const failed = makeEnv({ over: { createSharedList: { ok: false, code } } })
-      assert.deepEqual(await runCreateSharedList({ name: 'x', days: 30, items: items([SP1]) }, failed.env), { ok: false, reason: 'failed' })
+      assert.deepEqual(await runCreateSharedList({ name: 'x', days: 30, items: items([SP1]) }, failed.env), { ok: false, reason })
       assert.deepEqual(failed.calls.order.filter((n) => n.endsWith('SharedList')), ['createSharedList'])
     }
   })
@@ -160,7 +160,7 @@ describe('W-2 作る', () => {
 })
 
 describe('T-W1 保存していない店を含めて作る(resolvePlace・同じ placeId は 1 つ・saved_places に書かない)', () => {
-  it('混ぜた入力: resolvePlace は保存していない店だけ呼ぶ(順は getUser → open → resolve → openDb → DB)・DB へは保存した店は savedPlaceId・保存していない店は placeId と memo', async () => {
+  it('混ぜた入力: resolvePlace は保存していない店だけ呼ぶ(順は getUser → open → resolve → openDb → DB)・DB へは保存した店は saved_place_id・保存していない店は place_id と memo', async () => {
     const { env, calls } = makeEnv()
     const result = await runCreateSharedList(
       {
@@ -184,12 +184,35 @@ describe('T-W1 保存していない店を含めて作る(resolvePlace・同じ 
           name: '忘年会',
           days: 7,
           items: [
-            { kind: 'saved', savedPlaceId: SP1, memo: '保存した店のメモ' },
-            { kind: 'unsaved', placeId: `place-of-${GP1}`, memo: '検索した店' },
-            { kind: 'unsaved', placeId: `place-of-${GP2}`, memo: null },
+            { saved_place_id: SP1, memo: '保存した店のメモ' },
+            { place_id: `place-of-${GP1}`, memo: '検索した店' },
+            { place_id: `place-of-${GP2}`, memo: null },
           ],
         },
       ],
+    ])
+  })
+
+  it('Google の番号の無い店: 店データは番号だけ・書いた字は名前と場所だけを DB へ渡し、確かめ(resolvePlace)を呼ばない。候補に書いた字は番号と一緒に渡す', async () => {
+    const { env, calls } = makeEnv()
+    const result = await runCreateSharedList(
+      {
+        name: 'x',
+        days: 30,
+        items: [
+          { kind: 'shop', shopDataId: '202', shopName: '送っても使わない名前' },
+          { kind: 'text', shopName: '書いた字だけの店', area: '恵比寿', memo: '' },
+          { kind: 'unsaved', googlePlaceId: GP1, shopName: '書いた字', area: null, displayName: 'グーグルの返した名前' },
+        ],
+      },
+      env,
+    )
+    assert.equal(result.ok, true)
+    assert.deepEqual(calls.resolve, [GP1])
+    assert.deepEqual(calls.db[0][1].items, [
+      { shop_id: 202, memo: null },
+      { shop_name: '書いた字だけの店', area: '恵比寿', memo: null },
+      { place_id: `place-of-${GP1}`, shop_name: '書いた字', memo: null },
     ])
   })
 
@@ -215,8 +238,8 @@ describe('T-W1 保存していない店を含めて作る(resolvePlace・同じ 
     )
     assert.equal(result.ok, true)
     assert.deepEqual(calls.db[0][1].items, [
-      { kind: 'unsaved', placeId: `place-of-${GP1}`, memo: '先' },
-      { kind: 'unsaved', placeId: `place-of-${GP3}`, memo: null },
+      { place_id: `place-of-${GP1}`, memo: '先' },
+      { place_id: `place-of-${GP3}`, memo: null },
     ])
   })
 

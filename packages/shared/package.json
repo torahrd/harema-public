@@ -16,6 +16,7 @@
     "./memo": "./memo/index.ts",
     "./memo-map": "./memo-map/index.ts",
     "./memo-shop": "./memo-shop/index.ts",
+    "./plus-code": "./maps/plus-code.ts",
     "./shop-search": "./shop-search/index.ts",
     "./share-url": "./share-url/index.ts",
     "./share-parse": "./share-parse/index.ts",

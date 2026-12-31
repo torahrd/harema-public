@@ -42,7 +42,7 @@ describe('T8 切り替えの先', () => {
     ['app/(app)/login/page.tsx', 'if (user) redirect(HOME_PATH)'],
     ['app/(app)/onboarding/page.tsx', 'redirect(HOME_PATH)'],
     ['app/(app)/lists/page.tsx', 'redirect(HOME_PATH)'],
-    ['app/(app)/lists/shared/[id]/page.tsx', 'if (!agreement.listsOpen) redirect(HOME_PATH)'],
+    ['app/(app)/lists/shared/[id]/page.tsx', 'redirect(detailHref(parsed.data))'],
     ['app/saved/saved-list-screen.tsx', 'href={pathWithList(HOME_PATH, activeListId)}'],
     ['app/lists/lists-screen.tsx', 'href={pathWithList(HOME_PATH, resolveSelectedList(carriedListId, lists))}'],
     ['app/import/import-parts.tsx', 'href={HOME_PATH}'],
@@ -59,7 +59,8 @@ describe('T8 切り替えの先', () => {
     for (const path of ['app/saved/saved-list-screen.tsx', 'app/lists/lists-screen.tsx', 'app/import/import-parts.tsx']) {
       const code = read(path)
       assert.ok(code.includes("const detail = useTranslations('web.placeDetail')"), path)
-      assert.ok(code.includes("aria-label={memoBack.label ?? detail('backLabel')}"), path)
+      const own = path === 'app/import/import-parts.tsx' ? 'memoBack.label ?? ' : ''
+      assert.ok(code.includes(`aria-label={${own}detail('backLabel')}`), path)
       assert.ok(!code.includes('backToMap'), path)
     }
   })

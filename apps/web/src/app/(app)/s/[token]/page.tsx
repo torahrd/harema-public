@@ -3,14 +3,15 @@ import { notFound } from 'next/navigation'
 import { getLocale } from 'next-intl/server'
 import { cache } from 'react'
 import { googleMapsPlaceHref } from '@harema/shared/constants'
+import { mapsPointHref, memoMapsHref, memoSourceLink } from '@harema/shared/memo-shop'
 import { hasForbiddenUsernameCharacter } from '@harema/shared/validations'
 import { clientEnv } from '@/env/client'
 import { createAnonSupabase } from '@/lib/auth/session'
 import { buildEmbedSrc } from '@/lib/shared-lists/embed-url'
-import { formatSharedDate } from '@/lib/shared-lists/expiry-format'
-import { readSharedListView } from '@/lib/shared-lists/view-read'
+import { readSharedListView, type SharedListViewPlace } from '@/lib/shared-lists/view-read'
 import { OG_IMAGE } from '@/lib/site'
-import { ViewScreen, type ViewScreenPlace } from '@/app/shared-list/view-screen'
+import type { GuestPlace } from '@/app/shared-list/guest-list'
+import { ViewScreen } from '@/app/shared-list/view-screen'
 
 /**
  * 一時リストの見る画面 `/s/[token]`(リンクを開いた人・ログインなし)。
@@ -53,22 +54,37 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 }
 
+/** 「Google マップで開く」。番号 → 座標 → 書いた字の順。番号も名前も無い店は、指せる物が無い。 */
+function mapsHrefOf({ googlePlaceId, shopName, area, location }: SharedListViewPlace): string | null {
+  if (googlePlaceId !== null) return googleMapsPlaceHref(googlePlaceId)
+  if (shopName === null) return null
+  return location === null ? memoMapsHref({ name: shopName, area, googlePlaceId }) : mapsPointHref(location)
+}
+
 export default async function SharedListPage({ params }: PageProps) {
   const { token } = await params
   const view = await loadView(token)
   if (view === null) notFound()
   const language = (await getLocale()) === 'en' ? 'en' : 'ja'
   const apiKey = clientEnv.googleMapsApiKey
-  const places: ViewScreenPlace[] = view.places.map((place) => ({
-    position: place.position,
-    googlePlaceId: place.googlePlaceId,
-    embedSrc: apiKey ? buildEmbedSrc({ apiKey, googlePlaceId: place.googlePlaceId, language }) : null,
-    mapsHref: googleMapsPlaceHref(place.googlePlaceId),
-    sourceUrl: place.sourceUrl,
-    sourceTitle: place.sourceTitle,
-    memo: place.memo,
-    votes: place.votes,
-    voters: place.voters,
-  }))
-  return <ViewScreen token={token} name={view.name} expiresText={formatSharedDate(view.expiresAt)} places={places} />
+  const places: GuestPlace[] = view.places.map((place) => {
+    const mapsHref = mapsHrefOf(place)
+    return {
+      position: place.position,
+      rowId: place.rowId,
+      name: place.shopName,
+      genre: place.genre,
+      area: place.area,
+      embedSrc:
+        apiKey && mapsHref !== null
+          ? buildEmbedSrc({ apiKey, place: { googlePlaceId: place.googlePlaceId, position: place.location }, language })
+          : null,
+      mapsHref,
+      source: place.sourceUrl === null ? null : memoSourceLink(place.sourceUrl),
+      memo: place.memo,
+      votes: place.votes,
+      voters: place.voters,
+    }
+  })
+  return <ViewScreen token={token} name={view.name} expiresAt={view.expiresAt} places={places} />
 }

@@ -1,13 +1,12 @@
-// T-W2: 一時リストの下書き(create-draft.ts・単位 temp-list-unsaved)。置く・読んでも消さない・期限なし・捨てるで消える・形の違う物は捨てて null。
+// T-W2: 一時リストの下書き(create-draft.ts・単位 temp-list-unsaved・#509)。置く・読んでも消さない・期限なし・捨てるで消える・形の違う物は捨てて null。
 // 本人の `sub` を一緒に置き、読む時に今の本人と違えば捨てる(同じタブで別の人がログインした時に、前の人の下書きが出ない)。
 // 実行: `pnpm --filter web test`(node の type stripping で直接読む。storage は作り物)
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
+import { addTempItem, newTempDraft, tempItemFromGoogle } from '../../../../../../packages/shared/memo/temp.ts'
 import {
   CREATE_DRAFT_KEY,
-  createDraftItemKey,
-  createDraftSchema,
   discardCreateDraft,
   putCreateDraft,
   readCreateDraft,
@@ -18,15 +17,21 @@ const SUB_B = 'firebase-sub-b'
 const SP1 = 'd0000000-0000-4000-8000-000000000001'
 const SL = 'c0000000-0000-4000-8000-000000000009'
 
+const SAVED = { kind: 'saved', savedPlaceId: SP1, googlePlaceId: null, shopDataId: '101' }
+const google = (id) => ({ kind: 'unsaved', googlePlaceId: id, shopName: null, area: null })
+/** 4 つの形の店を 1 つずつ持つ。 */
 const DRAFT = {
-  mode: 'create',
+  into: null,
   name: '忘年会',
   days: 14,
   items: [
-    { kind: 'saved', savedPlaceId: SP1, googlePlaceId: 'ChIJ_saved_1' },
-    { kind: 'unsaved', googlePlaceId: 'ChIJ_unsaved_1' },
+    SAVED,
+    { ...google('ChIJ_unsaved_1'), shopName: 'ためしの店' },
+    { kind: 'shop', shopDataId: '202', shopName: '店のデータの店', genre: 'カフェ', area: '恵比寿' },
+    { kind: 'text', shopName: '書いた字だけの店', area: null },
   ],
   memos: { [`saved:${SP1}`]: '個室あり', 'unsaved:ChIJ_unsaved_1': '' },
+  sentId: null,
 }
 
 function memoryStorage() {
@@ -46,7 +51,7 @@ describe('T-W2 create-draft: 置く・読む・捨てる', () => {
     assert.deepEqual(readCreateDraft(SUB_A, () => s), DRAFT)
   })
 
-  it('読んでも消えない(何度でも読める。選ぶ形と作成するシートを行き来しても残る)', () => {
+  it('読んでも消えない(何度でも読める。「店を選択」と送る前の確かめを行き来しても残る)', () => {
     const s = memoryStorage()
     putCreateDraft(SUB_A, DRAFT, () => s)
     for (let i = 0; i < 3; i += 1) {
@@ -75,22 +80,23 @@ describe('T-W2 create-draft: 置く・読む・捨てる', () => {
     assert.equal(readCreateDraft(SUB_A, () => s), null)
   })
 
-  it('置き直すと前の下書きは捨てられ、新しい物になる(新しく「+ 一時リストを作成する」から始める時)', () => {
+  it('置き直すと前の下書きは捨てられ、新しい物になる(共有から持って来た時)', () => {
     const s = memoryStorage()
     putCreateDraft(SUB_A, DRAFT, () => s)
-    const fresh = { ...DRAFT, name: '新年会', items: [{ kind: 'unsaved', googlePlaceId: 'ChIJ_unsaved_2' }], memos: {} }
+    const fresh = { ...DRAFT, name: '新年会', items: [google('ChIJ_unsaved_2')], memos: {} }
     putCreateDraft(SUB_A, fresh, () => s)
     assert.deepEqual(readCreateDraft(SUB_A, () => s), fresh)
   })
 
-  it('足す途中(mode add)は sharedListId を持つ・作る途中(create)は持たない。食い違う物は置かない', () => {
+  it('足す先(into)と、できた一時リストの id(sentId)を持てる。uuid でない物は置かない', () => {
     const s = memoryStorage()
-    const add = { ...DRAFT, mode: 'add', sharedListId: SL }
-    putCreateDraft(SUB_A, add, () => s)
-    assert.deepEqual(readCreateDraft(SUB_A, () => s), add)
+    for (const draft of [{ ...DRAFT, into: SL }, { ...DRAFT, sentId: SL }]) {
+      putCreateDraft(SUB_A, draft, () => s)
+      assert.deepEqual(readCreateDraft(SUB_A, () => s), draft)
+    }
     const bad = memoryStorage()
-    putCreateDraft(SUB_A, { ...DRAFT, mode: 'add' }, () => bad)
-    putCreateDraft(SUB_A, { ...DRAFT, mode: 'create', sharedListId: SL }, () => bad)
+    putCreateDraft(SUB_A, { ...DRAFT, into: 'x' }, () => bad)
+    putCreateDraft(SUB_A, { ...DRAFT, sentId: 'x' }, () => bad)
     assert.equal(bad.map.size, 0)
   })
 
@@ -98,17 +104,23 @@ describe('T-W2 create-draft: 置く・読む・捨てる', () => {
     const s = memoryStorage()
     putCreateDraft(SUB_A, { ...DRAFT, items: [], memos: {} }, () => s)
     assert.deepEqual(readCreateDraft(SUB_A, () => s).items, [])
-    const twenty = Array.from({ length: 20 }, (_, i) => ({ kind: 'unsaved', googlePlaceId: `ChIJ_${i}` }))
+    const twenty = Array.from({ length: 20 }, (_, i) => google(`ChIJ_${i}`))
     putCreateDraft(SUB_A, { ...DRAFT, items: twenty, memos: {} }, () => s)
     assert.equal(readCreateDraft(SUB_A, () => s).items.length, 20)
     const over = memoryStorage()
-    putCreateDraft(SUB_A, { ...DRAFT, items: [...twenty, { kind: 'unsaved', googlePlaceId: 'ChIJ_x' }], memos: {} }, () => over)
+    putCreateDraft(SUB_A, { ...DRAFT, items: [...twenty, google('ChIJ_x')], memos: {} }, () => over)
     assert.equal(over.map.size, 0)
   })
 
-  it('店の識別の鍵: 保存した店は saved:<id>・保存していない店は unsaved:<googlePlaceId>', () => {
-    assert.equal(createDraftItemKey(DRAFT.items[0]), `saved:${SP1}`)
-    assert.equal(createDraftItemKey(DRAFT.items[1]), 'unsaved:ChIJ_unsaved_1')
+  it('Google の名前を送らない: 候補を選んでも、置く字に在るのは番号と本人の書いた字だけ', () => {
+    const s = memoryStorage()
+    const answer = { displayName: 'グーグルの返した名前', formattedAddress: 'グーグルの返した住所' }
+    const item = tempItemFromGoogle('ChIJ_candidate', { shopName: '書いた字', area: null, ...answer })
+    const { draft } = addTempItem(newTempDraft(null), item)
+    putCreateDraft(SUB_A, draft, () => s)
+    const stored = s.map.get(CREATE_DRAFT_KEY)
+    assert.ok(stored.includes('ChIJ_candidate') && stored.includes('書いた字'))
+    assert.ok(!stored.includes('グーグルの返した'))
   })
 })
 
@@ -129,9 +141,11 @@ describe('T-W2 create-draft: 本人の照らし(ログアウト・退会・別�
 
   it('sub を持たない・形の違う入れ物(旧い形・別の v)は捨てて null', () => {
     for (const stored of [
-      { v: 1, draft: DRAFT },
-      { v: 1, sub: '', draft: DRAFT },
-      { v: 2, sub: SUB_A, draft: DRAFT },
+      { v: 2, draft: DRAFT },
+      { v: 2, sub: '', draft: DRAFT },
+      { v: 1, sub: SUB_A, draft: { mode: 'create', name: '', days: 30, items: [], memos: {} } },
+      { v: 1, sub: SUB_A, draft: DRAFT },
+      { v: 3, sub: SUB_A, draft: DRAFT },
       { sub: SUB_A, draft: DRAFT },
       DRAFT,
     ]) {
@@ -144,7 +158,7 @@ describe('T-W2 create-draft: 本人の照らし(ログアウト・退会・別�
 })
 
 describe('T-W2 create-draft: 形の違う物・壊れた物は捨てて null', () => {
-  const stored = (draft) => JSON.stringify({ v: 1, sub: SUB_A, draft })
+  const stored = (draft) => JSON.stringify({ v: 2, sub: SUB_A, draft })
   it('壊れた JSON・JSON でない物・null は null で捨てる', () => {
     for (const raw of ['{oops', 'null', '3', '"x"', '[]']) {
       const s = memoryStorage()
@@ -154,20 +168,21 @@ describe('T-W2 create-draft: 形の違う物・壊れた物は捨てて null', (
     }
   })
 
-  it('下書きの中身が外れた物(mode・日数・店の種類・uuid でない保存した店・名前が長すぎる・店が 21 個)は null で捨てる', () => {
+  it('下書きの中身が外れた物(足す先・日数・店の種類・uuid でない保存した店・名前が長すぎる・店が 21 個)は null で捨てる', () => {
     const bads = [
-      { ...DRAFT, mode: 'edit' },
+      { ...DRAFT, into: undefined },
+      { ...DRAFT, sentId: undefined },
       { ...DRAFT, days: 0 },
       { ...DRAFT, days: 91 },
       { ...DRAFT, days: 1.5 },
       { ...DRAFT, items: [{ kind: 'other', googlePlaceId: 'x' }] },
-      { ...DRAFT, items: [{ kind: 'saved', savedPlaceId: 'not-uuid', googlePlaceId: 'x' }] },
+      { ...DRAFT, items: [{ ...SAVED, savedPlaceId: 'not-uuid' }] },
       { ...DRAFT, items: [{ kind: 'saved', savedPlaceId: SP1 }] },
-      { ...DRAFT, items: [{ kind: 'unsaved', googlePlaceId: '' }] },
+      { ...DRAFT, items: [google('')] },
       { ...DRAFT, name: 'あ'.repeat(101) },
       { ...DRAFT, memos: { a: 3 } },
-      { ...DRAFT, mode: 'add' },
-      { ...DRAFT, items: Array.from({ length: 21 }, (_, i) => ({ kind: 'unsaved', googlePlaceId: `ChIJ_${i}` })) },
+      { ...DRAFT, items: [{ kind: 'text', shopName: '', area: null }] },
+      { ...DRAFT, items: Array.from({ length: 21 }, (_, i) => google(`ChIJ_${i}`)) },
     ]
     for (const bad of bads) {
       const s = memoryStorage()
@@ -175,11 +190,6 @@ describe('T-W2 create-draft: 形の違う物・壊れた物は捨てて null', (
       assert.equal(readCreateDraft(SUB_A, () => s), null, JSON.stringify(bad).slice(0, 80))
       assert.equal(s.map.size, 0)
     }
-  })
-
-  it('形(createDraftSchema)は置く時にも確かめる', () => {
-    assert.equal(createDraftSchema.safeParse(DRAFT).success, true)
-    assert.equal(createDraftSchema.safeParse({ ...DRAFT, days: 0 }).success, false)
   })
 })
 

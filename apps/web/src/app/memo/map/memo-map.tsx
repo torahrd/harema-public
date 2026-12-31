@@ -12,6 +12,7 @@ import { useMapsAuthFailure } from '../../map/use-maps-auth-failure'
 import { GenreChip, GenrePicker } from '../list/genre-filter'
 import { usePager } from '../list/use-pager'
 import { MemoKeepContext } from '../memo-keep'
+import type { TempPick } from '../temp/temp-pick'
 import { MemoTabs, type MemoTabsHandle } from '../ui/memo-tabs'
 import { useMemoWide } from '../use-memo-wide'
 import { MapCanvas } from './map-canvas'
@@ -45,6 +46,10 @@ export type MemoMapViewProps = {
    * 開いている「選ぶ一覧」は、これが偽になった時だけ閉じる。
    */
   front: boolean
+  /** 「店を選択」の間だけ。 */
+  pick: TempPick | null
+  /** 店の長押し。「店を選択」に入れない時は渡さない。 */
+  onLongPress: ((row: MemoRow) => void) | undefined
 }
 
 /**
@@ -64,6 +69,8 @@ export function MemoMapView({
   openedAt,
   active,
   front,
+  pick,
+  onLongPress,
 }: MemoMapViewProps) {
   const t = useTranslations('memo')
 
@@ -163,9 +170,12 @@ export function MemoMapView({
     (id: string) => {
       const row = wide ? rows.find((item) => item.id === id) : undefined
       if (row === undefined) dispatch({ type: 'pin', id })
-      else onOpenShop(row)
+      // 広い画面には下の一覧が無いので、「店を選択」の間はピンで印を付け外しする。
+      else if (pick !== null) {
+        if (pick.stateOf(row) !== null) pick.onToggle(row)
+      } else onOpenShop(row)
     },
-    [wide, rows, dispatch, onOpenShop],
+    [wide, rows, dispatch, onOpenShop, pick],
   )
   const onGesture = useCallback(() => dispatch({ type: 'gesture' }), [dispatch])
   const onCamera = useCallback((camera: MapCamera) => {
@@ -196,6 +206,8 @@ export function MemoMapView({
                 onRow={onRow}
                 onGenre={onRowGenre}
                 onShowAll={onShowAll}
+                onLongPress={onLongPress}
+                pick={pick}
               />
             )
           })}

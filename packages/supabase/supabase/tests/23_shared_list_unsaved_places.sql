@@ -6,7 +6,7 @@
 -- 利用者: un-a(番号 3/6・持ち主)・un-b(2/5)・un-c(3/6・他人・受け手)・un-t3p5(3/5)・un-t2p6(2/6)。
 -- 書き換えと削除の検査は、行数を返す補助 zz_rows(動的な文を呼んだ人の権限で流し、影響した行数を返す)で行う。
 begin;
-select plan(108);
+select plan(111);
 
 create function public.zz_claims(p_sub text, p_age interval default interval '1 minute')
 returns text
@@ -82,7 +82,7 @@ grant select on zz_tok to public;
 select is(
   (select a.attname::text || ':' || format_type(a.atttypid, a.atttypmod) || ':' || a.attnotnull::text
      from pg_attribute a where a.attrelid = 'public.shared_list_places'::regclass and a.attname = 'place_id'),
-  'place_id:uuid:true', 'U-1: place_id は uuid・not null');
+  'place_id:uuid:false', 'U-1: place_id は uuid(42 本目から null を許す = Google の番号の無い店)');
 select is(
   (select a.attnotnull from pg_attribute a where a.attrelid = 'public.shared_list_places'::regclass and a.attname = 'saved_place_id'),
   false, 'U-1: saved_place_id は null を許す');
@@ -94,8 +94,8 @@ select is(
 select is(
   (select array_agg(conname::text || ':' || pg_get_constraintdef(oid) order by conname) from pg_constraint
     where conrelid = 'public.shared_list_places'::regclass and contype in ('p', 'u')),
-  array['shared_list_places_pkey:PRIMARY KEY (shared_list_id, "position")', 'shared_list_places_shared_list_id_place_id_key:UNIQUE (shared_list_id, place_id)'],
-  'U-1: 一意は (shared_list_id, place_id) だけ(古い (shared_list_id, saved_place_id) は外した)');
+  array['shared_list_places_id_key:UNIQUE (id)', 'shared_list_places_pkey:PRIMARY KEY (shared_list_id, "position")', 'shared_list_places_shared_list_id_place_id_key:UNIQUE (shared_list_id, place_id)'],
+  'U-1: 一意の制約は (shared_list_id, place_id) と、42 本目で足した行の識別子 id(42 本目の部分一意の索引は 33 が見る)');
 select is(
   (select indexdef from pg_indexes where schemaname = 'public' and indexname = 'idx_shared_list_places_place'),
   'CREATE INDEX idx_shared_list_places_place ON public.shared_list_places USING btree (place_id)', 'U-1: place_id の索引');
@@ -203,7 +203,7 @@ select throws_ok(
   '23503', null, 'U-4: places に無い place_id は外部キーで拒否(23503)');
 select throws_ok(
   $$insert into public.shared_list_places (shared_list_id, position) values ((select id from zz_tok where name = 'ua1'), 9)$$,
-  '23502', null, 'U-4: saved_place_id も place_id も無い行は not null で拒否(23502)');
+  '42501', null, 'U-4: saved_place_id も place_id も無い行は、番号 3/6 の人には policy で拒否(42501。42 本目から、番号の無い店の門 share_shops_ok が見る)');
 select throws_ok(
   $$insert into public.shared_list_places (shared_list_id, position, saved_place_id) values ((select id from zz_tok where name = 'ua1'), 9, (select id from zz_sp where u = 'un-b' and g = 'seed_place_001'))$$,
   '42501', null, 'U-4: 他人の保存した店(un-b)は、自分のリストにも入れられない(42501)');
@@ -257,12 +257,16 @@ select is(
 select is(
   (select slp.saved_place_id from public.shared_list_places slp where slp.shared_list_id = (select id from zz_tok where name = 'ua1') and slp.position = 2),
   null::uuid, 'U-6: 保存していない店として入っていた店は、保存していない店のまま(saved_place_id は null)');
-select throws_ok(
-  $$insert into public.shared_list_places (shared_list_id, position, place_id) values ((select id from zz_tok where name = 'ua1'), 6, (select id from zz_pl where g = 'un_p_s'))$$,
-  '23505', null, 'U-6: 保存していない店の重なり(同じ店を保存していない店として 2 回)は飛ばさず 23505');
-select throws_ok(
-  $$insert into public.shared_list_places (shared_list_id, position, place_id) values ((select id from zz_tok where name = 'ua1'), 6, 'a0000000-0000-0000-0000-000000000002')$$,
-  '23505', null, 'U-6: 保存した店として入っている店を保存していない店として入れ直すのは 23505');
+-- 42 本目から、保存していない店を入れる向きの重なりも飛ばす(前は 23505 で文全体が落ちた)
+select is(
+  public.zz_rows($$insert into public.shared_list_places (shared_list_id, position, place_id) values ((select id from zz_tok where name = 'ua1'), 6, (select id from zz_pl where g = 'un_p_s'))$$),
+  0, 'U-6: 保存していない店の重なり(同じ店を保存していない店として 2 回)は、行を飛ばす(0 行)');
+select is(
+  public.zz_rows($$insert into public.shared_list_places (shared_list_id, position, place_id) values ((select id from zz_tok where name = 'ua1'), 6, 'a0000000-0000-0000-0000-000000000002')$$),
+  0, 'U-6: 保存した店として入っている店を保存していない店として入れ直すのも、行を飛ばす(0 行)');
+select is(
+  (select array_agg(slp.position::text order by slp.position) from public.shared_list_places slp where slp.shared_list_id = (select id from zz_tok where name = 'ua1')),
+  array['0', '1', '2', '3', '4'], 'U-6: 飛ばした後も、店は 5 行のまま');
 
 -- ===== U-5 保存していない店を入れても saved_places の行数は変わらない =====
 set local role postgres;
@@ -291,9 +295,13 @@ select throws_ok(
 select throws_ok(
   $$select * from public.create_shared_list('mix2', 30, jsonb_build_array(jsonb_build_object('place_id', gen_random_uuid(), 'memo', null)))$$,
   '23503', null, 'U-7: places に無い place_id は 23503');
-select throws_ok(
-  $$select * from public.create_shared_list('mix2', 30, jsonb_build_array(jsonb_build_object('place_id', (select id from zz_pl where g = 'un_p_a'), 'memo', null), jsonb_build_object('place_id', (select id from zz_pl where g = 'un_p_a'), 'memo', null)))$$,
-  '23505', null, 'U-7: 同じ保存していない店を 2 回渡すと 23505');
+select is(
+  (select count(*)::int from public.create_shared_list('mix2', 30, jsonb_build_array(jsonb_build_object('place_id', (select id from zz_pl where g = 'un_p_a'), 'memo', null), jsonb_build_object('place_id', (select id from zz_pl where g = 'un_p_a'), 'memo', null)))),
+  1, 'U-7: 同じ保存していない店を 2 回渡しても作れる(42 本目から、重なる行は飛ばす。保存した店と同じ)');
+select is(
+  (select array_agg(slp.position::text) from public.shared_list_places slp where slp.shared_list_id = (select id from public.shared_lists where name = 'mix2')),
+  array['0'], 'U-7: 入るのは 1 行だけ');
+select is(public.zz_rows($$delete from public.shared_lists where name = 'mix2'$$), 1, 'U-7: (片付け)上限 2 個の数えに残さない');
 select is(
   (select count(*)::int from public.create_shared_list('mix', 30, jsonb_build_array(
      jsonb_build_object('saved_place_id', (select id from zz_sp where u = 'un-c' and g = 'seed_place_003'), 'memo', 'mix-m'),
@@ -331,8 +339,8 @@ select is(
   1, 'U-8: 別のリストは別の店だけ');
 select is(
   (select pg_get_function_result(oid) from pg_proc where oid = 'public.shared_list_view(text)'::regprocedure),
-  'TABLE(list_name text, expires_at timestamp with time zone, "position" smallint, google_place_id text, source_url text, source_title text, memo text, votes integer, voters text[])',
-  'U-8: 戻りの 9 列の名前と型は変わらない');
+  'TABLE(list_name text, expires_at timestamp with time zone, "position" smallint, google_place_id text, source_url text, source_title text, memo text, votes integer, voters text[], row_id uuid, shop_name text, genre text, area text, shop_latitude double precision, shop_longitude double precision)',
+  'U-8: 前からの 9 列の名前と型は変わらない(42 本目で末尾に 6 列)');
 
 -- ===== U-9 投票(5 引数)は保存していない店の google_place_id も照らす =====
 select is(public.shared_list_vote((select token from zz_tok where name = 'ua1'), 'nick1', 'cast', 1::smallint, 'un_p_a'), 'cast', 'U-9: 保存していない店(位置 1)に、店の印が合えば cast');
@@ -370,15 +378,15 @@ select is(
     where slp.shared_list_id = (select id from zz_tok where name = 'ua1') and slp.position = 1),
   'true:true:un-a:true', 'U-14: 保存していない店の行は、id・memo が null・place_id は行の place_id・user_id は本人の sub の作った 1 行');
 select is(
-  (select count(*)::int from public.saved_places(row((select id from zz_tok where name = 'ua1'), 0::smallint, (select id from zz_sp where u = 'un-a' and g = 'seed_place_001'), null::text, (select id from zz_pl where g = 'seed_place_001'))::public.shared_list_places)),
+  (select count(*)::int from public.saved_places(row((select id from zz_tok where name = 'ua1'), 0::smallint, (select id from zz_sp where u = 'un-a' and g = 'seed_place_001'), null::text, (select id from zz_pl where g = 'seed_place_001'), gen_random_uuid(), null::bigint, null::text, null::text, null::text, null::numeric, null::numeric)::public.shared_list_places)),
   1, 'U-14: 持ち主の保存した店の行は、持ち主が呼べば返る');
 select public.zz_claims('un-c');
 select is(
-  (select count(*)::int from public.saved_places(row((select id from zz_tok where name = 'ua1'), 0::smallint, (select id from zz_sp where u = 'un-a' and g = 'seed_place_001'), null::text, (select id from zz_pl where g = 'seed_place_001'))::public.shared_list_places)),
+  (select count(*)::int from public.saved_places(row((select id from zz_tok where name = 'ua1'), 0::smallint, (select id from zz_sp where u = 'un-a' and g = 'seed_place_001'), null::text, (select id from zz_pl where g = 'seed_place_001'), gen_random_uuid(), null::bigint, null::text, null::text, null::text, null::numeric, null::numeric)::public.shared_list_places)),
   0, 'U-14: 他人が呼んでも、保存した店の行は RLS で 0 行(他人の保存した店は見えない)');
 select public.zz_claims('un-a', interval '31 days');
 select is(
-  (select count(*)::int from public.saved_places(row((select id from zz_tok where name = 'ua1'), 1::smallint, null::uuid, null::text, (select id from zz_pl where g = 'un_p_a'))::public.shared_list_places)),
+  (select count(*)::int from public.saved_places(row((select id from zz_tok where name = 'ua1'), 1::smallint, null::uuid, null::text, (select id from zz_pl where g = 'un_p_a'), gen_random_uuid(), null::bigint, null::text, null::text, null::text, null::numeric, null::numeric)::public.shared_list_places)),
   0, 'U-14: 失効したログインは、保存していない店の行の作った 1 行も返さない(0 行)');
 select is(
   (select p.provolatile::text || ':' || p.proretset::text || ':' || p.prorows::text || ':' || p.prosecdef::text || ':' || (p.proconfig = array['search_path=""'])::text

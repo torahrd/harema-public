@@ -6,7 +6,6 @@ import { useId, useLayoutEffect, useRef, type MouseEvent, type ReactNode } from 
 import { LOCALES, LOCALE_NAMES, legalPath, matchLocale } from '@harema/shared/i18n'
 import { settingsGroups, sortMemoLists, type MemoList, type SettingsGate, type SettingsItem } from '@harema/shared/memo'
 import { asLines } from '@/i18n/lines'
-import { pathWithList } from '@/lib/lists/list-filter-url'
 import { setLook, type MemoLook } from '@/lib/look'
 import { usePinSettings } from '@/lib/pin-settings/context'
 import { ActionError } from '../../_auth-ui/action-error'
@@ -32,8 +31,8 @@ export type SettingsDialog = 'username' | 'display' | 'withdraw'
 
 export type MemoSettingsProps = {
   lists: readonly MemoList[]
-  /** 一覧で選んでいるリスト。進む先の画面に引き継ぐ。 */
-  listId: string | null
+  /** 「一時リスト」を開く。入口が閉じている人には渡さない。 */
+  onTemps: (() => void) | undefined
   gate: Pick<SettingsGate, 'language' | 'addHome' | 'import'>
   onBack: () => void
   onAddHome: () => void
@@ -49,7 +48,7 @@ export type MemoSettingsProps = {
 /** 「設定」。リストを作る・直す・外観・言語・ほかの画面への入口・アカウント・規約・退会。 */
 export function MemoSettings({
   lists,
-  listId,
+  onTemps,
   gate,
   onBack,
   onAddHome,
@@ -174,7 +173,11 @@ export function MemoSettings({
     ),
     display: () => button(drawer('itemDisplay'), () => onDialog('display')),
     addHome: () => button(drawer('itemAddHome'), onAddHome),
-    lists: () => page(pathWithList('/lists', listId), shared('title')),
+    lists: () => (
+      <button type="button" data-temps="" className={link} onClick={act(() => onTemps?.())}>
+        {shared('title')}
+      </button>
+    ),
     import: () => page('/import', placeImport('title')),
     username: () => button(drawer('itemUsername'), () => onDialog('username')),
     logout: () => (
@@ -263,7 +266,7 @@ export function MemoSettings({
           </div>
         </div>
       </div>
-      {settingsGroups({ ...gate, display: pinOpen, lists: listsOpen }).map((group) => (
+      {settingsGroups({ ...gate, display: pinOpen, lists: onTemps !== undefined }).map((group) => (
         <div
           key={group.name}
           className={group.name === 'language' ? undefined : 'memo-settings-section'}

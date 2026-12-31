@@ -15,7 +15,7 @@ import { createImportDeps } from '@/lib/places/import-deps'
  *
  * 取り直し:
  * - `/import` は、初めから保存済みだった店のほかが 1 つでも在る時(件数を取った回と、一時リストに入れた回)。残りの件数と印を新しくする。
- * - 保存した店とリストを読む page は、保存した店が在るか、追加先の結果が在る時。一時リストなら、その詳細の page も。
+ * - 保存した店とリストを読む page は、保存した店が在るか、追加先の結果が在る時。一時リストは `/memo` が読む。
  */
 export async function importPlaces(input: unknown): Promise<ImportPlacesResult> {
   const work = runImportPlaces(input, {
@@ -31,7 +31,6 @@ export async function importPlaces(input: unknown): Promise<ImportPlacesResult> 
     revalidatePath('/map')
     revalidatePath('/saved')
     revalidatePath('/lists')
-    if (result.target?.state === 'ok' && result.target.kind === 'shared') revalidatePath('/lists/shared/[id]', 'page')
   }
   return result
 }

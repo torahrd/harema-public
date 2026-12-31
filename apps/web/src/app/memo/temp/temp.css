@@ -1,0 +1,522 @@
+/*
+ * 一時リストの画面(店を選択・送る前の確かめ・設定の一覧・開いた所・シート)。色・字・列は memo.css の変数、確かめの窓は memo-shop.css。
+ * 寸法は harema#509 で決まった見た目。memo.css のほうが後に読まれるので、`.memo-*` の値を替える所は、詳しさを上げて勝たせる。
+ */
+
+/* 画面の箱。上の空きは「設定」と同じ */
+.memo-over.mt-screen {
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--memo-sa) + 46px) 0 calc(var(--memo-sb) + 26px);
+}
+.mt-screen > * {
+  flex: none;
+}
+
+/* 「戻る」・題・右のボタン */
+.memo-head.mt-head {
+  position: relative;
+  align-items: start;
+}
+.mt-title {
+  min-width: 0;
+  margin: 0;
+  padding: 4px 0;
+  font: 400 25px/40px var(--memo-font);
+  letter-spacing: normal;
+  color: var(--memo-ink);
+  overflow-wrap: anywhere;
+}
+.mt-head-send {
+  position: absolute;
+  top: 0;
+  right: calc(var(--memo-right) - 12px);
+  height: 48px;
+  padding: 0 12px;
+  font-size: 17px;
+  line-height: 48px;
+}
+/* 題は、右の「送る」に重ならない所で折る */
+.mt-opened .mt-title {
+  padding-right: 64px;
+}
+.mt-head > .memo-head-back:disabled {
+  opacity: 0.55;
+}
+
+/* 右の列にそろえる物 */
+.mt-side {
+  margin: 0;
+  padding: 0 var(--memo-right) 0 calc(var(--memo-left) + var(--memo-gap));
+}
+.mt-link {
+  color: inherit;
+  text-align: left;
+  text-decoration: underline 1px var(--memo-ul);
+  text-underline-offset: 7px;
+}
+/* 文ごとの行。句読点の後で折れる */
+.mt-line {
+  display: block;
+}
+/* 句や店のメモが幅より長い時は、語の途中で折らない。auto-phrase を知らない WebKit は、日本語の文を下の切れ目だけで折る(店のメモは字ごと) */
+.mt-line:lang(ja) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.mt-line,
+.mt-line:lang(ja),
+.mt-memo {
+  word-break: auto-phrase;
+}
+.mt-line > span {
+  display: inline-block;
+}
+/* 句の中の切れ目(幅の無い空き)。`<wbr>` は、読み上げの字に空白が入る */
+.mt-line > span > span + span::before {
+  content: '\200B';
+  content: '\200B' / '';
+}
+.mt-note {
+  font-size: 14px;
+  line-height: 23px;
+  color: var(--memo-sub);
+  text-wrap: pretty;
+}
+
+/* 印の丸(同意は四角) */
+.mt-check {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--memo-sub);
+  border-radius: 50%;
+}
+.mt-check[data-square] {
+  width: 18px;
+  height: 18px;
+  border-radius: 0;
+}
+.mt-check[data-on] {
+  border-color: var(--memo-ink);
+  background: var(--memo-ink);
+  color: var(--memo-bg);
+}
+
+/* 店の行 */
+.mt-rows,
+.mt-lists {
+  margin-top: 12px;
+}
+/* 票の字(名前を含む)が長い時は、名前を切らずに折る。場所の字は縮めない */
+.mt-place > .memo-place-text {
+  flex: none;
+  max-width: 60%;
+}
+.mt-place > .memo-place-text:last-child {
+  flex: 0 1 auto;
+  max-width: none;
+}
+.mt-votes {
+  min-width: 0;
+  color: var(--memo-ink);
+  overflow-wrap: anywhere;
+}
+.mt-memo {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+  line-height: 23px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.mt-write-memo {
+  width: fit-content;
+  color: var(--memo-sub);
+  text-decoration: underline 1px var(--memo-ul);
+  text-underline-offset: 5px;
+}
+/* ペン。見た目は一覧の末尾のペンと同じ */
+.mt-pen {
+  align-self: flex-start;
+  height: 48px;
+  margin-top: 6px;
+  color: var(--memo-sub);
+}
+.mt-pen > .memo-icon {
+  display: block;
+  margin-left: -2.5px;
+  opacity: 0.75;
+}
+
+/* 「店を選択」の頭。一覧と地図のタブより上、重なる画面より下 */
+.mt-pick-head {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 7;
+  padding-top: calc(var(--memo-sa) + 46px);
+  background: var(--memo-bg);
+}
+.memo-row.mt-pick-row {
+  padding-right: calc(var(--memo-right) + 36px);
+}
+.mt-pick-row > .mt-check {
+  position: absolute;
+  right: var(--memo-right);
+  top: calc(50% - 11px);
+}
+.mt-pick-row[aria-checked='false'] .memo-row-main > .memo-name {
+  color: var(--memo-sub);
+}
+
+/* 送る前の確かめ。店の並びだけを送り、同意と「送る」は下に置いたままにする */
+.memo-over.mt-send {
+  overflow: hidden;
+  padding: 0;
+}
+.mt-send > .mt-scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+  padding: calc(var(--memo-sa) + 46px) 0 20px;
+}
+.mt-scroll::-webkit-scrollbar {
+  display: none;
+}
+.mt-setting {
+  display: grid;
+  grid-template-columns: var(--memo-left) minmax(0, 1fr);
+  column-gap: var(--memo-gap);
+  align-items: baseline;
+  margin-top: 6px;
+  padding-right: var(--memo-right);
+  line-height: 46px;
+}
+.mt-setting-first {
+  margin-top: 14px;
+}
+.mt-setting-side {
+  text-align: right;
+  font-size: 14px;
+  color: var(--memo-sub);
+}
+.mt-setting > .mt-link {
+  justify-self: start;
+  max-width: 100%;
+}
+/* 書く欄。下に短い線 */
+.mt-field {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+.mt-field > input,
+.mt-memo-field {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  appearance: none;
+  background: none;
+  color: var(--memo-ink);
+  caret-color: var(--memo-ink);
+  font: 400 18px/46px var(--memo-font);
+}
+.mt-field > input {
+  height: 46px;
+}
+.mt-field::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 3px;
+  width: var(--memo-line);
+  height: 1px;
+  background: var(--memo-ink);
+}
+.mt-foot {
+  padding: 14px var(--memo-right) calc(var(--memo-sb) + 14px) 30px;
+  background: var(--memo-bg);
+}
+.mt-foot-note {
+  font-size: 13px;
+  line-height: 22px;
+  color: var(--memo-sub);
+}
+.mt-consent {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  margin-top: 6px;
+  padding: 6px 0;
+  font-size: 14px;
+  line-height: 24px;
+  cursor: pointer;
+}
+.mt-consent > input {
+  position: absolute;
+  left: -13px;
+  top: -4px;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.mt-consent > input:focus-visible + .mt-check {
+  outline: 1px solid var(--memo-sub);
+  outline-offset: 3px;
+}
+.mt-consent > .mt-check {
+  margin: 3px 12px 0 0;
+}
+.mt-consent a {
+  color: inherit;
+  text-decoration: underline 1px var(--memo-ul);
+  text-underline-offset: 6px;
+}
+.mt-phrase {
+  display: inline-block;
+}
+
+/* 下の段(左 = 外す、右 = 決める) */
+.mt-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-top: 4px;
+}
+.mt-actions[data-end] {
+  justify-content: flex-end;
+}
+.mt-actions > button {
+  min-height: 48px;
+  font-size: 17px;
+  line-height: 48px;
+  text-align: left;
+  text-wrap: balance;
+}
+.mt-actions > button:disabled,
+.memo-bar-send:disabled,
+.mt-head-send:disabled {
+  color: var(--memo-sub);
+  opacity: 0.55;
+  cursor: default;
+}
+.mt-actions > .mt-sub {
+  color: var(--memo-sub);
+}
+
+/* 書く所 */
+.mt-title > .mt-field > input {
+  height: 40px;
+  font-size: 22px;
+  line-height: 40px;
+}
+.mt-title > .mt-field::after {
+  content: none;
+}
+.mt-title > .mt-field > .memo-line {
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+}
+.mt-write-note {
+  padding-top: 2px;
+  padding-bottom: 8px;
+}
+.memo-row.mt-candidate[data-raw] {
+  align-items: start;
+}
+
+/* 設定の「一時リスト」 */
+.mt-create {
+  align-self: flex-start;
+  margin-top: 8px;
+  line-height: 46px;
+  text-align: left;
+  color: var(--memo-sub);
+}
+
+/* 開いた所 */
+.mt-under {
+  margin-top: -2px;
+  font-size: 14px;
+  line-height: 23px;
+  color: var(--memo-sub);
+}
+.mt-under > .mt-link {
+  position: relative;
+}
+.mt-under > .mt-link::before {
+  content: '';
+  position: absolute;
+  inset: -11px -8px;
+}
+.mt-opened > .mt-rows,
+.mt-failed {
+  margin-top: 20px;
+}
+.mt-tools {
+  font-size: 15px;
+  line-height: 40px;
+  color: var(--memo-sub);
+}
+.mt-tools > .mt-link {
+  display: inline-block;
+  min-height: 40px;
+}
+.mt-delete {
+  margin-top: auto;
+  padding: 40px 30px 0;
+  color: var(--memo-sub);
+}
+.mt-delete > button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 48px;
+  margin-bottom: -12px;
+  font-size: 14px;
+}
+
+/* 下から出るシートと、確かめの窓の置き場。重なる画面(10)より上、知らせ(32)より下 */
+.mt-top {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+}
+.mt-top + .mt-top {
+  z-index: 21;
+}
+.mt-veil {
+  position: absolute;
+  inset: 0;
+  background: #0009;
+  animation: mt-veil 0.2s;
+}
+@keyframes mt-veil {
+  from {
+    opacity: 0;
+  }
+}
+/* キーボードの分は下の余白で空ける。シートごと上げると、キーボードの上に後ろの幕が帯になって見える */
+.mt-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: calc(100% - var(--memo-sa) - 24px - var(--mt-hidden, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 20px 22px calc(var(--memo-sb) + 22px + var(--mt-lift, 0px) + var(--mt-keyboard, 0px));
+  background: var(--memo-bg);
+  outline: none;
+  animation: memo-up 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (prefers-color-scheme: dark) {
+  .mt-sheet {
+    background: #171918;
+  }
+}
+/* 画面の下の縁の帯(globals.css)も、シートの色に合わせる */
+@media (prefers-color-scheme: dark) {
+  body:has(.memo .mt-sheet) .edge-tint-bottom {
+    background: #171918;
+  }
+}
+@media (min-width: 800px) {
+  body:has(.memo .mt-sheet) .edge-tint-bottom {
+    background: var(--memo-bg);
+  }
+}
+.mt-sheet-name {
+  display: block;
+  font-size: 20px;
+  line-height: 30px;
+  overflow-wrap: anywhere;
+}
+.mt-sheet-label {
+  margin: 6px 0 4px;
+  font-size: 14px;
+  line-height: 23px;
+  color: var(--memo-sub);
+}
+.mt-memo-field {
+  max-height: 180px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--memo-ul);
+  resize: none;
+  font-size: 16px;
+  line-height: 30px;
+  field-sizing: content;
+}
+.mt-help {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 23px;
+  color: var(--memo-sub);
+}
+.mt-help.mt-error {
+  color: var(--memo-ink);
+}
+.mt-saved-memo {
+  margin: 14px 0 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.mt-use-memo {
+  font-size: 15px;
+  line-height: 40px;
+}
+.mt-sheet > .mt-actions {
+  margin-top: 6px;
+}
+.mt-days {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.mt-field[data-short] {
+  width: 26px;
+}
+.mt-field[data-short] > input {
+  height: 44px;
+  font-size: 22px;
+  line-height: 44px;
+}
+.mt-days-unit {
+  margin-left: 10px;
+  font-size: 16px;
+}
+.mt-days-until {
+  margin-left: 18px;
+  font-size: 16px;
+  color: var(--memo-sub);
+}
+
+/* 広い画面。列の幅と左端は memo.css の `.memo-over` と同じ */
+@media (min-width: 800px) {
+  .mt-pick-head,
+  .mt-top {
+    right: auto;
+    width: 393px;
+  }
+}
+@media (min-width: 1180px) {
+  .mt-top {
+    left: 393px;
+  }
+}

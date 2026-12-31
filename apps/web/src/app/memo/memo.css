@@ -403,6 +403,38 @@ body:has(.memo) .edge-tint {
   position: absolute;
   inset: -4px -20px -4px -14px;
 }
+/* 「一覧」をもう一度押すと出る「一時リストを作成する」。後ろの本文は薄くする */
+.memo-bar-entry {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--memo-bar-h) - 2px);
+  z-index: 6;
+  padding: 14px var(--memo-right) 4px calc(var(--memo-bar-left) + 4px);
+  background: var(--memo-bg);
+}
+.memo-bar-entry > button {
+  padding: 0 8px;
+  font-size: 17px;
+  line-height: 46px;
+  text-align: left;
+}
+.memo-view:has(~ .memo-bar-entry) {
+  opacity: 0.22;
+}
+/* 「店を選択」の間の、帯の右のボタン */
+.memo-bar-send {
+  height: 48px;
+  margin-left: auto;
+  padding-left: 14px;
+  font-size: 17px;
+  line-height: 48px;
+  white-space: nowrap;
+}
+/* 「店を選択」の間は、頭の「戻る・店を選択」の分だけ、一覧と地図を下げる(どちらの寸法も `--memo-sa` から数える) */
+.memo[data-pick] .memo-view {
+  --memo-sa: calc(env(safe-area-inset-top, 0px) + 78px);
+}
 @media (max-width: 359px) {
   .memo-bar-item {
     padding: 0 9px;
@@ -726,6 +758,10 @@ body:has(.memo) .edge-tint {
   }
   .memo-view[data-view='map'] {
     left: 393px;
+  }
+  /* 「店を選択」の頭は、左の列だけに在る */
+  .memo[data-pick] .memo-view[data-view='map'] {
+    --memo-sa: env(safe-area-inset-top, 0px);
   }
   .memo-view[data-off] {
     visibility: visible;

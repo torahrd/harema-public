@@ -66,6 +66,35 @@ describe('W-3 Google を呼ばない', () => {
     }
   }
 
+  it('T-4 受け取った人の画面から辿れるファイルに、地図の SDK・店の API・作る側の画面が 1 つも無い', () => {
+    const at = (from, spec) => {
+      const base = spec.startsWith('@/') ? join(SRC, spec.slice(2)) : spec.startsWith('.') ? join(from, '..', spec) : null
+      return base === null ? null : (['.ts', '.tsx', '/index.ts', ''].map((tail) => base + tail).find((path) => /\.tsx?$/.test(path) && existsSync(path)) ?? null)
+    }
+    const seen = new Set()
+    const queue = [join(SRC, 'app/(app)/s/[token]/page.tsx')]
+    while (queue.length > 0) {
+      const file = queue.pop()
+      if (seen.has(file)) continue
+      seen.add(file)
+      const source = readFileSync(file, 'utf8')
+      // Server Action の先は、ブラウザに入らない(中身は上の検査が見る)。
+      if (/^\s*['"]use server['"]/.test(source)) continue
+      const specs = importSpecifiers(source)
+      for (const spec of specs) {
+        assert.ok(!/@vis\.gl|googlemaps|details-cache|lib\/places|shop-names/.test(spec), `${file.slice(SRC.length)} が ${spec} を import している`)
+        const next = at(file, spec)
+        if (next !== null) queue.push(next)
+      }
+      assert.doesNotMatch(code(source), /importLibrary|maps\.googleapis\.com|places\.googleapis\.com/, file.slice(SRC.length))
+    }
+    const names = [...seen].map((file) => file.slice(SRC.length))
+    for (const name of ['app/shared-list/view-screen.tsx', 'app/shared-list/guest-shop.tsx', 'app/memo/temp/temp-ui.tsx', 'lib/shared-lists/view-read.ts']) {
+      assert.ok(names.includes(name), name)
+    }
+    assert.deepEqual(names.filter((name) => /memo-app|use-temp-draft|create-draft|home-resume/.test(name)), [])
+  })
+
   it('見る画面の読みは cookie を読まない anon の client だけ(createAnonSupabase は cookies を呼ばない)', () => {
     const src = readFileSync(join(SRC, 'lib/auth/session.ts'), 'utf8')
     const start = src.indexOf('export function createAnonSupabase')
@@ -131,14 +160,14 @@ describe('W-10 Cookie と端末の保存を使わない・ブラウザから DB 
     }
   })
 
-  it('localStorage・indexedDB を使わない。sessionStorage は added-notice.ts(足す途中の帯で入れた後に詳細で出す知らせの 1 回の合図)・pending-return.ts(まとめて保存でログインする時の戻り先)・create-draft.ts(作る途中の下書き)の 3 か所だけ', () => {
+  it('localStorage・indexedDB を使わない。sessionStorage は pending-return.ts(まとめて保存でログイン・同意する時の戻り先)・create-draft.ts(作る途中の下書き)の 2 か所だけ', () => {
     const usingSession = []
     for (const file of files) {
       const body = code(readFileSync(file, 'utf8'))
       assert.doesNotMatch(body, /localStorage|indexedDB/i, file.slice(SRC.length))
       if (/sessionStorage/.test(body)) usingSession.push(file.slice(SRC.length))
     }
-    assert.deepEqual(usingSession, ['lib/shared-lists/added-notice.ts', 'lib/shared-lists/create-draft.ts', 'lib/shared-lists/pending-return.ts'])
+    assert.deepEqual(usingSession, ['lib/shared-lists/create-draft.ts', 'lib/shared-lists/pending-return.ts'])
   })
 
   it("'use client' のファイルが @supabase/* を import しない(ブラウザから DB へ直に行かない)", () => {

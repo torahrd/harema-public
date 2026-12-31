@@ -31,6 +31,32 @@ export function putPendingSharedListReturn(
   }
 }
 
+/** 置いた字から戻り先を取り出す。形・道・期限が外れた物は null。 */
+function parsePending(raw: string | null, now: number): string | null {
+  if (raw === null) return null
+  let json: unknown
+  try {
+    json = JSON.parse(raw)
+  } catch {
+    return null
+  }
+  if (typeof json !== 'object' || json === null) return null
+  const { v, path, createdAt } = json as { v?: unknown; path?: unknown; createdAt?: unknown }
+  if (v !== 1 || !isSharedListReturnPath(path) || typeof createdAt !== 'number' || !Number.isFinite(createdAt)) return null
+  const age = now - createdAt
+  if (age > SHARED_LIST_TTL_MS || age < -SHARE_HANDOFF_FUTURE_SKEW_MS) return null
+  return path
+}
+
+/** 戻り先が在るか(消さない)。改定のお知らせが要る人を、同意の前に戻さないために見る(`hasPendingShare` と同じ役)。 */
+export function hasPendingSharedListReturn(getStorage: GetStorage = defaultStorage, now: number = Date.now()): boolean {
+  try {
+    return parsePending(getStorage().getItem(SHARED_LIST_RETURN_KEY), now) !== null
+  } catch {
+    return false
+  }
+}
+
 /** 読んだら消す。形・道・期限が外れた物は null。 */
 export function takePendingSharedListReturn(
   getStorage: GetStorage = defaultStorage,
@@ -48,17 +74,5 @@ export function takePendingSharedListReturn(
   } catch {
     return null
   }
-  if (raw === null) return null
-  let json: unknown
-  try {
-    json = JSON.parse(raw)
-  } catch {
-    return null
-  }
-  if (typeof json !== 'object' || json === null) return null
-  const { v, path, createdAt } = json as { v?: unknown; path?: unknown; createdAt?: unknown }
-  if (v !== 1 || !isSharedListReturnPath(path) || typeof createdAt !== 'number' || !Number.isFinite(createdAt)) return null
-  const age = now - createdAt
-  if (age > SHARED_LIST_TTL_MS || age < -SHARE_HANDOFF_FUTURE_SKEW_MS) return null
-  return path
+  return parsePending(raw, now)
 }

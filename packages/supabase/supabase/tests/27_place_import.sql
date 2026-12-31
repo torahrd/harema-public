@@ -7,13 +7,14 @@
 \set user_total 100
 \set all_total 600
 begin;
-select plan(175);
+select plan(177);
 
--- 本物の改定の行(ポリシー 9 以上)が後で足されても、同じ行で見る。
-delete from private.legal_revisions where doc = 'privacy' and version >= 9;
--- ポリシー 8 は取り込みの改定ではない(harema#451)。適用済みで在っても、取り込みの門は開かない。本物の行が在れば、適用の日時だけを替える。
+-- 取り込みの門の番号は、43 本目(harema#509)でポリシー 9 から 10 に置き直した。
+-- 本物の改定の行(ポリシー 10 以上)が後で足されても、同じ行で見る。
+delete from private.legal_revisions where doc = 'privacy' and version >= 10;
+-- ポリシー 8(harema#451)と 9(harema#509)は取り込みの改定ではない。適用済みで在っても、取り込みの門は開かない。本物の行が在れば、適用の日時だけを替える。
 insert into private.legal_revisions (doc, version, revised_on, effective_at, notice, builtin_text, notice_ja, notice_en)
-values ('privacy', 8, current_date, now() - interval '1 day', true, false, array['仮'], array['tmp'])
+select 'privacy', v, current_date, now() - interval '1 day', true, false, array['仮'], array['tmp'] from unnest(array[8, 9]) v
 on conflict (doc, version) do update set effective_at = excluded.effective_at;
 -- 合計は saved_places の全行を数えるので、seed の行を外して数を決める。
 delete from public.saved_places;
@@ -55,11 +56,11 @@ $f$;
 insert into public.places (google_place_id) select 'zz-import-' || n from generate_series(1, 700) n;
 
 insert into public.profiles (id, username)
-select 'pi-' || c, 'pi' || c from unnest(array['a', 'b', 'c', 'd', 'e', 'f', 'old', 'eight', 'none']) c;
+select 'pi-' || c, 'pi' || c from unnest(array['a', 'b', 'c', 'd', 'e', 'f', 'old', 'eight', 'nine', 'none']) c;
 insert into public.user_agreements (user_id, agreed_terms_version, agreed_privacy_version, version_agreed_at)
-select 'pi-' || c, 3, 9, now() from unnest(array['a', 'b', 'c', 'd', 'e', 'f']) c;
+select 'pi-' || c, 3, 10, now() from unnest(array['a', 'b', 'c', 'd', 'e', 'f']) c;
 insert into public.user_agreements (user_id, agreed_terms_version, agreed_privacy_version, version_agreed_at)
-values ('pi-old', 3, 7, now()), ('pi-eight', 3, 8, now());
+values ('pi-old', 3, 7, now()), ('pi-eight', 3, 8, now()), ('pi-nine', 5, 9, now());
 
 -- ===== P-3: 門 =====
 -- 行が無い
@@ -67,20 +68,20 @@ set local role authenticated;
 select public.zz_claims('pi-a');
 select is(
   (select import_open::text || '|' || public.zz_left() from public.place_import_state()),
-  'false|0,0,0,0', 'P-3: (privacy, 9) の行が無い間は、番号 9 の人にも閉じる(偽・4 つとも 0)');
+  'false|0,0,0,0', 'P-3: (privacy, 10) の行が無い間は、番号 10 の人にも閉じる(偽・4 つとも 0)');
 select is((select count(*)::int from public.place_import_state()), 1, 'P-3: 閉じていても必ず 1 行');
 select throws_ok($$select * from public.claim_place_import(1)$$, '42501', 'place_import_closed', 'P-3: 行が無い間は claim が 42501');
 set local role postgres;
 
 insert into private.legal_revisions (doc, version, revised_on, effective_at, notice, builtin_text, notice_ja, notice_en)
-values ('privacy', 9, current_date, now() + interval '1 microsecond', true, false, array['仮'], array['tmp']);
+values ('privacy', 10, current_date, now() + interval '1 microsecond', true, false, array['仮'], array['tmp']);
 -- 適用の直前(1 マイクロ秒前)
 set local role authenticated;
 select is((select import_open from public.place_import_state()), false, 'P-3: 適用の 1 マイクロ秒前は閉じる');
 select throws_ok($$select * from public.claim_place_import(1)$$, '42501', 'place_import_closed', 'P-3: 適用の前は claim が 42501');
 set local role postgres;
 -- 適用の瞬間
-update private.legal_revisions set effective_at = now() where doc = 'privacy' and version = 9;
+update private.legal_revisions set effective_at = now() where doc = 'privacy' and version = 10;
 set local role authenticated;
 select is(
   (select import_open::text || '|' || public.zz_left() from public.place_import_state()),
@@ -92,6 +93,9 @@ select is((select import_open from public.place_import_state()), false, 'P-3: �
 select throws_ok($$select * from public.claim_place_import(1)$$, '42501', 'place_import_closed', 'P-3: 番号 7 の人の claim は 42501');
 select public.zz_claims('pi-eight');
 select is((select import_open from public.place_import_state()), false, 'P-3: (privacy, 8) が適用済みで、番号 8 に同意した人にも閉じる');
+select public.zz_claims('pi-nine');
+select is((select import_open from public.place_import_state()), false, 'P-3: ポリシー 9 では取り込みは閉じたまま((privacy, 9) が適用済みで、番号 9 に同意した人)');
+select throws_ok($$select * from public.claim_place_import(1)$$, '42501', 'place_import_closed', 'P-3: 番号 9 の人の claim は 42501');
 select public.zz_claims('pi-none');
 select is((select import_open from public.place_import_state()), false, 'P-3: 同意の行が無い人には閉じる');
 select throws_ok($$select * from public.claim_place_import(1)$$, '42501', 'place_import_closed', 'P-3: 同意の行が無い人の claim は 42501');
@@ -361,7 +365,7 @@ delete from public.lists;
 delete from public.shared_lists;
 insert into public.profiles (id, username) select 'im-' || c, 'im' || c from unnest(array['a', 'b', 'c', 'd', 'e', 'low', 'x']) c;
 insert into public.user_agreements (user_id, agreed_terms_version, agreed_privacy_version, version_agreed_at)
-select 'im-' || c, case c when 'low' then 2 when 'x' then 1 else 3 end, case c when 'x' then 4 else 9 end, now()
+select 'im-' || c, case c when 'low' then 2 when 'x' then 1 else 3 end, case c when 'x' then 4 else 10 end, now()
   from unnest(array['a', 'b', 'c', 'd', 'e', 'low', 'x']) c;
 -- 架空の店 p_from〜p_to の入力(メモは「メモ<番号>」)。
 create function public.zz_in(p_from integer, p_to integer, p_saved boolean default false)
@@ -595,7 +599,7 @@ select throws_ok(
   $$select public.zz_run(jsonb_build_array(jsonb_build_object('place_id', gen_random_uuid(), 'memo', null, 'saved', false)), null)$$,
   '23503', null, 'D-7: places に無い店は断る');
 
--- D-8: 規約 2・ポリシー 9 の人
+-- D-8: 規約 2・ポリシー 10 の人
 set local role postgres;
 insert into public.shared_lists (user_id, name) values ('im-low', '今ある物');
 set local role authenticated;

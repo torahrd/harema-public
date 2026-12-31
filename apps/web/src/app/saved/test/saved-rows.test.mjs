@@ -50,13 +50,11 @@ describe('店名をどこから出すか', () => {
     assert.deepEqual(['g1', 'g2', 'g3', 'g3'].map((id) => claimDisplayFetch(id, named, started)), [false, false, true, false])
     assert.deepEqual([...started], ['g3'])
   })
-  it('画面: 取る口は 1 つで、その判定を通る。行と一時リストを作るシートは、名前の在る店の表示も持つ', () => {
+  it('画面: 取る口は 1 つで、その判定を通る。行は、名前の在る店の表示も持つ', () => {
     const src = read('../saved-list-screen.tsx')
     assert.equal(src.split('loadDisplay(').length - 1, 1)
     assert.match(src, /if \(!claimDisplayFetch\(googlePlaceId, named, startedRef\.current\)\) return\s+void loadDisplay\(places, googlePlaceId\)/)
     assert.ok(src.includes('new Map([...displays, ...named])'))
     assert.ok(src.includes('display={shownDisplays.get(row.googlePlaceId)}'))
-    assert.ok(src.includes('displays={shownDisplays}'))
-    assert.ok(src.includes('ensureName={handleRowVisible}'))
   })
 })

@@ -119,9 +119,9 @@ set local role postgres;
 select public.zz_claims('sg-48');
 select is(private.place_import_ok(), false, 'G-6: 番号 (4,8) の人の取り込みの門は偽');
 insert into private.legal_revisions (doc, version, revised_on, effective_at, notice, builtin_text, notice_ja, notice_en)
-values ('privacy', 9, current_date, now() - interval '1 minute', true, false, array['仮'], array['tmp']);
-select is(private.place_import_ok(), false, 'G-6: 取り込みの改定の行(ポリシー 9)が適用済みでも、番号 (4,8) の人の取り込みの門は偽');
-delete from private.legal_revisions where doc = 'privacy' and version = 9;
+values ('privacy', 10, current_date, now() - interval '1 minute', true, false, array['仮'], array['tmp']);
+select is(private.place_import_ok(), false, 'G-6: 取り込みの改定の行(ポリシー 10)が適用済みでも、番号 (4,8) の人の取り込みの門は偽');
+delete from private.legal_revisions where doc = 'privacy' and version = 10;
 
 -- ===== G-7: 置き直した関数の権限と設定 =====
 select is(

@@ -112,11 +112,10 @@ const LIST = { id: 'l1', name: '作り物のリスト', color: '#000000' }
 function settings(over = {}) {
   const props = {
     lists: [LIST],
-    listId: null,
     gate: { language: true, addHome: true, import: true },
     takeTop: () => 0,
     ...Object.fromEntries(
-      ['onBack', 'onAddHome', 'onDialog', 'onBusyChange', 'onLeave'].map((name) => [
+      ['onBack', 'onAddHome', 'onDialog', 'onBusyChange', 'onLeave', 'onTemps'].map((name) => [
         name,
         (...args) => h.log.push([name, ...args]),
       ]),
@@ -213,7 +212,7 @@ describe('行の並び', () => {
   })
   it('言語の行が無ければ、左の字は次の行に付く。リストを開けない人には、リストと一時リストが無い', () => {
     h.app.listsOpen = false
-    const { all } = settings({ gate: { language: false, addHome: false, import: false } })
+    const { all } = settings({ onTemps: undefined, gate: { language: false, addHome: false, import: false } })
     const rows = all.filter((node) => node.props.className === 'memo-settings-row').map(textOf)
     assert.deepEqual(rows.slice(1), [
       '言語表示の設定',
@@ -226,20 +225,26 @@ describe('行の並び', () => {
 })
 
 describe('行を押した時', () => {
-  it('ほかの画面へ進む行は、選んでいるリストを引き継ぎ、先読みせず、進む前に送った所を知らせる', () => {
-    const { find, press } = settings({ listId: 'l1' })
-    for (const [text, href] of [['一時リスト', '/lists?list=l1'], [ja.web.placeImport.title, '/import']]) {
-      const { props } = find(text)
-      assert.equal(props.href, href)
-      assert.equal(props.prefetch, false)
-      h.log = []
-      press(text)
-      assert.deepEqual(h.log, [['onLeave', 0]])
-      h.log = []
-      props.onClick({ plain: false })
-      assert.deepEqual(h.log, [])
-    }
-    assert.equal(settings().find('一時リスト').props.href, '/lists')
+  it('ほかの画面へ進む行は、先読みせず、進む前に送った所を知らせる', () => {
+    const text = ja.web.placeImport.title
+    const { find, press } = settings()
+    const { props } = find(text)
+    assert.equal(props.href, '/import')
+    assert.equal(props.prefetch, false)
+    h.log = []
+    press(text)
+    assert.deepEqual(h.log, [['onLeave', 0]])
+    h.log = []
+    props.onClick({ plain: false })
+    assert.deepEqual(h.log, [])
+  })
+  it('一時リストの行は、頁を替えずに重ねて開く。入口が閉じている人には出ない', () => {
+    const { find, press } = settings()
+    assert.equal(find('一時リスト').type, 'button')
+    h.log = []
+    press('一時リスト')
+    assert.deepEqual(h.log, [['focus', '一時リスト'], ['onTemps']])
+    assert.equal(settings({ onTemps: undefined }).all.filter((node) => textOf(node) === '一時リスト').length, 0)
   })
   it('窓を開く行は、焦点を自分に移してから、その窓を開く', () => {
     const { press } = settings()

@@ -7,11 +7,8 @@ import { ja } from '../../../../../../packages/shared/i18n/ja.ts'
 
 describe('ja の文(決定済み)', () => {
   const s = ja.web.sharedList
-  it('作る流れの 2 行・帯の 3 通り・共有からのボタンと注記', () => {
+  it('保存した店から足す入口・共有からのボタンと注記', () => {
     assert.equal(s.create.pickSaved, '保存した店から選ぶ')
-    assert.equal(s.create.searchAdd, '店を検索して入れる')
-    assert.equal(s.pick.createEmpty, '追加せずに一時リストを作成する')
-    assert.equal(s.pick.createWithCount, '{n} 件を追加して一時リストを作成する')
     assert.equal(s.pick.addToList, '一時リストに入れる')
     assert.equal(s.share.notSaved, '※保存した店には入りません。')
   })
@@ -45,14 +42,8 @@ describe('ja の文(決定済み)', () => {
 
 describe('en の文(Claude が決めた文)', () => {
   const s = en.web.sharedList
-  it('数を差し込む文は数に依らない形(「({n})」の形・複数形の語尾を持たない。harema#405 の前例)', () => {
-    assert.equal(s.pick.createWithCount, 'Add selected ({n}) and create the temporary list')
-    assert.ok(!/\bplaces?\b/.test(s.pick.createWithCount))
-  })
   it('PLAN 11.3 の表のとおり', () => {
     assert.equal(s.create.pickSaved, 'Choose from saved places')
-    assert.equal(s.create.searchAdd, 'Search for a place to add')
-    assert.equal(s.pick.createEmpty, 'Create the temporary list without adding')
     assert.equal(s.pick.addToList, 'Add to temporary list')
     assert.equal(s.share.notSaved, '* This won’t be added to your saved places.')
     assert.equal(s.remove.confirmBodyUnsaved, '“{name}” will be removed from this temporary list. Its vote count and note will be deleted too.')

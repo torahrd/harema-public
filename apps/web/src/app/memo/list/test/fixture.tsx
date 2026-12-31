@@ -241,6 +241,8 @@ export function MemoListFixture({ rows }: { rows: string }) {
                   active={state.active}
                   front={state.front}
                   openedAt={state.openedAt}
+                  pick={null}
+                  onLongPress={undefined}
                 />
               </div>
               <MemoBar
@@ -250,6 +252,8 @@ export function MemoListFixture({ rows }: { rows: string }) {
                 onWrite={() => handlers.onWrite({ afterId: null, status: 'want_to_go' })}
                 hidden={state.write !== null}
                 covered={false}
+                onTemp={undefined}
+                pick={null}
               />
             </main>
           </FullViewportShell>

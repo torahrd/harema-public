@@ -7,26 +7,26 @@
  * `getUser` は署名・iss・aud・期限を検証した ID トークンの `sub` を返す物(`getVerifiedUser`)。client から来た ID は
  * 店の行を指すためだけに使い、持ち主の判定には使わない(持ち主は DB の関数が JWT の `sub` から決める。RPC の引数に利用者の ID を入れない)。
  *
- * 保存していない店(検索・共有から入れる店)は、`resolvePlace(googlePlaceId)`(Server Action では `lib/places/resolve-place.ts`。門と同意の確かめは
+ * 店は 4 種(`tempPlaceRefSchema`)。店データの候補と書いた字のままの店は、確かめずに `tempDbPlace` の形で渡す(番号・名前・同意は DB が見る)。
+ * Google の候補(検索・共有から入れる保存していない店)は、`resolvePlace(googlePlaceId)`(Server Action では `lib/places/resolve-place.ts`。門と同意の確かめは
  * その中で Places の前に行う)が実在を確かめて places の行にし、その `placeId`(`places.id`)を `create_shared_list` に `{place_id, memo}` で渡す。
  * 同じ `placeId` になった店は 1 つにする(先の物を残す)。`saved_places` には書かない。保存した店は `{saved_place_id, memo}`(今のまま)。
  *
  * 作る: DB の関数 `create_shared_list` を 1 回呼ぶ(親の行と店の行が 1 つのトランザクション。途中の失敗は全部戻り、空のリストは残らない)。
  * リンクの値と期限は DB が決める(期限は日数だけを送り、DB が作った時刻から数える)。上限(1 人 2 個)は DB のトリガー(SQLSTATE 54000)で、先に数えない。
- * 値の import は shared の Zod だけ。DB・cookie は依存として受ける。Google を呼ばない。
+ * 値の import は shared だけ。DB・cookie は依存として受ける。Google を呼ばない。
  */
-import { createSharedListInputSchema, deleteSharedListInputSchema } from '@harema/shared/validations'
+import { tempDbPlace, type TempDbPlace } from '@harema/shared/memo'
+import { createTempListInputSchema, deleteSharedListInputSchema } from '@harema/shared/validations'
 
 /** `create_shared_list` の戻り(リンクの値と、DB が数えた期限)。 */
 export type SharedListRowData = { id: string; token: string; expires_at: string }
 
-/** `create_shared_list` の失敗。`code` は PostgREST の SQLSTATE(上限のトリガーは `54000`・同意が足りない保存していない店の行は RLS の `42501`)。 */
+/** `create_shared_list` の失敗。`code` は PostgREST の SQLSTATE(上限のトリガーは `54000`・同意が足りない店の行は RLS の `42501`)。DB の答えが届かなかった時は null。 */
 export type CreateSharedListDbResult = { ok: true; row: SharedListRowData } | { ok: false; code: string | null }
 
-/** 作る時の店 1 つ。`saved` = 保存した店(`saved_places.id`)・`unsaved` = 保存していない店(確かめた後の `places.id`)。 */
-export type SharedListCreateItem =
-  | { kind: 'saved'; savedPlaceId: string; memo: string | null }
-  | { kind: 'unsaved'; placeId: string; memo: string | null }
+/** 作る時の店 1 つ(`create_shared_list` の `p_items` の 1 要素)。 */
+export type SharedListCreateItem = TempDbPlace & { memo: string | null }
 
 /**
  * 保存していない店の実在の確かめの結果(`lib/places/resolve-place.ts`)。
@@ -62,18 +62,19 @@ export type SharedListCoreEnv = {
 
 type Failure = 'invalid_input' | 'unauthenticated' | 'failed'
 
+/** `timeout` は、DB の答えが届かなかった時(作れているかもしれない)。 */
 export type CreateSharedListResult =
   | { ok: true; list: SharedListRowData }
-  | { ok: false; reason: Failure | 'limit' | 'closed' | 'consent_required' | 'place_unavailable' }
+  | { ok: false; reason: Failure | 'limit' | 'closed' | 'consent_required' | 'place_unavailable' | 'timeout' }
 export type DeleteSharedListResult = { ok: true } | { ok: false; reason: Failure }
 
 /** 上限のトリガー(`private.shared_lists_before_insert`)の SQLSTATE。 */
 const SHARED_LIST_LIMIT_SQLSTATE = '54000'
-/** RLS の拒否(同意が規約 3・ポリシー 6 に満たない人の保存していない店の行)。 */
+/** RLS の拒否(その店を入れる同意が足りない人)。 */
 const RLS_DENIED_SQLSTATE = '42501'
 
 export async function runCreateSharedList(input: unknown, env: SharedListCoreEnv): Promise<CreateSharedListResult> {
-  const parsed = createSharedListInputSchema.safeParse(input)
+  const parsed = createTempListInputSchema.safeParse(input)
   if (!parsed.success) return { ok: false, reason: 'invalid_input' }
   const user = await env.getUser()
   if (!user) return { ok: false, reason: 'unauthenticated' }
@@ -82,20 +83,23 @@ export async function runCreateSharedList(input: unknown, env: SharedListCoreEnv
   const items: SharedListCreateItem[] = []
   const seenPlaceIds = new Set<string>()
   for (const item of parsed.data.items) {
-    if (item.kind === 'saved') {
-      items.push({ kind: 'saved', savedPlaceId: item.savedPlaceId, memo: item.memo })
-      continue
+    let placeId: string | null = null
+    if (item.kind === 'unsaved') {
+      const resolved = await env.resolvePlace(item.googlePlaceId)
+      if (!resolved.ok) return { ok: false, reason: resolved.reason }
+      if (seenPlaceIds.has(resolved.placeId)) continue
+      seenPlaceIds.add(resolved.placeId)
+      placeId = resolved.placeId
     }
-    const resolved = await env.resolvePlace(item.googlePlaceId)
-    if (!resolved.ok) return { ok: false, reason: resolved.reason }
-    if (seenPlaceIds.has(resolved.placeId)) continue
-    seenPlaceIds.add(resolved.placeId)
-    items.push({ kind: 'unsaved', placeId: resolved.placeId, memo: item.memo })
+    const place = tempDbPlace(item, placeId)
+    if (place === null) return { ok: false, reason: 'failed' }
+    items.push({ ...place, memo: item.memo })
   }
   const db = await env.openDb()
   const created = await db.createSharedList({ name: parsed.data.name, days: parsed.data.days, items })
   if (!created.ok) {
     if (created.code === SHARED_LIST_LIMIT_SQLSTATE) return { ok: false, reason: 'limit' }
+    if (created.code === null) return { ok: false, reason: 'timeout' }
     return { ok: false, reason: created.code === RLS_DENIED_SQLSTATE ? 'consent_required' : 'failed' }
   }
   return { ok: true, list: created.row }
